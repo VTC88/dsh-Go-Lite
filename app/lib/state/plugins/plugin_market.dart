@@ -746,9 +746,9 @@ typedef NpmIntegrityReader = Future<String?> Function(String name, String versio
 /// registry the host uses without saying what it saw. So this proves the
 /// registry serves the version the market checked, not the host's download.
 final npmIntegrityProvider = Provider<NpmIntegrityReader>((ref) {
-  final net = ref.watch(shareNetProvider);
+  final net = ref.watch(npmFactsProvider);
   return (name, version) async =>
-      (await net.npmFacts(name, version).timeout(const Duration(seconds: 10), onTimeout: () => null))?.integrity;
+      (await net.fetch(name, version).timeout(const Duration(seconds: 10), onTimeout: () => null))?.integrity;
 });
 
 /// [entry]'s pinned `name@version`; an npm entry the sidecar gives an

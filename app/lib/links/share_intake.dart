@@ -4,18 +4,12 @@
 // share/SharePlugin.kt (MethodChannel `dsh/share`), which copies the files
 // into the app cache first (photos scaled like the composer's own picker).
 //
-// Where a share goes is decided in lib/ui/shell/system_entry_host.dart: a
-// lone `.dshgo` file or a share link to the share-code importer, a hosted
-// conversation link to its replay, everything else into a new conversation's
-// composer (lib/state/compose_inbox.dart).
+// Everything shared goes into a new conversation's composer
+// (lib/state/compose_inbox.dart), decided in lib/ui/shell/system_entry_host.dart.
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../share_code/share_codec.dart' show shareFileExtension, shareFileMime;
-import '../share_code/share_link.dart';
-import '../share_hosted/hosted_link.dart' show findHostedUrl;
 import '../state/android_features.dart';
 import 'native_inbox.dart';
 import 'share_consumption.dart';
@@ -31,8 +25,6 @@ class SharedFile {
   final String? mime;
   final int? size;
 
-  /// A share-code file: the importer opens it.
-  bool get isShareCode => name.toLowerCase().endsWith('.$shareFileExtension') || mime == shareFileMime;
 }
 
 enum ShareSkipReason { tooLarge, unreadable, tooMany }
@@ -63,30 +55,6 @@ class IncomingShare {
   final ShareConsumption? consumption;
 
   bool get isEmpty => (text == null || text!.trim().isEmpty) && files.isEmpty && skipped.isEmpty;
-
-  /// A lone `.dshgo` file: imported, not chatted about.
-  SharedFile? get shareCodeFile =>
-      files.length == 1 && skipped.isEmpty && files.single.isShareCode ? files.single : null;
-
-  /// A hosted conversation link inside shared text (forwarded from a chat
-  /// app): opens its replay.
-  Uri? get hostedLink {
-    final body = text;
-    if (body == null || files.isNotEmpty || skipped.isNotEmpty) return null;
-    return findHostedUrl(body);
-  }
-
-  /// A share link inside shared text (a 分享码 forwarded from a chat app).
-  ShareLink? get shareLink {
-    final body = text;
-    if (body == null || files.isNotEmpty || skipped.isNotEmpty) return null;
-    // A forwarded Chinese sentence may put punctuation right next to its
-    // link. Split only the extraction copy; the original chat text stays intact.
-    final input = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
-        ? body.replaceAll(RegExp(r'[。！？；，、（）【】「」“”‘’]'), ' ')
-        : body;
-    return ShareLink.find(input);
-  }
 
   /// What goes into the composer: the text, and over a bare link the page
   /// title it came with. A subject alone (a file's name, a mail subject next

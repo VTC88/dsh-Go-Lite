@@ -25,11 +25,11 @@ flowchart TB
     end
 
     subgraph Channels["平台通道边界 (dsh/* MethodChannel / EventChannel，按平台能力降级)"]
-        Ch["runtime · phone · speech/voice · files/media · notify · islands · links/share · update"]
+        Ch["runtime · phone · speech/voice · files/media · notify · islands · links/share"]
     end
 
     subgraph Hosts["Android 原生宿主"]
-        Android["Android (Kotlin, app/android/): DshFlutterEngine + MainActivity · PRoot/direct/tawcroot · 无障碍/Shizuku/ADB · APK 自更新"]
+        Android["Android (Kotlin, app/android/): DshFlutterEngine + MainActivity · PRoot/direct/tawcroot · 无障碍/Shizuku/ADB · 本机引擎升级与系统分享"]
     end
 
     subgraph Runtime["DSH 引擎运行时 (本机 127.0.0.1 或远程 Host)"]
@@ -58,7 +58,7 @@ flowchart TB
 | **宿主入口** | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt`（单例引擎与插件注册）+ `MainActivity.kt` |
 | **本机引擎** | PRoot / direct / tawcroot 运行 Ubuntu rootfs + Node（`runtime/build-runtime.sh`） |
 | **手机操控** | `PhoneGuest.kt` 注入 MCP → `PhoneCore`/`SafetyGate` → `a11y/`（无障碍+OCR）/ `background/`（Shizuku/ADB）/ `shell/` |
-| **系统外设与更新** | 图片快捷方式、动态取色、APK 自更新（`dsh/update`） |
+| **系统外设与分享** | 图片快捷方式、动态取色、Android 系统分享入站与保存到下载（`dsh/share`、`dsh/files`） |
 | **权威参考** | `app/android/app/build.gradle.kts` |
 
 > 工具链版本以事实源为准：Flutter/Node/Gradle 见 `.github/workflows/ci.yml`，Dart SDK 见 `app/pubspec.yaml`，Riverpod 全手写 `Notifier`/`AsyncNotifier`（无 codegen），上游 DSH 版本见 `runtime/build-runtime.sh` 与 `runtime/locks/`。
@@ -68,7 +68,7 @@ flowchart TB
 | 路径 | 职责 | 关键入口 |
 |---|---|---|
 | `app/lib/` | Flutter 共享界面、状态与业务领域（Dart） | `app/lib/main.dart`、`app/lib/app.dart`、`app/lib/ui/`、`app/lib/state/` |
-| `app/android/` | Android Kotlin 原生宿主、PRoot/引擎管理、手机操控、自更新 | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt`、`app/android/app/build.gradle.kts` |
+| `app/android/` | Android Kotlin 原生宿主、PRoot/引擎升级、手机操控、系统分享 | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt`、`app/android/app/build.gradle.kts` |
 | `packages/dsh_client/` | 纯 Dart DSH Web API 客户端（连接/RPC/mux/事件/各域 API/Transcript） | `packages/dsh_client/lib/dsh_client.dart` |
 | `packages/dsh_remote/` | 远程传输栈（账号、Relay WS、WebRTC、Noise IK、`RemoteTunnelCarrier`、备份、远程 WebUI） | `packages/dsh_remote/lib/dsh_remote.dart` |
 | `packages/dartssh2/` | vendored SSH 客户端与压缩补丁 | `packages/dartssh2/VENDORED.md` |
@@ -96,8 +96,8 @@ app/lib/main.dart (帧探针 -> 并行加载语言/LaunchController/LocalPaths -
 
 - 路由为分散式（页面自行 `Navigator.of(context).push`，转场走 `app/lib/ui/theme/page_transitions.dart`），仅深链（`app/lib/links/page_links.dart`）、设置索引（`app/lib/ui/settings/index/spots.dart`）和功能目录（`app/lib/ui/features/feature_catalog.dart`）有集中表。
 - **平台通道按域分组**（Android 原生实现见 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/`）：
-  - **核心跨端**：`dsh/runtime`（+ `/events`）、`dsh/app`、`dsh/files`、`dsh/media`、`dsh/native-files`、`dsh/native-media`（+ `/events`）、`dsh/notify`（+ `/actions`、`/taps`）、`dsh/links`、`dsh/share`、`dsh/shortcuts`、`dsh/launch`、`dsh/launch_clip`、`dsh/launcher_icon`、`dsh/islands`、`dsh/performance`（+ `/events`）、`dsh/diagnostics`、`dsh/usage`、`dsh/voice`（+ `/events`）、`dsh/speech`、`dsh/speech_voice`。
-  - **Android 专有/特权**：`dsh/phone`（+ `/events`、`/preview`、`/operator`、`/trace`）、`dsh/update`、`dsh/dynamic_color`、`dsh/feel`（iOS 亦有）、`dsh/media_video`（OHOS 亦有）、`dsh/picture_shortcut`（OHOS 亦有）、`dsh/web-files`（OHOS 亦有），以及 `io.github.ccch1mneyyy.dsh_app/remote_background`。
+  - **核心跨端**：`dsh/runtime`（+ `/events`）、`dsh/app`、`dsh/files`、`dsh/media`、`dsh/native-files`、`dsh/native-media`（+ `/events`）、`dsh/notify`（+ `/actions`、`/taps`）、`dsh/links`、`dsh/share`、`dsh/shortcuts`、`dsh/launch`、`dsh/launch_clip`、`dsh/launcher_icon`、`dsh/islands`、`dsh/performance`（+ `/events`）、`dsh/diagnostics`、`dsh/voice`（+ `/events`）、`dsh/speech`、`dsh/speech_voice`。
+  - **Android 专有/特权**：`dsh/phone`（+ `/events`、`/preview`、`/operator`、`/trace`）、`dsh/dynamic_color`、`dsh/feel`（iOS 亦有）、`dsh/media_video`（OHOS 亦有）、`dsh/picture_shortcut`（OHOS 亦有）、`dsh/web-files`（OHOS 亦有），以及 `io.github.ccch1mneyyy.dsh_app/remote_background`。
   - **iOS 专有**：`dsh/guest`（+ `/events`）、`dsh/phone_link`（+ `/events`）、`dsh/startup`（以及 `dsh/phone` 子集）。
   - **HarmonyOS 专有**：`dsh/attachment-files`、`dsh/authorized-workspaces`、`dsh/paste`、`dsh/secrets`、`dsh/streaming_asr`。
 
@@ -153,7 +153,7 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 | `/speech` `/speech/tts` `/speech/asr` | `runtime/bridge/dsh-go-bridge/lib/speech.js` | `packages/dsh_client/lib/src/speech_api.dart`、`app/lib/speech/` |
 | `/exec-hosts` + WS `/exec-hosts/channel`（本机 owner + loopback） | `runtime/bridge/dsh-go-bridge/lib/exec-hosts/routes.js`、`provider.js`、`subprocess.js` | `app/lib/remote/exec_host_bridge.dart`、`app/lib/state/exec_host_bridge_state.dart`；业务操作沿用上游 `execHostOption/*` |
 | `/companion`（记忆/召回/signals/tasks/prompt-context/screen-lines/usage/session-tools/auxiliary/lookup） | `runtime/bridge/dsh-go-bridge/lib/companion/routes.js`、`runtime/bridge/dsh-go-bridge/lib/companion/task-routes.js` | `packages/dsh_client/lib/src/companion_api.dart`（桥路由保留，App 已不再消费） |
-| `/usage/collect`（POST，仅 loopback） | `runtime/bridge/dsh-go-bridge/lib/usage.js` | `app/lib/usage/usage_stats.dart` |
+| `/usage/collect`（POST，仅 loopback） | `runtime/bridge/dsh-go-bridge/lib/usage.js` | 仅保留既有桥路由兼容；App 已不再发送匿名统计 |
 
 > Flutter 客户端与仓内包已移除外部 Agent（Claude/Codex/OpenCode/Pi/agy/Custom ACP）、蜂巢（Hive）及酒馆（Tavern）；桥中保留的外部 Agent 路由不再由 App 消费。
 
@@ -170,9 +170,9 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 
 | 功能垂线 | UI 入口 | State / 核心逻辑 | Client / Bridge / 原生 / 云端 | 关键契约 / 生成脚本 | 最小验证命令 |
 |---|---|---|---|---|---|
-| **外壳、模式与深链** | `app/lib/ui/shell/root_gate.dart`、`app/lib/ui/shell/home_shell.dart`、`app/lib/ui/modes/mode_switch.dart`、`app/lib/ui/features/feature_catalog.dart`、`app/lib/ui/settings/slim_mode_section.dart`、`app/lib/ui/onboarding/slim_step.dart` | `app/lib/main.dart`、`app/lib/app.dart`、`app/lib/state/ui_mode_state.dart`、`app/lib/state/slim_mode_state.dart`、`app/lib/links/page_links.dart`、`app/lib/ui_config/` | `dsh/app`、`dsh/links`、`dsh/shortcuts` | 新页用 `AppPage`；守 `app/test/arch/import_direction_test.dart` 与 `app/test/ui_config/schema_sync_test.dart` | `(cd app && flutter test test/arch/ test/ui_config/schema_sync_test.dart)` |
+| **外壳、模式与深链** | `app/lib/ui/shell/root_gate.dart`、`app/lib/ui/shell/home_shell.dart`、`app/lib/ui/modes/mode_switch.dart`、`app/lib/ui/features/feature_catalog.dart`、`app/lib/ui/onboarding/onboarding_flow.dart` | `app/lib/main.dart`、`app/lib/app.dart`、`app/lib/state/ui_mode_state.dart`、`app/lib/state/onboarding_state.dart`、`app/lib/links/page_links.dart`、`app/lib/ui_config/` | `dsh/app`、`dsh/links`、`dsh/shortcuts` | 新页用 `AppPage`；守 `app/test/arch/import_direction_test.dart` 与 `app/test/ui_config/schema_sync_test.dart` | `(cd app && flutter test test/arch/ test/ui_config/schema_sync_test.dart)` |
 | **对话页与流式渲染** | `app/lib/ui/chat/chat_screen.dart`、`app/lib/ui/chat/chat_list.dart`、`app/lib/ui/chat/chat_rows.dart`、`app/lib/ui/chat/chat_rows_cache.dart`、`app/lib/ui/chat/render/` | `app/lib/state/chat_state.dart`、`app/lib/state/reply_versions_state.dart`、`app/lib/state/cot_translation_state.dart` | `packages/dsh_client/lib/src/session_api.dart`、`packages/dsh_client/lib/src/messages_api.dart`、`packages/dsh_client/lib/src/transcript.dart`、`packages/dsh_client/lib/src/mux.dart` | 守 §2.3 流式性能契约；改行模型必跑 chat 行缓存与几何回归 | `(cd app && flutter test test/chat/chat_rows_test.dart test/chat/chat_rows_cache_test.dart test/chat/stream_geometry_test.dart)` |
-| **会话列表、搜索与安全删除** | `app/lib/ui/shell/sessions_drawer.dart`、`app/lib/ui/shell/session_search_page.dart`、`app/lib/ui/session/`、`app/lib/ui/replay/` | `app/lib/state/sessions_state.dart`、`app/lib/state/session_deletion_state.dart`、`app/lib/state/session_export.dart`、`app/lib/state/session_search.dart` | `packages/dsh_client/lib/src/session_deletion_api.dart`、`runtime/bridge/dsh-go-bridge/lib/session-deletion.js`、`runtime/patches/dsh-session-persistence-jsonl.diff` | 删除前必先读 `/sessions/deletion` `supported:true`；各包删除接缝须与 `runtime/session-deletion/core.mjs` 一起安装 | `node --test runtime/tests/*deletion*.test.mjs` + `(cd packages/dsh_client && dart test)` |
+| **会话列表、搜索与安全删除** | `app/lib/ui/shell/sessions_drawer.dart`、`app/lib/ui/shell/session_search_page.dart`、`app/lib/ui/session/`、`app/lib/ui/features/session_export_page.dart` | `app/lib/state/sessions_state.dart`、`app/lib/state/session_deletion_state.dart`、`app/lib/state/session_export.dart`、`app/lib/state/session_search.dart` | `packages/dsh_client/lib/src/session_deletion_api.dart`、`runtime/bridge/dsh-go-bridge/lib/session-deletion.js`、`runtime/patches/dsh-session-persistence-jsonl.diff` | 删除前必先读 `/sessions/deletion` `supported:true`；各包删除接缝须与 `runtime/session-deletion/core.mjs` 一起安装 | `node --test runtime/tests/*deletion*.test.mjs` + `(cd packages/dsh_client && dart test)` |
 | **冷会话标题与投影刷新** | `app/lib/ui/shell/sessions_drawer.dart` | `runtime/patches/dsh-api-session-controller.diff`、`runtime/patches/dsh-session-projection-cache.diff` | `runtime/patches/dsh-storage-domain.diff`、`runtime/patches/dsh-storage-json.diff` | 按记录刷新外部 checkpoint；缺失时只读 JSONL；继承删除读写围栏 | `DSH_PREFIX=<engine-prefix> node --test runtime/tests/title-projection-refresh.test.mjs`；`node runtime/tests/title-cache-stat-regression.mjs <engine-prefix>` |
 | **工具声明的历史查询与校验** | 引擎请求组装 | `runtime/patches/dsh-session-store.diff` | SessionData 状态与 Session surface | 多个 tool-addition 共用当前消息内索引；历史 header、首错顺序及删除准入保持 | `DSH_PREFIX=<engine-prefix> node --test runtime/tests/developer-header-cost.test.mjs runtime/tests/tool-history-lookup.test.mjs` |
 | **模型、供应商与引擎配置** | `app/lib/ui/providers/providers_page.dart`、`app/lib/ui/engine_settings/`、`app/lib/ui/settings/index/spots.dart`、`app/lib/ui/access/`、`app/lib/ui/account/`、`app/lib/ui/plugins/connectors_page.dart` + `app/lib/ui/plugins/mcp/`（自定义 MCP 服务器）+ `app/lib/ui/plugins/official_connectors.dart`（官方连接器）+ `app/lib/ui/plugins/connector_accounts.dart`（连接器账号）+ `app/lib/ui/plugins/mcp/mcp_host_server_form_page.dart`（主机设置里的 MCP 服务器）+ `app/lib/ui/plugins/mcp/mcp_server_advanced_page.dart`（自定义服务器的高级项，经 bridge 的 `mcp-server-*` 行例外） | `app/lib/state/providers_state.dart`、`app/lib/state/models_state.dart`、`app/lib/state/engine_settings_state.dart`、`app/lib/state/settings_state.dart`、`app/lib/state/provider_keys.dart`、`app/lib/state/custom_mcp_state.dart`、`app/lib/state/mcp_host_servers_state.dart` | `packages/dsh_client/lib/src/providers_api.dart`、`packages/dsh_client/lib/src/engine_settings_api.dart`、`runtime/provider-discovery/`、`packages/dsh_client/lib/src/connectors_api.dart`、`packages/dsh_client/lib/src/custom_mcp_api.dart`、`packages/dsh_client/lib/src/mcp_servers_api.dart`、`packages/dsh_client/lib/src/account_notifications_api.dart` | 发现请求头补丁由 `runtime/provider-discovery/generate.py --prefix <npm前缀> --output <目录>` 以发布包为原像按包生成；密钥只走安全存储；设置标题与入口单一源在 `spots.dart` + `app/lib/ui/settings/index/settings_pages.dart` | `DSH_PREFIX=<已打补丁前缀> node --test runtime/tests/provider-discovery-headers.test.mjs` + `(cd app && flutter test test/settings/ test/providers/)`；`(cd packages/dsh_client && dart test test/mcp_management_api_test.dart)` + `(cd app && flutter test test/plugins/connectors_mcp_test.dart)`；`(cd packages/dsh_client && dart test test/account_notifications_api_test.dart)` |
@@ -189,10 +189,10 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 | **时间线编辑** | 会话页接入 | 会话 `timeline` 投影与代理 admission | `packages/dsh_client/lib/src/timeline_api.dart`、`packages/dsh_client/lib/src/timeline_models.dart` | owner 的 `/timeline/edit` 通道；control 保存与普通 prompt 交付分开，未启用返回 null | `(cd packages/dsh_client && dart test test/timeline_api_test.dart)` |
 | **子代理团队、工作区与终端** | `app/lib/ui/agents/team_page.dart`、`app/lib/ui/workspace/workspaces_page.dart`、`app/lib/ui/terminal/terminal_page.dart`、`app/lib/ui/features/jobs_page.dart` | `app/lib/state/agents_state.dart`、`app/lib/state/workspaces_state.dart`、`app/lib/state/workspace_state.dart`、`app/lib/state/terminal_state.dart` | `packages/dsh_client/lib/src/agents_api.dart`、`packages/dsh_client/lib/src/agent_team_api.dart`、`packages/dsh_client/lib/src/workspaces_api.dart`、`packages/dsh_client/lib/src/terminal_api.dart`、`packages/dsh_client/lib/src/exec_hosts_api.dart` | 任务板按根会话读取 `agentTeam`，模式经 `agentTeams/setEnabled` 写入，变化走 `session/control`；Remote 允许开关但不在响应超大后重派 | `(cd app && flutter test test/agents/ test/terminal/ test/workspace/)`；`(cd packages/dsh_client && dart test test/agent_team_api_test.dart test/agent_team_toggle_test.dart test/exec_hosts_api_test.dart)`；`(cd packages/dsh_remote && dart test test/agent_team_endpoints_test.dart)` |
 | **语音输入、实时通话与朗读** | `app/lib/ui/speech/voice_call_page.dart`、`app/lib/ui/chat/voice/` | `app/lib/speech/`、`app/lib/voice/`、`app/lib/state/voice_state.dart`、`app/lib/state/streaming_asr_state.dart` | `packages/dsh_client/lib/src/speech_api.dart`、`runtime/bridge/dsh-go-bridge/lib/speech.js`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/speech/` | 音频焦点由 Android 原生协调器管理 | `node --test runtime/tests/bridge-speech.test.mjs` + `(cd app && flutter test test/speech/ test/voice/)` |
-| **创意工坊、主题包与特效** | `app/lib/ui/workshop/workshop_screen.dart`、`app/lib/ui/workshop/workshop_theme_preview_sheet.dart`、`app/lib/ui/fx/`、`app/lib/ui/theme/`、`app/lib/ui/wallpaper/` | `app/lib/workshop/`、`app/lib/state/market_stats.dart`、`app/lib/themes/`、`app/lib/feel/`、`app/lib/state/appearance_state.dart` | `app/shaders/fx/` | 主题缓存键见 `app/lib/app.dart`；动效遵 `.agents/skills/flutter-motion/SKILL.md`；创意工坊仅安装主题包 | `(cd app && flutter test test/workshop/ test/theme/ test/fx/)` |
+| **基础主题外观、壁纸与特效** | `app/lib/ui/fx/`、`app/lib/ui/theme/`、`app/lib/ui/wallpaper/`、`app/lib/ui/settings/appearance/` | `app/lib/themes/accent.dart`、`app/lib/feel/`、`app/lib/state/appearance_state.dart`、`app/lib/wallpaper/` | `app/shaders/fx/` | 只保留基础浅/深色、配色、壁纸与动效；主题缓存键见 `app/lib/app.dart`；动效遵 `.agents/skills/flutter-motion/SKILL.md` | `(cd app && flutter test test/theme/ test/fx/ test/wallpaper/)` |
 | **媒体生成与文件/附件预览** | `app/lib/ui/files/files_page.dart`、`app/lib/ui/chat/widgets/` | `app/lib/state/media_generation.dart`、`app/lib/state/media_catalog.dart`、`app/lib/state/attachments.dart`、`app/lib/media/` | `runtime/media/dsh-media/`、`packages/dsh_client/lib/src/files_api.dart`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/` | 媒体目录契约见 `runtime/media/dsh-media/README.md` | `(cd runtime/media/dsh-media && npm test)` + `(cd app && flutter test test/media/ test/files/)` |
-| **分享、论坛与匿名统计** | `app/lib/ui/share/`、`app/lib/ui/share_code/`、`app/lib/ui/share_hosted/`、`app/lib/ui/forum/forum_home_page.dart`、`app/lib/ui/community/` | `app/lib/share_code/conversation_redact.dart`、`app/lib/share_hosted/hosted_client.dart`、`app/lib/forum/`、`app/lib/usage/`、`app/lib/diagnostics/` | `runtime/bridge/dsh-go-bridge/lib/usage.js`（外部云端服务与论坛部署不在本仓库） | 导出前必经脱敏打码；托管链接端到端加密（密钥仅在 `#k=`） | `(cd app && flutter test test/share/ test/share_code/ test/share_hosted/ test/usage/)` |
-| **自更新、打包构建与 CI** | `app/lib/ui/update/update_sheet.dart`、`app/lib/ui/update/update_launch_check.dart` | `app/lib/state/update_state.dart`、`app/lib/update/` | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/update/`、`tooling/build-apk.sh`、`tooling/dev-run.sh`、`.github/workflows/` | Android `targetSdk=28` + `useLegacyPackaging=true` | `python3 -m unittest discover -s tooling -p 'test_*.py'` + `(cd app && flutter test test/update/)` + 看 `CI OK` |
+| **本地导出与系统分享** | `app/lib/ui/features/session_export_page.dart`、`app/lib/links/share_intake.dart`、`app/lib/ui/chat/artifact_preview.dart`、`app/lib/ui/plugins/market_tab.dart` | `app/lib/state/session_export.dart`、`app/lib/state/external_links.dart`、`app/lib/diagnostics/`、`app/lib/links/plugin_links.dart` | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/share/`、`share_plus`、`url_launcher` | 只保留本地导出、媒体保存/系统分享与 Android 系统分享入站；插件市场中的插件页面深链仍打开详情；不再有应用内分享卡片/链接/分享码/回放 | `(cd app && flutter test test/system_entry/ test/links/ test/diagnostics/)` |
+| **打包构建与 CI** | 无应用内自更新入口 | `app/lib/state/app_version.dart`、`app/lib/state/app_info.dart` | `tooling/build-apk.sh`、`tooling/dev-run.sh`、`.github/workflows/` | 官方自更新已移除；Android `targetSdk=28` + `useLegacyPackaging=true` | `python3 -m unittest discover -s tooling -p 'test_*.py'` + 看 `CI OK` |
 | **多语言文案与用户指南** | 全局 `context.l10n` / `appL10n` | `app/lib/l10n/parts/` → `app/lib/l10n/gen/` | `docs/guide/`（含 `docs/guide/harmony/`）→ `app/assets/skills/dsh-go-guide/` | 中英与鸿蒙同步；严禁手改生成物 | `python3 app/tool/l10n_merge.py --check && python3 app/tool/guide_sync.py --check` |
 
 插件包管理的引擎侧改动集中在 `runtime/patches/dsh-plugin-manager.diff`。更新在修改 profile 前重新核对已安装版本，并保留锁内的最终 bundle 选择；取消在恢复文件前确认本次启动的进程组已停止，无法确认时保留运行记录并返回失败。
@@ -208,7 +208,6 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 3. **生成物禁手改与按序生成链**：严禁手改 `app/lib/l10n/gen/`、`app/assets/skills/`、`sdk/plugin-kit/types/`、`sdk/plugin-kit/lib/bridge/`、`sdk/plugin-kit/lib/messages.json`、`sdk/plugin-kit/test/parity/` 及 `app/tool/make_*.py` 产物。修改输入后运行对应生成器：
    - 界面文案：`app/lib/l10n/parts/`（`*_zh.arb` 与 `*_en.arb` 同步）→ `python3 app/tool/l10n_merge.py`（校验 `--check`）
    - 用户指南：`docs/guide/`（含 `docs/guide/harmony/`）→ `python3 app/tool/guide_sync.py`（校验 `--check`）
-   - 回放查看器：`app/lib/share_code/replay_viewer.g.dart` 为已生成的自包含页面（官网源站已移除）
    - 插件 SDK（按序）：`node sdk/plugin-kit/scripts/gen-types.mjs` → `sync-bridge.mjs` → `sync-messages.mjs` → `gen-parity.mjs` → `gen-controls-parity.mjs` → `sync-skill.mjs`（`(cd sdk/plugin-kit && npm test)` 统一防过期）
 4. **平台分支与运行时边界**：
    - `androidSystemFeaturesProvider`（`app/lib/state/android_features.dart`）在 iOS 与鸿蒙上均为 `false`；仅鸿蒙分支须判断 `operatingSystemProvider == 'ohos'`，iOS 共用安卓设置项用 `SettingSpot.iosToo`。
@@ -218,7 +217,7 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
    - 执行主机的独立 daemon 内联文件操作与 hunk 实现；维护 `dsh-util-file-operations` / `dsh-fs-patch` 时须同步 `dsh-exec-host` 的 `env.files`，用 `runtime/tests/exec-host-files.test.mjs` 运行真实 daemon/worker。普通远程文件工具发送共享函数源码，既有兼容版本的远端 daemon 仍按上游规则复用。
 5. **协议双端对齐与危险操作**：改客户端、Bridge 或插件协议须同时检查对端与旧版本兼容；删除会话、权限、凭据等危险操作以 Host/引擎实际返回为准，失败返回稳定错误码，不静默吞掉；新增 Bridge 路由须同步 `runtime/bridge/dsh-go-bridge/lib/index.js`（分派 + `CAPABILITIES`）、[`docs/design/bridge-contract.md`](design/bridge-contract.md) 与 `packages/dsh_client/`。
 6. **真机验证边界与文档防腐烂**：
-   - 手机操控、PRoot/直接启动、APK 自更新、iOS 后台持续运行/XCTest/iSH、鸿蒙 HMS/后台/语音/卡片均须真机验证，桌面测试与 CI 不可替代。
+   - 手机操控、PRoot/直接启动、APK 安装与引擎升级、iOS 后台持续运行/XCTest/iSH、鸿蒙 HMS/后台/语音/卡片均须真机验证，桌面测试与 CI 不可替代。
    - **补丁不再单建维护合同**：新增或修改 `runtime/patches/` 补丁只维护 `.diff` + `runtime/patches/pins.json` + 对应 `runtime/tests/` 回归测试（在测试顶部简注不变量）与 commit/PR 描述，不再为单个补丁新建维护文档。
 
 ### 4.2 CI 工作流分工（`.github/workflows/`）
@@ -241,7 +240,6 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 - [`docs/i18n.md`](i18n.md)（[`i18n.en.md`](i18n.en.md)）— 界面文案与静态/增量国际化流程
 - [`docs/maintenance/provider-quirks.md`](maintenance/provider-quirks.md) · [`docs/maintenance/runtime-invariants.md`](maintenance/runtime-invariants.md) · [`docs/maintenance/dsh022-saved-preset-migration.md`](maintenance/dsh022-saved-preset-migration.md) — 上游模型兼容怪癖、跨层运行时不变量与历史预设迁移
 - [`docs/testing/device-probes.md`](testing/device-probes.md) · [`docs/phone-eval/README.md`](phone-eval/README.md) — 真机探针说明与手机操控评测基准
-- [`docs/forum/deploy.md`](forum/deploy.md) · [`docs/ops/workshop-deploy.md`](ops/workshop-deploy.md) — 论坛、工坊与 Worker 运维部署（服务端源码不在本仓库）
 
 ### 5.2 对外用户与生态作者指南
 - [`docs/guide/README.md`](guide/README.md) · [`docs/guide/harmony/README.md`](guide/harmony/README.md) — App 双语用户指南（常规版与鸿蒙版，内置教学技能真源）
@@ -272,14 +270,13 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 - **语音、媒体、外观与动效**：
   - [`docs/design/voice-speech.md`](design/voice-speech.md) — 语音输入、实时通话、TTS/ASR 与流式字幕
   - [`docs/design/media-generation.md`](design/media-generation.md) — 媒体生成模型目录、协议头与预算规格
-  - [`docs/design/theme-packs.md`](design/theme-packs.md) — 主题包、字体与外观扩展规格
   - [`docs/design/libraries-fx.md`](design/libraries-fx.md) · [`docs/design/polish-guide.md`](design/polish-guide.md) — 着色器特效库与界面动效/打磨规范
-- **分享、工坊、更新与统计**：
+- **已移除功能的历史设计（仅存档，Flutter 客户端与仓内包已不再包含）**：
+  - [`docs/design/theme-packs.md`](design/theme-packs.md) — 主题包、字体与外观扩展规格
   - [`docs/design/sharing.md`](design/sharing.md) — 分享码脱敏导出与端到端加密托管链接
   - [`docs/design/workshop.md`](design/workshop.md) — 创意工坊客户端与 Worker 接口设计
   - [`docs/design/delta-update.md`](design/delta-update.md) — Android 增量更新包与自更新安装校验
   - [`docs/design/usage-metrics.md`](design/usage-metrics.md) — 匿名使用统计日账本与 Worker 上报报表
-- **已移除功能的历史设计（仅存档，Flutter 客户端与仓内包已不再包含）**：
   - [`docs/design/roleplay.md`](design/roleplay.md) — 酒馆 Roleplay 兼容、代理与界面规格
   - [`docs/design/agent-hive.md`](design/agent-hive.md) — 蜂巢 Agent 互通、群与看板
   - [`docs/design/agent-host.md`](design/agent-host.md) — 独立 Agent 主机

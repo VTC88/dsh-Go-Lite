@@ -45,9 +45,6 @@
     <!-- 不打扰模式 (optional, default off): Shizuku provides the shell-uid channel. -->
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
-    <!-- In-app update: installs the downloaded APK through a PackageInstaller session (update/). -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-
     <!-- libadb-android declares no targetSdk, so the merger implies READ_PHONE_STATE ("读取手机状态");
          nothing here reads it. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
@@ -163,9 +160,8 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
 
-        <!-- 分享码: dshgo:// links and .dshgo files, handed to MainActivity's own task
-             (links/LinkTrampolineActivity.kt → links/LinksPlugin.kt). https App Links need an
-             assetlinks.json on the landing domain first (docs/design/sharing.md). -->
+        <!-- App links: dshgo:// links and opened files, handed to MainActivity's own task
+             (links/LinkTrampolineActivity.kt → links/LinksPlugin.kt). -->
         <activity
             android:name=".links.LinkTrampolineActivity"
             android:exported="true"
@@ -184,13 +180,12 @@
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/vnd.dshgo+json" />
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
 
-        <!-- The share sheet's target: text, photos, files (a lone .dshgo goes on to the share-code
-             importer, the rest into a new conversation). share/ShareActivity.kt → SharePlugin.kt. -->
+        <!-- The share sheet's target: text, photos, files into a new conversation.
+             share/ShareActivity.kt → SharePlugin.kt. -->
         <activity
             android:name=".share.ShareActivity"
             android:exported="true"

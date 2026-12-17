@@ -255,11 +255,8 @@ class ListPageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeStyle = DshThemeStyle.of(context);
-    final radius = themeStyle.pack == null ? AppShape.radiusLg : themeStyle.scaledBorderRadius(AppShape.lg);
-    final shape = themeStyle.pack == null
-        ? const RoundedSuperellipseBorder(borderRadius: AppShape.radiusLg)
-        : themeStyle.shapeFor(radius);
+    const radius = AppShape.radiusLg;
+    const shape = RoundedSuperellipseBorder(borderRadius: AppShape.radiusLg);
     return Padding(
       padding: margin,
       child: Column(

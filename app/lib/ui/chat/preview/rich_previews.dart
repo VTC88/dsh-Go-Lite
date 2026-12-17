@@ -853,7 +853,6 @@ class _VideoPreview extends ConsumerStatefulWidget {
     required this.sessionId,
     required this.artifact,
     required this.frame,
-    this.actions = const [],
   });
 
   final String sessionId;
@@ -861,9 +860,6 @@ class _VideoPreview extends ConsumerStatefulWidget {
 
   /// The page around a problem or the wait.
   final Widget Function(Widget body) frame;
-
-  /// The player's own, after 保存到相册.
-  final List<Widget> actions;
 
   @override
   ConsumerState<_VideoPreview> createState() => _VideoPreviewState();
@@ -900,7 +896,6 @@ class _VideoPreviewState extends ConsumerState<_VideoPreview> {
         files: _files,
         video: ref.read(mediaVideoChannelProvider),
         gallery: ref.read(mediaChannelProvider),
-        actions: widget.actions,
       );
     }
     if (_error case final error?) {

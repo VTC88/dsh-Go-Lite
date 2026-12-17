@@ -1,10 +1,8 @@
 // The ways in from the rest of the phone, sent where they
 // belong —
 //
-//   share sheet        a lone `.dshgo` file or a share link → the share-code
-//                      importer (as if opened); a hosted conversation link →
-//                      its replay; anything else → 新对话 with the text and
-//                      attachments in the composer, not sent
+//   share sheet        text, photos, files → 新对话 with them in the composer,
+//                      not sent
 //   launcher shortcut  新对话 / 语音输入 → 新对话 (listening) · a recent
 //                      conversation → that conversation, on its host
 //   Quick Settings     新对话
@@ -23,8 +21,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
-import '../../links/app_links.dart';
 import '../../links/launcher_entries.dart';
+import '../../links/link_router.dart' show linkRouterProvider;
 import '../../links/share_intake.dart';
 import '../../state/android_features.dart';
 import '../../state/attachments.dart';
@@ -75,19 +73,6 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
   }
 
   Future<void> _onShare(IncomingShare share) async {
-    // A share code goes to its importer, the same way as when it's opened.
-    if (share.shareCodeFile case final file?) {
-      ref.read(appLinksProvider).add(Uri.file(file.path));
-      return;
-    }
-    if (share.hostedLink case final link?) {
-      ref.read(appLinksProvider).add(link);
-      return;
-    }
-    if (share.shareLink case final link?) {
-      ref.read(appLinksProvider).add(link.appLink);
-      return;
-    }
     // Android's native side keeps only a few unread shares, dropping the oldest
     // as the next arrives, with no way to say one is still wanted: read it now.
     final os = ref.read(operatingSystemProvider);

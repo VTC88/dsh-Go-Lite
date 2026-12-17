@@ -10,8 +10,6 @@
 //   flutter test --update-goldens test/integration
 
 import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/ui/share/share_panel.dart';
-import 'package:dsh_app/state/artifacts.dart';
 import 'package:dsh_app/state/bots_state.dart';
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/state/session_detail_state.dart';
@@ -22,7 +20,6 @@ import 'package:dsh_app/ui/bots/bots_page.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart' show chatClock;
-import 'package:dsh_app/ui/chat/widgets/artifact_card.dart';
 import 'package:dsh_app/ui/chat/widgets/notice_row.dart';
 import 'package:dsh_app/ui/chat/widgets/read_only_bar.dart';
 import 'package:dsh_app/ui/chat/widgets/tool_row.dart';
@@ -217,24 +214,6 @@ void main() {
       expect(find.text('解释 proot 的 link2symlink'), findsOneWidget);
     });
 
-    testWidgets('long press offers one 分享: the share panel at the whole conversation', (tester) async {
-      usePhoneView(tester);
-      await tester.pumpWidget(testApp(_drawer(), overrides: _drawerOverrides()));
-      await pumpFrames(tester, 6);
-      await tester.longPress(find.text('给设置页加深色模式'));
-      await pumpFrames(tester, 8);
-      expect(find.text('分享'), findsOneWidget);
-      expect(find.text('分享图片'), findsNothing);
-      expect(find.text('分享对话'), findsNothing);
-      expect(find.text('重命名'), findsOneWidget);
-      expect(find.text('归档'), findsOneWidget);
-      await tester.tap(find.text('分享'));
-      await pumpFrames(tester, 8);
-      expect(find.byType(SharePanel), findsOneWidget);
-      final scope = tester.widget<SegmentedPill<ShareScope>>(find.byType(SegmentedPill<ShareScope>));
-      expect(scope.selected, ShareScope.whole);
-      expect([for (final s in scope.segments) s.value], [ShareScope.picked, ShareScope.whole]);
-    });
   });
 
   group('session detail', () {
@@ -337,40 +316,6 @@ void main() {
       final key = tester.getRect(find.widgetWithText(TextButton, '重新登录'));
       final glyph = tester.getRect(find.byIcon(AppIcons.noApiKey));
       expect(key.center.dy, moreOrLessEquals(glyph.center.dy, epsilon: 0.5));
-    });
-  });
-
-  group('sharing', () {
-    testWidgets('a delivered file has one 分享 (the share panel), none when it can\'t be read', (tester) async {
-      usePhoneView(tester);
-      const artifact = Artifact(path: '/root/workspace/report.md', origin: ArtifactOrigin.linked, turn: 1);
-      final shown = <ArtifactAction?>[];
-      Future<void> open(BuildContext context, {required bool canFetch}) async =>
-          shown.add(await showArtifactMenu(context, artifact: artifact, canFetch: canFetch));
-      await tester.pumpWidget(
-        testApp(
-          Builder(
-            builder: (context) => Scaffold(
-              body: Column(
-                children: [
-                  TextButton(onPressed: () => open(context, canFetch: true), child: const Text('fetch')),
-                  TextButton(onPressed: () => open(context, canFetch: false), child: const Text('path only')),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('fetch'));
-      await tester.pumpAndSettle();
-      expect(find.text('分享'), findsOneWidget);
-      expect(find.text('分享图片'), findsNothing);
-      await tester.tap(find.text('分享'));
-      await tester.pumpAndSettle();
-      expect(shown.last, ArtifactAction.share);
-      await tester.tap(find.text('path only'));
-      await tester.pumpAndSettle();
-      expect(find.text('分享'), findsNothing);
     });
   });
 

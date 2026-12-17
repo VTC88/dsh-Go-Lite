@@ -38,8 +38,8 @@ import '../shell/golden_harness.dart' as shell;
 import 'support.dart';
 import 'wallpaper_contrast_test.dart' show bakeLands;
 
-ThemeData _theme(Brightness brightness, {bool wallpaper = false, ThemePack? pack}) {
-  final base = brightness == Brightness.dark ? buildDarkTheme(themePack: pack) : buildLightTheme(themePack: pack);
+ThemeData _theme(Brightness brightness, {bool wallpaper = false}) {
+  final base = brightness == Brightness.dark ? buildDarkTheme() : buildLightTheme();
   return wallpaper ? wallpaperThemeFor(base) : base;
 }
 
@@ -108,16 +108,6 @@ void main() {
       expect(dark.card.fallbackFill, white.withValues(alpha: 0.07));
       expect(dark.card.hairline, white.withValues(alpha: 0.10));
 
-      const pack = ThemePack(
-        id: 'custom-card',
-        name: 'Custom Card',
-        palette: ThemePaletteSpec(light: ThemeColorOverrides(cardFill: 0xCCE8F0EA)),
-      );
-      final basePackTheme = buildLightTheme(themePack: pack);
-      final baseCard = basePackTheme.extension<DshSurfaces>()!.card;
-      final packWallpaper = wallpaperThemeFor(basePackTheme).extension<DshSurfaces>()!;
-      expect(packWallpaper.hasWallpaper, isTrue);
-      expect(packWallpaper.card, equals(baseCard));
     });
 
     for (final guard in [true, false]) {
@@ -216,23 +206,6 @@ void main() {
         expect(wpTheme.styleSheet.table?.headerBackground, colors.onSurface.withValues(alpha: dark ? 0.10 : 0.08));
       });
     }
-
-    testWidgets('preserves theme pack inlineCodeBg override on wallpaper', (tester) async {
-      const pack = ThemePack(
-        id: 'code-pack',
-        name: 'Code Pack',
-        palette: ThemePaletteSpec(light: ThemeColorOverrides(inlineCodeBg: 0xFFEDE2D4)),
-      );
-      await tester.pumpWidget(
-        _wrap(
-          const MarkdownBody(text: 'Use `token`', replyTypography: true),
-          theme: _theme(Brightness.light, wallpaper: true, pack: pack),
-        ),
-      );
-      await tester.pump();
-      final mdTheme = GptMarkdownTheme.of(tester.element(find.byType(GptMarkdown).first));
-      expect(mdTheme.inlineCode.backgroundColor, const Color(0xFFEDE2D4));
-    });
 
     testWidgets('preserves opaque inline code background on unguarded wallpapers', (tester) async {
       for (final brightness in Brightness.values) {

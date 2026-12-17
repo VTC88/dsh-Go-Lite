@@ -38,7 +38,6 @@ import '../common/ui_trace.dart';
 import '../features/feature_format.dart' show formatWhen;
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import '../update/update_sheet.dart' show checkForUpdates;
 import 'chat_rows.dart';
 import 'chat_rows_cache.dart';
 import 'media/media_paths.dart';
@@ -234,16 +233,10 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   /// fork / regenerate marks ([_clearBuiltRows]) and which callbacks are given
   /// ([didUpdateWidget]).
   static const _maxBuiltRows = 128;
-  final Map<String, ({ChatRow row, double gap, bool divided, int? slot, Widget widget})> _built = {};
+  final Map<String, ({ChatRow row, double gap, int? slot, Widget widget})> _built = {};
   SliverList? _historySliver;
   Duration? _builtMotion;
   Locale? _builtLocale;
-  ThemeShapeSpec _builtShapes = const ThemeShapeSpec();
-
-  /// The pack's mark between turns and its colour (null without one), which
-  /// [_rowFrame] paints into the gap above a turn's first message.
-  ThemeTurnDivider _builtDivider = ThemeTurnDivider.none;
-  Color? _builtDividerColor;
   ChatState? _builtState;
 
   /// A streaming draft has words, not only thinking: earlier rows read that
@@ -928,20 +921,9 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     // A language switch rebuilds every element (app.dart) without an
     // inherited change; rows hold [appL10n] strings in their arguments.
     final locale = AppLocale.current;
-    final themeStyle = DshThemeStyle.of(context);
-    final shapes = themeStyle.shapes;
-    final divider = themeStyle.components.turnDivider;
-    final dividerColor = divider == ThemeTurnDivider.none ? null : Theme.of(context).colorScheme.outlineVariant;
-    if (motion != _builtMotion ||
-        locale != _builtLocale ||
-        shapes != _builtShapes ||
-        divider != _builtDivider ||
-        dividerColor != _builtDividerColor) {
+    if (motion != _builtMotion || locale != _builtLocale) {
       _builtMotion = motion;
       _builtLocale = locale;
-      _builtShapes = shapes;
-      _builtDivider = divider;
-      _builtDividerColor = dividerColor;
       _forgetBuiltRows();
     }
 
@@ -1061,8 +1043,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   Widget _buildRow(int index, {({BuildContext context, int slot})? forward}) {
     final row = _rows[index];
     final previous = index > 0 ? _rows[index - 1] : null;
-    final gap = _gapBefore(row, previous, _builtShapes);
-    final divided = _builtDivider != ThemeTurnDivider.none && previous != null && _isUser(row) && !_isUser(previous);
+    final gap = _gapBefore(row, previous);
     final fresh = _fresh.remove(row.key);
     // A row's first appearance (fade in, settle) plays once: that build is
     // not kept, or scrolling back to the row would play it again.
@@ -1072,7 +1053,6 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         built != null &&
         identical(built.row, row) &&
         built.gap == gap &&
-        built.divided == divided &&
         built.slot == forward?.slot) {
       if (_built.length >= _maxBuiltRows ~/ 2) {
         _built.remove(row.key);
@@ -1085,7 +1065,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       _built.remove(row.key);
     }
     Widget? body;
-    Widget makeRow() => body = _rowFrame(row, gap, fresh, divided);
+    Widget makeRow() => body = _rowFrame(row, gap, fresh);
     // Forward rows cache the SDK's complete child. Its semantics index belongs
     // to this slot; a moved row needs a new wrapper even when its body is stable.
     final frame = forward == null
@@ -1093,20 +1073,17 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         : SliverChildBuilderDelegate((_, _) => makeRow()).build(forward.context, forward.slot)!;
     if (reusable && body != null) {
       _built.remove(row.key);
-      _built[row.key] = (row: row, gap: gap, divided: divided, slot: forward?.slot, widget: frame);
+      _built[row.key] = (row: row, gap: gap, slot: forward?.slot, widget: frame);
       if (_built.length > _maxBuiltRows) _built.remove(_built.keys.first);
     }
     return frame;
   }
 
-  Widget _rowFrame(ChatRow row, double gap, int? fresh, [bool divided = false]) => _chatRowFrame(
+  Widget _rowFrame(ChatRow row, double gap, int? fresh) => _chatRowFrame(
     context,
     row,
     gap: gap,
     fresh: fresh,
-    shapes: _builtShapes,
-    divider: divided ? _builtDivider : ThemeTurnDivider.none,
-    dividerColor: _builtDividerColor,
     snapPadding: row.key == _snapPaddingKey,
     child: _rowWidget(row),
   );
@@ -1126,17 +1103,16 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     _ => false,
   };
 
-  /// 换轮 24、同一轮 8、相邻过程行 0、卡片 12、脚注 4(全是 4 的倍数),
-  /// 启用主题包时遵循主题声明的 [ThemeShapeSpec.turnGap] 与 [ThemeShapeSpec.inTurnGap]。
-  static double _gapBefore(ChatRow row, ChatRow? previous, [ThemeShapeSpec shapes = const ThemeShapeSpec()]) {
+  /// 换轮 24、同一轮 8、相邻过程行 0、卡片 12、脚注 4(全是 4 的倍数)。
+  static double _gapBefore(ChatRow row, ChatRow? previous) {
     if (previous == null) return 0;
-    if (_isUser(row)) return _isUser(previous) ? shapes.inTurnGap : shapes.turnGap;
+    if (_isUser(row)) return _isUser(previous) ? AppSpace.inTurn : AppSpace.betweenTurns;
     if (_isProcess(row) && _isProcess(previous)) return 0;
     if (row is ApprovalRow || row is QuestionRow || row is ChangeCardRow || row is ArtifactCardRow) {
       return AppSpace.md;
     }
     if (row is TurnFootnoteRow) return AppSpace.xs;
-    return shapes.inTurnGap;
+    return AppSpace.sm;
   }
 
   Widget _pendingBubble(PendingPrompt prompt) {
@@ -1457,7 +1433,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     }
     if (refused) {
       if (code == 'CLIENT_UPGRADE_REQUIRED' && !wordsForIos && ref.read(activeHostProvider).kind == HostKind.local) {
-        return (label: appL10n.updateCheck, onPressed: () => checkForUpdates(context, ref));
+        return null;
       }
       return widget.onSwitchModel == null ? null : (label: appL10n.chatSwitchModel, onPressed: _switchModel);
     }
@@ -1611,7 +1587,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         row: row,
         settle: _settling.remove(row.key),
         buildRow: _rowWidget,
-        gapBefore: (r, prev) => _gapBefore(r, prev, _builtShapes),
+        gapBefore: (r, prev) => _gapBefore(r, prev),
       ),
       NoticeRowData(:final item) => NoticeRow(item: item, action: _noticeAction(item)),
       ChangeCardRow(:final files) => ChangeCard(files: files),
@@ -1626,21 +1602,17 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   }
 }
 
-/// A row in the reading column: [gap] above it (the pack's [divider] painted
-/// into that gap, if any), the theme's gutter on both sides, and its first
-/// appearance ([fresh]: its place in this batch) fading in.
+/// A row in the reading column: [gap] above it, the reading gutter on both
+/// sides, and its first appearance ([fresh]: its place in this batch) fading in.
 Widget _chatRowFrame(
   BuildContext context,
   ChatRow row, {
   required double gap,
   required int? fresh,
-  required ThemeShapeSpec shapes,
-  ThemeTurnDivider divider = ThemeTurnDivider.none,
-  Color? dividerColor,
   bool snapPadding = false,
   required Widget child,
 }) {
-  final gutter = shapes.gutter;
+  const gutter = AppSpace.gutter;
   final padding = EdgeInsets.fromLTRB(gutter, gap, gutter, 0);
   final body = StreamFadeIn(
     enabled: fresh != null,
@@ -1662,15 +1634,7 @@ Widget _chatRowFrame(
                 padding: padding,
                 child: SizedBox(width: double.infinity, child: body),
               )
-            : Container(
-                width: double.infinity,
-                padding: padding,
-                // Painted over the gap this row already has: its height stays.
-                foregroundDecoration: divider == ThemeTurnDivider.none
-                    ? null
-                    : _TurnDividerDecoration(divider, dividerColor!, gap, gutter),
-                child: body,
-              ),
+            : Container(width: double.infinity, padding: padding, child: body),
       ),
     ),
   );
@@ -2262,68 +2226,4 @@ class StatusBarTop extends ScrollController {
 
   @override
   Future<void> animateTo(double offset, {required Duration duration, required Curve curve}) async => onTap?.call();
-}
-
-/// A theme pack's mark between two turns, in the middle of the gap above the
-/// turn's first message and as wide as the reading column's text.
-class _TurnDividerDecoration extends Decoration {
-  const _TurnDividerDecoration(this.style, this.color, this.gap, this.gutter);
-
-  final ThemeTurnDivider style;
-  final Color color;
-  final double gap;
-  final double gutter;
-
-  @override
-  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _TurnDividerPainter(this);
-
-  @override
-  bool operator ==(Object other) =>
-      other is _TurnDividerDecoration &&
-      other.style == style &&
-      other.color == color &&
-      other.gap == gap &&
-      other.gutter == gutter;
-
-  @override
-  int get hashCode => Object.hash(style, color, gap, gutter);
-}
-
-class _TurnDividerPainter extends BoxPainter {
-  _TurnDividerPainter(this._mark);
-
-  final _TurnDividerDecoration _mark;
-
-  @override
-  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
-    final y = offset.dy + _mark.gap / 2;
-    final left = offset.dx + _mark.gutter;
-    final right = offset.dx + configuration.size!.width - _mark.gutter;
-    final paint = Paint()
-      ..color = _mark.color
-      ..strokeWidth = 1;
-    switch (_mark.style) {
-      case ThemeTurnDivider.none:
-        break;
-      case ThemeTurnDivider.hairline:
-        canvas.drawLine(Offset(left, y), Offset(right, y), paint);
-      case ThemeTurnDivider.dashed:
-        for (var x = left; x < right; x += 8) {
-          canvas.drawLine(Offset(x, y), Offset(math.min(x + 4, right), y), paint);
-        }
-      case ThemeTurnDivider.dots:
-        final centre = (left + right) / 2;
-        for (final dx in const [-8.0, 0.0, 8.0]) {
-          canvas.drawCircle(Offset(centre + dx, y), 1.5, paint);
-        }
-      case ThemeTurnDivider.fade:
-        final rect = Rect.fromLTWH(left, y - 0.5, math.max(1, right - left), 1);
-        final fadePaint = Paint()
-          ..shader = LinearGradient(
-            colors: [_mark.color.withValues(alpha: 0), _mark.color, _mark.color, _mark.color.withValues(alpha: 0)],
-            stops: const [0.0, 0.22, 0.78, 1.0],
-          ).createShader(rect);
-        canvas.drawRect(rect, fadePaint);
-    }
-  }
 }

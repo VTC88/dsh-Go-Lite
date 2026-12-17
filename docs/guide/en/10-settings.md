@@ -15,7 +15,6 @@ Tap **Search settings** at the top and type a name or everyday phrase in English
 
 The top card shows your DeepSeek account or API key and balance; tap it to open your account ([Open](dshgo://open/account)). The bottom line shows the local engine state and opens its page. If no local runtime is installed, you aren't signed in, and a remote host is active, the card shows that host instead.
 
-
 ## AI
 
 - **Models** ([Open](dshgo://open/models)): manage providers and default models; see [Models and providers](02-models.md).
@@ -39,7 +38,6 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 ## General
 
 - **Interface** ([Open](dshgo://open/interface)):
-  - **Simple mode**: at the top of Interface settings to put away features you don't use; see below.
   - **Home**: choose **Native** or **Web** and adjust DSH Web options; see [Web mode](05-web.md).
   - Chat and shortcuts: toggle new-chat **Chat suggestions**, **Send with hardware Enter**, **Table tint**, and configure **Swipe-left shortcuts** (see [Chat](01-chat.md)).
   - **Sounds & haptics**: **Haptic feedback**, **Haptics while replying**, **UI sounds** and **Launch sound** are all on by default. Completion, approval prompts, questions and errors each have distinct rhythms and cues. Sounds follow media volume on Android and ringer volume on iPhone, and stay silent on silent or vibrate. Turning off system touch vibration usually turns off app haptics too.
@@ -49,20 +47,8 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 - **Performance** ([Open](dshgo://open/performance)): choose **Auto**, **Full** or **Light**, adjust glass blur, interface motion, fluid motion and **Motion details** (when animations are on, toggle **Progressive edge blur**, **Thinking text shimmer**, **Text scramble reveal** and **Dynamic toolbar motion** individually), plus **Refresh rate** (Auto / Max / System; hidden on iPhone, where iOS manages pacing).
 - **Background running** ([Open](dshgo://open/background)): see [Troubleshooting](11-faq.md). Shows when setup is still needed.
 - **System permissions** ([Open](dshgo://open/system-permissions)): review the system permissions each feature uses.
-- **Privacy and sharing** ([Open](dshgo://open/privacy)):
-  - **My shared links** ([Open](dshgo://open/shared-links)): see [Sharing and replay](07-sharing.md).
-  - **Share configuration**: select the current host's settings, plugins, Workshop items, skills and personal preferences to share as a link, QR code or file (installed Workshop items on this phone can also be shared as a setup even when no host is connected).
-  - **Send anonymous usage stats** ([Open](dshgo://open/usage-stats)): on by default, off anytime; see [Troubleshooting](11-faq.md).
+- **Privacy** ([Open](dshgo://open/privacy)):
   - **Upload chat logs to DeepSeek**: shown when the current host provides it.
-
-## Simple mode
-
-<!-- nav: commonSettings,hubSettingsInterface,slimTitle -->
-`Settings › Interface › Simple mode` · [Open](dshgo://open/slim-mode)
-
-Put away what you won't use: currently **Community** can be put away. Turn it off and it leaves the drawer, Settings, All features and the tips; in a settings search, Community settings that are put away are marked **Put away in Simple mode**, and tapping one brings you back here. Its data stays, and it comes back when you turn it on.
-
-- On first launch, after you pick **This phone** or **Remote host**, the app asks once: **Keep it simple?** **Everything** changes nothing; **Simple mode** goes on to **What won't you use?**, then **Put these away**.
 
 ## Hosts
 
@@ -72,16 +58,10 @@ Put away what you won't use: currently **Community** can be put away. Turn it of
 ## Help and about
 
 - **Help**: starts a new chat asking what the app can do so the AI answers from this guide (hidden in Web mode).
-- **Community** ([Open](dshgo://open/community)): user groups and the forum.
 - **Diagnostics** ([Open](dshgo://open/diagnostics)): inspect the environment, export a diagnostics bundle, **Let the AI read diagnostics**, or turn on **Automatic failure analysis** (off by default); see [Troubleshooting](11-faq.md).
 - **About DSH Go** ([Open](dshgo://open/about)):
-  - **Version**: current version and build number in parentheses, e.g. `1.8.1 (10251234)`. Shows **Update available** on the Settings hub when a release is ready.
-  - **Check for updates**:
-    - Android: inspect **What’s new**, tap **Update now**, then **Install** once verified (first install requires allowing app installs), or **Skip this version**. The app closes to install while keeping chats and settings. Normal layered engine updates replace only app-managed runtime components and preserve existing apt / npm / pip tools and workspaces; only a full base-system replacement requires reinstalling software outside `/root` (see [Engine and remote hosts](03-engine-hosts.md)). Builds with a different signature (such as test packages) cannot update in place and require uninstalling first, which erases chats, local runtime and settings.
-    - **Installation route** (Android): besides normal installation, you can choose Shizuku or local ADB (same-signer, higher-build updates for this app only, with native confirmation; no root, no Phone control required, and no automatic retry on failure). If the system blocks installs, use **Save the package** in the update window to export the APK to Downloads/DSH-Go and re-sign it manually; re-signed packages break future official in-app updates, so prefer Shizuku or local ADB when available.
-    - iOS: no in-app APK self-update; install new releases through your iOS distribution channel.
-  - **Check automatically**: on by default, checking on launch or resume at most once per 24 hours after a successful check; skipped versions aren't offered again and nothing installs automatically.
-  - **Star DSH Go on GitHub** and **Open-source licenses**.
+  - **Version**: current version and build number in parentheses, e.g. `1.8.1 (10251234)`.
+  - **Open-source licenses**.
 
 ## Permissions
 

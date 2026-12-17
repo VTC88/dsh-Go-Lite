@@ -55,11 +55,9 @@ import '../../state/safe_mode_state.dart';
 import '../../state/session_modes.dart';
 import '../../state/sessions_state.dart';
 import '../../state/settings_state.dart';
-import '../../state/slim_mode_state.dart';
 import '../../state/usage_state.dart';
 import '../../state/voice_state.dart';
 import '../../state/workspaces_state.dart' show selectedWorkspaceProvider, workspaceTitle;
-import '../../usage/usage_stats.dart';
 import '../common/brief_notice.dart';
 import '../common/expandable_toolbar.dart';
 import '../common/fluid_bits.dart';
@@ -841,8 +839,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       ok = await chat.answer(request, [QuestionAnswer(request.questions.single.id, custom: text)]);
     } else {
       ok = await _sendVersionPrompt(chat, sessionId, text, client, attachments: drafts, mode: mode);
-      // A generation request, counted on top of its turn.
-      if (ok && generate != null && mounted) ref.read(usageStatsProvider.notifier).count(UsageCount.gen);
     }
     // The send sound once it has really gone: not for a slash command, an @ pick, or a failed send.
     if (ok) Feel.cue(Cue.send);
@@ -2057,7 +2053,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                                 suggestions: ref.watch(settingsProvider.select((s) => s.chatSuggestions))
                                     ? defaultSuggestions
                                     : const [],
-                                tips: defaultTips(hidden: ref.watch(slimModeProvider.select((s) => s.hidden))),
+                                tips: defaultTips(),
                                 connecting: connAsync.isLoading,
                                 starting: starting,
                                 tidying: tidying,

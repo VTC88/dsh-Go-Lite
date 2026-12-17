@@ -85,7 +85,6 @@ void main() {
         // Deliberately shuffled: the menu keeps its own order.
         actions: const [
           MessageAction.branch,
-          MessageAction.share,
           MessageAction.copy,
           MessageAction.regenerate,
           MessageAction.quote,
@@ -96,7 +95,7 @@ void main() {
     );
     final groups = find.byType(SheetGroup);
     expect(groups, findsNWidgets(2));
-    expect(_labels(tester, groups.at(0)), ['复制', '选择文字', '引用', '分享']);
+    expect(_labels(tester, groups.at(0)), ['复制', '选择文字', '引用']);
     expect(_labels(tester, groups.at(1)), ['重新回答', '从这里分叉']);
     // The preview drops Markdown marks.
     expect(find.textContaining('是超时重试多发了一次请求'), findsOneWidget);
@@ -217,8 +216,7 @@ void main() {
             MessageAction.copy,
             MessageAction.selectText,
             MessageAction.quote,
-            MessageAction.share,
-            MessageAction.regenerate,
+              MessageAction.regenerate,
             MessageAction.branch,
           ],
         ),

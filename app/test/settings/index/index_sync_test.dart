@@ -84,7 +84,6 @@ const _sections = {
   'wallpaper',
   'permission-current',
   'permission-default',
-  'slim-mode',
   'ui-mode',
   'quick-panel',
   'table-tint',

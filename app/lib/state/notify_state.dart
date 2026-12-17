@@ -177,9 +177,8 @@ final appInactiveProvider = NotifierProvider<FlagController, bool>(() => FlagCon
 /// The chat is the current route (no settings page or sheet pushed over it).
 final chatOnScreenProvider = NotifierProvider<FlagController, bool>(() => FlagController(true));
 
-/// Something asked for the person's attention unbidden in this launch (the
-/// usage statistics toast, an update offer, the background running line):
-/// the star prompt waits for another launch.
+/// Something asked for the person's attention unbidden in this launch (such as
+/// the background running line).
 final launchNoticeShownProvider = NotifierProvider<FlagController, bool>(() => FlagController(false));
 
 /// A conversation on a host.

@@ -231,27 +231,15 @@ class _ChatRowListState extends ConsumerState<ChatRowList> with TickerProviderSt
   Widget build(BuildContext context) {
     _take(widget.rows, widget.turns);
     _fluid = AppMotion.fluid(context);
-    final style = DshThemeStyle.of(context);
-    final shapes = style.shapes;
-    final divider = style.components.turnDivider;
-    final dividerColor = divider == ThemeTurnDivider.none ? null : Theme.of(context).colorScheme.outlineVariant;
     Widget frameAt(int index) {
       final row = _rows[index];
       final previous = index > 0 ? _rows[index - 1] : null;
-      final divided =
-          divider != ThemeTurnDivider.none &&
-          previous != null &&
-          _ChatListState._isUser(row) &&
-          !_ChatListState._isUser(previous);
       return _chatRowFrame(
         context,
         row,
-        gap: _ChatListState._gapBefore(row, previous, shapes),
+        gap: _ChatListState._gapBefore(row, previous),
         fresh: _fresh.remove(row.key),
-        shapes: shapes,
-        divider: divided ? divider : ThemeTurnDivider.none,
-        dividerColor: dividerColor,
-        child: _content(row, shapes),
+        child: _content(row),
       );
     }
 
@@ -345,12 +333,12 @@ class _ChatRowListState extends ConsumerState<ChatRowList> with TickerProviderSt
     );
   }
 
-  Widget _content(ChatRow row, ThemeShapeSpec shapes) => switch (row) {
+  Widget _content(ChatRow row) => switch (row) {
     final TurnProcessRow row => TurnProcess(
       row: row,
       settle: _settling.remove(row.key),
       buildRow: widget.buildRow,
-      gapBefore: (r, previous) => _ChatListState._gapBefore(r, previous, shapes),
+      gapBefore: (r, previous) => _ChatListState._gapBefore(r, previous),
     ),
     QuestionRow() => _InlineEditorReveal(onShow: _revealInlineEditor, child: widget.buildRow(row)),
     _ => widget.buildRow(row),

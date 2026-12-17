@@ -424,7 +424,7 @@ class _Scenario {
   Finder get more => action(page!.l10n.viewArtifactMore);
 
   void expectActionsEnabled(bool enabled) {
-    for (final tooltip in [page!.l10n.commonShare, page!.l10n.viewArtifactMore]) {
+    for (final tooltip in [page!.l10n.viewArtifactMore]) {
       final finder = action(tooltip);
       expect(finder, findsOneWidget);
       final button = tester.widget<GlassIconButton>(finder);

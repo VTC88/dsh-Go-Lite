@@ -9,9 +9,8 @@
 //                      conversation → that one, on its host
 //   share sheet        text and files → a new conversation's composer, as a
 //                      paste; what the page can't take: the text to the
-//                      clipboard and one short line. Share codes and hosted
-//                      conversation links still open their native pages.
-//   links              LinkHost / ForumLinkHost, as on the native home
+//                      clipboard and one short line.
+//   links              LinkHost, as on the native home
 //
 // The page reports the conversation on screen back to the app
 // (dsh_web_state.js), so the native interface, a cold start and the launcher's
@@ -37,7 +36,6 @@ import '../../state/ui_mode_state.dart';
 import '../bots/bot_alerts.dart';
 import '../common/discard_guard.dart';
 import '../common/empty_view.dart';
-import '../forum/forum_link_host.dart';
 import '../notify/chat_alert_host.dart';
 import '../remote/remote_web/remote_web_page.dart';
 import '../shell/page_frame.dart';
@@ -212,7 +210,6 @@ class _WebHomeState extends ConsumerState<WebHome> {
           const BotAlertsHost(),
           const LinkHost(),
           const WebEntryHost(),
-          const ForumLinkHost(),
         ],
       ),
     );
@@ -284,19 +281,6 @@ class _WebEntryHostState extends ConsumerState<WebEntryHost> {
   }
 
   Future<void> _onShare(IncomingShare share) async {
-    // Share codes and links open their native pages, as on the native home.
-    if (share.shareCodeFile case final file?) {
-      ref.read(appLinksProvider).add(Uri.file(file.path));
-      return;
-    }
-    if (share.hostedLink case final link?) {
-      ref.read(appLinksProvider).add(link);
-      return;
-    }
-    if (share.shareLink case final link?) {
-      ref.read(appLinksProvider).add(link.appLink);
-      return;
-    }
     // Read now on Android, where the native cache can drop what waits unread; read
     // after the answer on HarmonyOS, whose inbox holds it. As on the native home.
     if (ref.read(operatingSystemProvider) != 'ohos') {

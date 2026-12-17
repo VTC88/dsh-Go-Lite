@@ -36,7 +36,7 @@ Widget _motionApp(
     final base = testTheme(b);
     if (!wallpaper) return base;
     final surfaces = base.extension<DshSurfaces>()!.forWallpaper(b);
-    return base.copyWith(extensions: [base.extension<DshColors>()!, surfaces, base.extension<DshThemeStyle>()!]);
+    return base.copyWith(extensions: [base.extension<DshColors>()!, surfaces]);
   }
 
   return ProviderScope(

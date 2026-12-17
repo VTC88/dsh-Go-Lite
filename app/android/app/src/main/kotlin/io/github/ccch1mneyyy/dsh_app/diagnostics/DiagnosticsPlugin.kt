@@ -10,7 +10,6 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.github.ccch1mneyyy.dsh_app.voice.VoiceDiagnostics
 import io.github.ccch1mneyyy.dsh_app.runtime.RuntimeManifest
-import io.github.ccch1mneyyy.dsh_app.update.ApkInstaller
 import org.json.JSONObject
 import java.io.File
 import java.io.RandomAccessFile
@@ -91,10 +90,18 @@ class DiagnosticsPlugin : FlutterPlugin, io.flutter.embedding.engine.plugins.act
         val pkg = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
         return mapOf(
             "versionName" to pkg?.versionName,
-            "versionCode" to pkg?.let { ApkInstaller.versionCodeOf(it) },
+            "versionCode" to versionCodeOf(pkg),
             // .../lib/arm64 or .../lib/x86_64: the ABI this APK was built for.
             "abi" to context.applicationInfo.nativeLibraryDir?.let { File(it).name },
         )
+    }
+
+    private fun versionCodeOf(pkg: android.content.pm.PackageInfo?): Long? {
+        if (pkg == null) return null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) return pkg.longVersionCode
+        @Suppress("DEPRECATION")
+        val legacy = pkg.versionCode
+        return legacy.toLong()
     }
 
     private fun device(): Map<String, Any?> {

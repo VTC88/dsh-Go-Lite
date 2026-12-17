@@ -1,5 +1,4 @@
 import '../l10n/l10n.dart';
-import '../update/update_config.dart' show updateMirrorOrigin, updateRepo;
 
 /// Build-time app metadata.
 ///
@@ -30,12 +29,12 @@ abstract final class AppInfo {
   /// The line under the brand mark (welcome page, 关于 dsh-go).
   static String get slogan => appL10n.appSlogan;
 
-  /// The only official download channels for DSH Go.
-  static const officialRepo = updateRepo;
+  /// The project's public repository and website.
+  static const officialRepo = 'ccch1mneyyy/dsh-go';
   static const officialRepoHost = 'github.com/$officialRepo';
   static const officialRepoUrl = 'https://github.com/$officialRepo';
   static const officialWebsiteHost = 'go.chimneys.ai';
-  static const officialWebsiteUrl = updateMirrorOrigin;
+  static const officialWebsiteUrl = 'https://go.chimneys.ai';
 
   /// The original DSH Go author and their personal profiles, not project pages.
   static const author = 'ccch1mneyyy';

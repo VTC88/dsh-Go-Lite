@@ -74,7 +74,6 @@ import '../../common/smooth_size.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import 'diff_view.dart' show DiffLineKind, parseUnifiedDiff;
-import 'markdown_blocks.dart' show MarkdownReplyScope;
 import 'mermaid_preview.dart';
 
 /// 超过该长度不做语法高亮(纯等宽渲染),避免大输出卡顿。
@@ -244,21 +243,20 @@ TextSpan highlightCode(
   Brightness brightness, {
   TextStyle? style,
   AppAccent accent = AppAccent.mist,
-  ThemeSyntaxColors? syntax,
 }) {
   final base = style ?? AppType.mono();
   final lang = _normalizeLanguage(language);
   if (lang == null) return TextSpan(text: code, style: base);
   final chunks = codeChunks(code);
-  if (chunks.length == 1) return _highlightChunk(code, lang, brightness, base, accent, syntax);
+  if (chunks.length == 1) return _highlightChunk(code, lang, brightness, base, accent);
   return TextSpan(
     style: base,
-    children: [for (final chunk in chunks) _highlightChunk(chunk, lang, brightness, base, accent, syntax)],
+    children: [for (final chunk in chunks) _highlightChunk(chunk, lang, brightness, base, accent)],
   );
 }
 
 /// 最近高亮过的块(LRU)。
-final _chunkSpans = <(String, String, Brightness, TextStyle, AppAccent, ThemeSyntaxColors?), TextSpan>{};
+final _chunkSpans = <(String, String, Brightness, TextStyle, AppAccent), TextSpan>{};
 
 TextSpan _highlightChunk(
   String code,
@@ -266,16 +264,15 @@ TextSpan _highlightChunk(
   Brightness brightness,
   TextStyle base,
   AppAccent accent,
-  ThemeSyntaxColors? syntax,
 ) {
   if (code.length > _kHighlightMaxChars) return TextSpan(text: code, style: base);
-  final key = (code, language, brightness, base, accent, syntax);
+  final key = (code, language, brightness, base, accent);
   final cached = _chunkSpans.remove(key);
   if (cached != null) return _chunkSpans[key] = cached;
   var span = TextSpan(text: code, style: base);
   try {
     final result = _hl.highlight(code: code, language: language);
-    final renderer = TextSpanRenderer(base, dshHighlightTheme(brightness, accent, syntax));
+    final renderer = TextSpanRenderer(base, dshHighlightTheme(brightness, accent));
     result.render(renderer);
     span = renderer.span ?? span;
   } catch (_) {}
@@ -409,7 +406,6 @@ class _CodeBlockState extends State<CodeBlock> {
   String? _cachedLanguage;
   Brightness? _cachedBrightness;
   AppAccent? _cachedAccent;
-  ThemeSyntaxColors? _cachedSyntax;
   bool? _cachedDense;
   String? _cachedFontFamily;
   double? _cachedFontSize;
@@ -488,10 +484,7 @@ class _CodeBlockState extends State<CodeBlock> {
     final accent = surfaces.accent;
     final hasWallpaper = surfaces.hasWallpaper;
     final code = _trimmedCode;
-    final themeStyle = DshThemeStyle.of(context);
-    final syntax = themeStyle.syntax;
-    final baseStyle = widget.dense ? AppType.monoSmall(color: dsh.codeWellFg) : AppType.mono(color: dsh.codeWellFg);
-    final style = themeStyle.pack == null ? baseStyle : themeStyle.codeTextStyle(baseStyle);
+    final style = widget.dense ? AppType.monoSmall(color: dsh.codeWellFg) : AppType.mono(color: dsh.codeWellFg);
 
     final diff = !widget.showLineNumbers && normalizedLanguage(widget.language) == 'diff';
     final previous = _cachedCode;
@@ -500,7 +493,6 @@ class _CodeBlockState extends State<CodeBlock> {
         _cachedLanguage == widget.language &&
         _cachedBrightness == brightness &&
         _cachedAccent == accent &&
-        _cachedSyntax == syntax &&
         _cachedDense == widget.dense &&
         _cachedFontFamily == style.fontFamily &&
         _cachedFontSize == style.fontSize;
@@ -522,7 +514,7 @@ class _CodeBlockState extends State<CodeBlock> {
         );
       } else {
         final old = grows ? _span : null;
-        _span = _shown = highlightCode(code, widget.language, brightness, style: style, accent: accent, syntax: syntax);
+        _span = _shown = highlightCode(code, widget.language, brightness, style: style, accent: accent);
         // Code that grew replaced its cached prefix: the old span itself (one chunk) or its
         // last chunk (several). Drop that from the global cache unless the new span reuses it.
         for (final stale in [?old, ?old?.children?.lastOrNull]) {
@@ -533,7 +525,6 @@ class _CodeBlockState extends State<CodeBlock> {
         _cachedLanguage = widget.language;
         _cachedBrightness = brightness;
         _cachedAccent = accent;
-        _cachedSyntax = syntax;
         _cachedDense = widget.dense;
         _cachedFontFamily = style.fontFamily;
         _cachedFontSize = style.fontSize;
@@ -602,59 +593,25 @@ class _CodeBlockState extends State<CodeBlock> {
     if (widget.embedded) return body;
 
     final label = widget.language?.trim();
-    final codeRadius = themeStyle.pack == null ? AppShape.md : themeStyle.codeRadius;
-    final codeBorderRadius = themeStyle.pack == null
-        ? AppShape.radiusMd
-        : BorderRadius.all(Radius.circular(codeRadius));
-    final codeStyle = themeStyle.components.codeBlockStyle;
-    // In a reply that is itself a card, the block drops its own outline:
-    // one frame, not two. A frame-only block then needs the well's fill.
-    final framed =
-        themeStyle.pack != null &&
-        MarkdownReplyScope.of(context) &&
-        (themeStyle.components.assistantStyle == ThemeAssistantStyle.card ||
-            themeStyle.components.assistantStyle == ThemeAssistantStyle.quote ||
-            themeStyle.components.assistantStyle == ThemeAssistantStyle.glass);
     final wellBg = hasWallpaper ? dsh.codeWellBg.withValues(alpha: 0.72) : dsh.codeWellBg;
     final wellHeader = hasWallpaper ? dsh.codeWellHeader.withValues(alpha: 0.72) : dsh.codeWellHeader;
     final wellBorder = hasWallpaper ? dsh.codeWellBorder.withValues(alpha: 0.55) : dsh.codeWellBorder;
-    final boxFill = switch (codeStyle) {
-      ThemeCodeBlockStyle.well => wellBg,
-      ThemeCodeBlockStyle.outlined when framed => wellBg,
-      ThemeCodeBlockStyle.outlined => colors.surface.withValues(alpha: 0.72),
-      ThemeCodeBlockStyle.card => surfaces.card.fallbackFill,
-    };
-    final headerFill = switch (codeStyle) {
-      _ when themeStyle.components.codeHeaderStyle == ThemeCodeHeaderStyle.plain => Colors.transparent,
-      ThemeCodeBlockStyle.well => wellHeader,
-      ThemeCodeBlockStyle.outlined => dsh.codeWellHeader.withValues(alpha: 0.45),
-      ThemeCodeBlockStyle.card => dsh.codeWellHeader.withValues(alpha: hasWallpaper ? 0.50 : 0.7),
-    };
-    final boxBorderColor = codeStyle == ThemeCodeBlockStyle.outlined ? colors.outlineVariant : wellBorder;
-    final boxBorderWidth = themeStyle.pack == null
-        ? 0.5
-        : (codeStyle == ThemeCodeBlockStyle.outlined
-              ? themeStyle.borderWidth.clamp(1.0, 2.0)
-              : themeStyle.borderWidth.clamp(0.5, 2.0));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: boxFill,
-          shape: themeStyle.shapeFor(
-            codeBorderRadius,
-            framed ? BorderSide.none : BorderSide(color: boxBorderColor, width: boxBorderWidth),
-          ),
+          color: wellBg,
+          shape: AppShape.outlined(wellBorder, radius: AppShape.md, width: 0.5),
         ),
-        child: themeStyle.clipFor(
-          codeRadius,
-          Column(
+        child: Squircle.clip(
+          radius: AppShape.md,
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // 标题条:左边语言名、右边「复制」,两端各留 16(复制键自带 8
               // 的点按边,所以条的右内边距是 8)。
               ColoredBox(
-                color: headerFill,
+                color: wellHeader,
                 child: SizedBox(
                   height: math.max(36, _headerButtonHeight(context) + 8),
                   child: Row(

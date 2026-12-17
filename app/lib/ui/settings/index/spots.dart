@@ -43,13 +43,7 @@ enum SpotCondition {
   openChat,
 
   /// Only with animations on.
-  animationsOn,
-
-  /// Only in builds that come with a Workshop.
-  workshopBuilt,
-
-  /// Only while 精简模式 hasn't put 社区 away.
-  communityShown;
+  animationsOn;
 
   String label(L10n l10n) => switch (this) {
     localHost => l10n.searchNeedsLocal,
@@ -58,8 +52,6 @@ enum SpotCondition {
     engineField => l10n.searchNeedsEngineField,
     openChat => l10n.searchNeedsChat,
     animationsOn => l10n.searchNeedsAnimations,
-    workshopBuilt => l10n.searchNeedsWorkshop,
-    communityShown => l10n.searchNeedsSlimShown,
   };
 }
 
@@ -91,7 +83,6 @@ enum SettingsPageId {
   background,
   systemAccess,
   privacy,
-  sharedLinks,
   engine,
   remote,
   engineParams,
@@ -576,13 +567,6 @@ final _pages = <SettingsPageMeta>[
     keywords: (l) => l.searchKwPrivacy,
     links: const ['privacy'],
   ),
-  SettingsPageMeta(
-    SettingsPageId.sharedLinks,
-    title: (l) => l.remoteHostedMyLinks,
-    parent: SettingsPageId.privacy,
-    keywords: (l) => l.searchKwSharedLinks,
-    links: const ['shared-links'],
-  ),
   // 主机
   SettingsPageMeta(
     SettingsPageId.engine,
@@ -703,15 +687,6 @@ abstract final class Spots {
     keywords: (l) => l.searchKwHelp,
     condition: SpotCondition.nativeUi,
   );
-  static final community = SettingSpot(
-    'community',
-    page: SettingsPageId.hub,
-    group: _help,
-    title: (l) => l.hubSettingsCommunity,
-    keywords: (l) => l.searchKwCommunity,
-    condition: SpotCondition.communityShown,
-  );
-
   // 模型.
   static final addProvider = SettingSpot(
     'add-provider',
@@ -882,13 +857,6 @@ abstract final class Spots {
   );
 
   // 界面.
-  static final slimMode = SettingSpot(
-    'slim-mode',
-    page: SettingsPageId.interface,
-    title: (l) => l.slimTitle,
-    keywords: (l) => l.searchKwSlimMode,
-    link: 'slim-mode',
-  );
   static final uiMode = SettingSpot(
     'ui-mode',
     page: SettingsPageId.interface,
@@ -1095,20 +1063,7 @@ abstract final class Spots {
     keywords: (l) => l.searchKwNotifySystem,
   );
 
-  // 隐私与分享.
-  static final shareConfig = SettingSpot(
-    'share-config',
-    page: SettingsPageId.privacy,
-    title: (l) => l.hubSettingsShareConfig,
-    keywords: (l) => l.searchKwShareConfig,
-  );
-  static final usageStats = SettingSpot(
-    'usage-stats',
-    page: SettingsPageId.privacy,
-    title: (l) => l.usageStatsTitle,
-    keywords: (l) => l.searchKwUsageStats,
-    link: 'usage-stats',
-  );
+  // 隐私.
   static final chatLogUpload = SettingSpot(
     'chat-log-upload',
     page: SettingsPageId.privacy,
@@ -1249,24 +1204,6 @@ abstract final class Spots {
     title: (l) => l.commonVersion,
     keywords: (l) => l.searchKwVersion,
   );
-  static final updateCheck = SettingSpot(
-    'update-check',
-    page: SettingsPageId.about,
-    title: (l) => l.updateCheck,
-    keywords: (l) => l.searchKwUpdate,
-  );
-  static final updateAuto = SettingSpot(
-    'update-auto',
-    page: SettingsPageId.about,
-    title: (l) => l.updateAutoCheck,
-    keywords: (l) => l.searchKwUpdateAuto,
-  );
-  static final star = SettingSpot(
-    'star',
-    page: SettingsPageId.about,
-    title: (l) => l.starSettingsTitle,
-    keywords: (l) => l.searchKwStar,
-  );
   static final licenses = SettingSpot(
     'licenses',
     page: SettingsPageId.about,
@@ -1280,7 +1217,6 @@ final _rows = <SettingSpot>[
   Spots.foldTurns,
   Spots.language,
   Spots.askAi,
-  Spots.community,
   Spots.addProvider,
   Spots.permissionCurrent,
   Spots.permissionDefault,
@@ -1303,7 +1239,6 @@ final _rows = <SettingSpot>[
   Spots.iconShortcut,
   Spots.launchScreen,
   Spots.wallpaper,
-  Spots.slimMode,
   Spots.uiMode,
   Spots.hardwareEnterSends,
   Spots.chatSuggestions,
@@ -1334,8 +1269,6 @@ final _rows = <SettingSpot>[
   Spots.notifyQuestion,
   Spots.notifyLive,
   Spots.notifySystem,
-  Spots.shareConfig,
-  Spots.usageStats,
   Spots.chatLogUpload,
   Spots.autoStart,
   Spots.autoSafe,
@@ -1355,8 +1288,5 @@ final _rows = <SettingSpot>[
   Spots.parallelCalls,
   Spots.commandTimeout,
   Spots.version,
-  Spots.updateCheck,
-  Spots.updateAuto,
-  Spots.star,
   Spots.licenses,
 ];

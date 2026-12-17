@@ -233,16 +233,12 @@ class _WallpaperBackdropState extends ConsumerState<WallpaperBackdrop> with Sing
 }
 
 /// Returns [theme] marked with `DshSurfaces.hasWallpaper = true` and softened card/pill
-/// surfaces for a custom wallpaper, keeping any theme pack's explicit `cardFill`.
+/// surfaces for a custom wallpaper.
 @visibleForTesting
 ThemeData wallpaperThemeFor(ThemeData theme, {bool guarded = true}) {
   final surfaces = theme.extension<DshSurfaces>();
   if (surfaces == null) return theme;
-  final pack = theme.extension<DshThemeStyle>()?.pack;
-  final overrides = pack == null
-      ? null
-      : (theme.brightness == Brightness.dark ? pack.palette.dark : pack.palette.light);
-  final next = surfaces.forWallpaper(theme.brightness, preserveCardFill: overrides?.cardFill != null, guarded: guarded);
+  final next = surfaces.forWallpaper(theme.brightness, guarded: guarded);
   return theme.copyWith(
     extensions: [
       for (final e in theme.extensions.values)

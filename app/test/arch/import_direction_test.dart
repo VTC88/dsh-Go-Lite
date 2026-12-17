@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/import_graph.dart';
 
 const _allowed = {
-  'links/app_links.dart -> ui/share_hosted/hosted_link_host.dart',
   'links/computer_links.dart -> ui/remote/pairing_page.dart',
   'links/page_links.dart -> ui/features/feature_catalog.dart',
   'links/page_links.dart -> ui/settings/index/settings_pages.dart',
@@ -30,8 +29,6 @@ const _allowed = {
   'plugins/seams/seat_state.dart -> ui/plugins/islands/island_host.dart',
   'plugins/seams/seat_state.dart -> ui/plugins/seats/seat_island.dart',
   'plugins/seams/seat_state.dart -> ui/plugins/seats/seat_links.dart',
-  'share_code/conversation_export.dart -> ui/chat/dsh_ui/dsh_ui_model.dart',
-  'share_code/conversation_export.dart -> ui/chat/tool_view.dart',
   'ui_config/ui_config_icons.dart -> ui/theme/app_icons.dart',
   'ui_config/widgets/from_ui_json_badge.dart -> ui/common/app_sheet.dart',
   'ui_config/widgets/from_ui_json_badge.dart -> ui/engine_settings/field_row.dart',

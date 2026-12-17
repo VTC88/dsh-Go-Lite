@@ -6,9 +6,7 @@ import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPlainText;
-import 'package:dsh_app/ui/common/segmented_pill.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart' show SettingsTile;
-import 'package:dsh_app/ui/share/share_panel.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -324,7 +322,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     });
 
-    testWidgets('long-press menu: copy, select text, share, branch', (tester) async {
+    testWidgets('long-press menu: copy, select text, branch', (tester) async {
       final platform = _platform(tester);
       final harness = ChatHarness(session: 's1', states: {'s1': _conversation()});
       await _pump(tester, harness);
@@ -340,24 +338,13 @@ void main() {
       }
 
       await menu();
-      for (final label in ['复制', '选择文字', '分享', '从这里分叉']) {
+      for (final label in ['复制', '选择文字', '从这里分叉']) {
         expect(find.widgetWithText(SettingsTile, label), findsOneWidget);
       }
       await tester.tap(find.widgetWithText(SettingsTile, '复制'));
       await pumpFrames(tester);
       expect(platform.copied, ['是**超时重试**多发了一次请求。']);
       expect(find.text('已复制'), findsOneWidget);
-
-      // 分享: the share panel at this reply (its 文字 sends what the old
-      // menu item did).
-      await menu();
-      await tester.tap(find.widgetWithText(SettingsTile, '分享'));
-      await pumpFrames(tester);
-      expect(find.byType(SharePanel), findsOneWidget);
-      expect(tester.widget<SegmentedPill<ShareScope>>(find.byType(SegmentedPill<ShareScope>)).selected, ShareScope.reply);
-      expect(platform.shared, isEmpty);
-      Navigator.of(tester.element(find.byType(SharePanel))).pop();
-      await pumpFrames(tester);
 
       await menu();
       await tester.tap(find.widgetWithText(SettingsTile, '选择文字'));

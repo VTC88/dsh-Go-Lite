@@ -350,10 +350,11 @@ void main() {
     await _pump(tester);
     await tester.tap(find.byTooltip('更多'));
     await pumpFrames(tester);
-    for (final label in ['复制', '选择文字', '引用', '分享', '重新回答', '从这里分叉']) {
+    for (final label in ['复制', '选择文字', '引用', '重新回答', '从这里分叉']) {
       expect(find.widgetWithText(SettingsTile, label), findsOneWidget);
     }
-    expect(find.widgetWithText(SettingsTile, '分享图片'), findsNothing, reason: 'one 分享 for every form');
+    expect(find.widgetWithText(SettingsTile, '分享'), findsNothing);
+    expect(find.widgetWithText(SettingsTile, '分享图片'), findsNothing);
   });
 
   group('引用', () {

@@ -1,5 +1,5 @@
-// 界面: 精简模式 (which parts of the app show), which home the app opens to
-// (原生 / 网页), the native start page, then everything about the
+// 界面: which home the app opens to (原生 / 网页), the native start page,
+// then everything about the
 // web app — opening it once, its phone layout, and the display and sending
 // preferences the official General settings keep on the host's engine (only
 // the web app reads them; they were 通用设置).
@@ -26,7 +26,6 @@ import '../theme/theme.dart';
 import '../web/dsh_web_launcher.dart';
 import 'quick_panel_items_sheet.dart';
 import 'settings_widgets.dart';
-import 'slim_mode_section.dart';
 
 SchemaFieldSpec _field(String ns, String key) => SchemaFieldSpec(ns, [key], copy: copyOf(ns, [key]));
 
@@ -57,7 +56,6 @@ class InterfacePage extends ConsumerWidget {
     return AppPage.list(
       title: l10n.hubSettingsInterface,
       children: [
-        const SlimModeSection(),
         SettingsSection(
           title: l10n.hubInterfaceHome,
           spot: Spots.uiMode,

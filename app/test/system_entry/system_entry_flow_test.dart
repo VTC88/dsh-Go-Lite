@@ -530,7 +530,7 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('a lone share-code file goes to the importer, not to a chat', (tester) async {
+  testWidgets('a lone .dshgo file is shared as an ordinary file into 新对话', (tester) async {
     natives(tester);
     final code = cached('读书笔记.dshgo', utf8.encode('{"dshgo":1}'));
     final container = await _pump(tester, ChatHarness(session: 's1'));
@@ -544,10 +544,11 @@ void main() {
         {'path': code.path, 'name': '读书笔记.dshgo', 'mime': 'application/octet-stream'},
       ],
     });
-    await _settle(tester, () => opened.isNotEmpty);
-    expect(opened.single.toFilePath(), code.path);
-    expect(container.read(currentSessionProvider), 's1');
-    expect(code.existsSync(), isTrue);
+    await _settle(tester, () => _tray(tester).isNotEmpty);
+    expect(opened, isEmpty);
+    expect(container.read(currentSessionProvider), isNull);
+    expect(_tray(tester), ['读书笔记.dshgo']);
+    expect(code.existsSync(), isFalse);
     await _unmount(tester);
   });
 

@@ -32,7 +32,6 @@ class _ContextRingState extends State<ContextRing> {
     final duration = AppMotion.of(context, AppMotion.slow);
     final tone = contextTone(context, _last);
     final track = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1);
-    final shape = DshThemeStyle.of(context).keyShape;
     return TweenAnimationBuilder<double>(
       tween: Tween(end: widget.fraction == null ? 0 : 1),
       duration: duration,
@@ -51,7 +50,7 @@ class _ContextRingState extends State<ContextRing> {
           builder: (context, fill, child) => CustomPaint(
             foregroundPainter: shown == 0
                 ? null
-                : _RingPainter(fraction: fraction, shown: shown, track: track, fill: fill ?? tone, shape: shape),
+                : _RingPainter(fraction: fraction, shown: shown, track: track, fill: fill ?? tone),
             child: child,
           ),
         ),
@@ -66,7 +65,6 @@ class _RingPainter extends CustomPainter {
     required this.shown,
     required this.track,
     required this.fill,
-    required this.shape,
   });
 
   final double fraction;
@@ -75,9 +73,6 @@ class _RingPainter extends CustomPainter {
   final double shown;
   final Color track;
   final Color fill;
-
-  /// The key's shape; null is a circle.
-  final OutlinedBorder? shape;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -90,31 +85,11 @@ class _RingPainter extends CustomPainter {
       ..strokeWidth = ContextRing._stroke
       ..strokeCap = StrokeCap.round
       ..color = faded(track);
-    final shape = this.shape;
-    if (shape == null) {
-      canvas.drawOval(rect, paint);
-      canvas.drawArc(rect, -math.pi / 2, part * math.pi * 2, false, paint..color = faded(fill));
-      return;
-    }
-    final outline = (shape.scale(rect.width / size.width) as OutlinedBorder).getOuterPath(rect);
-    canvas.drawPath(outline, paint);
-    final metric = outline.computeMetrics().first;
-    // From the top, clockwise, wherever the shape's path begins.
-    const steps = 96;
-    var start = 0.0;
-    var nearest = double.infinity;
-    for (var i = 0; i < steps; i++) {
-      final at = metric.length * i / steps;
-      final away = (metric.getTangentForOffset(at)!.position - rect.topCenter).distanceSquared;
-      if (away < nearest) (start, nearest) = (at, away);
-    }
-    final end = start + metric.length * part;
-    final arc = metric.extractPath(start, math.min(end, metric.length));
-    if (end > metric.length) arc.extendWithPath(metric.extractPath(0, end - metric.length), Offset.zero);
-    canvas.drawPath(arc, paint..color = faded(fill));
+    canvas.drawOval(rect, paint);
+    canvas.drawArc(rect, -math.pi / 2, part * math.pi * 2, false, paint..color = faded(fill));
   }
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.fraction != fraction || old.shown != shown || old.track != track || old.fill != fill || old.shape != shape;
+      old.fraction != fraction || old.shown != shown || old.track != track || old.fill != fill;
 }

@@ -15,7 +15,6 @@ Tap **Search settings** at the top and type a name or everyday phrase in English
 
 The top card shows your DeepSeek account or API key and balance; tap it to open your account ([Open](dshgo://open/account)). The bottom line shows the local engine state and opens its page. If no local runtime is installed, you aren't signed in, and a remote host is active, the card shows that host instead.
 
-
 ## AI
 
 - **Models** ([Open](dshgo://open/models)): manage providers and default models; see [Models and providers](02-models.md).
@@ -40,7 +39,6 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 ## General
 
 - **Interface** ([Open](dshgo://open/interface)):
-  - **Simple mode**: at the top of Interface settings to put away features you don't use; see below.
   - **Home**: choose **Native** or **Web** and adjust DSH Web options; see [Web mode](05-web.md).
   - Chat and shortcuts: toggle new-chat **Chat suggestions**, **Send with hardware Enter**, **Table tint**, and configure **Swipe-left shortcuts** (see [Chat](01-chat.md)).
   - **Sounds & haptics**: **Haptic feedback** and **Haptics while replying** are on by default (completion, approval prompts, questions and errors each have their own rhythm). HarmonyOS has no UI sounds or launch sound yet.
@@ -50,20 +48,8 @@ The top card shows your DeepSeek account or API key and balance; tap it to open 
 - **Performance** ([Open](dshgo://open/performance)): choose **Auto**, **Full** or **Light**, adjust glass blur, interface motion, fluid motion and **Motion details** (when animations are on, toggle **Progressive edge blur**, **Thinking text shimmer**, **Text scramble reveal** and **Dynamic toolbar motion** individually), plus **Refresh rate** (Auto / Max / System) and **Frame cache**.
 - **Background running** ([Open](dshgo://open/background)): see [Troubleshooting](11-faq.md).
 - **System permissions** ([Open](dshgo://open/system-permissions)): review what each feature needs from HarmonyOS.
-- **Privacy and sharing** ([Open](dshgo://open/privacy)):
-  - **My shared links** ([Open](dshgo://open/shared-links)): see [Sharing and replay](07-sharing.md).
-  - **Share configuration**: select the current host's settings, plugins, Workshop items, skills and personal preferences to share as a link, QR code or file (installed Workshop items on this phone can also be shared as a setup even when no host is connected).
-  - **Send anonymous usage stats** ([Open](dshgo://open/usage-stats)): usage statistics aren't sent on HarmonyOS for now, so this switch stays off and locked.
+- **Privacy** ([Open](dshgo://open/privacy)):
   - **Upload chat logs to DeepSeek**: shown when the current host provides it.
-
-## Simple mode
-
-<!-- nav: commonSettings,hubSettingsInterface,slimTitle -->
-`Settings › Interface › Simple mode` · [Open](dshgo://open/slim-mode)
-
-Put away what you won't use: currently **Community** can be put away. Turn it off and it leaves the drawer, Settings, All features and the tips; in a settings search, Community settings that are put away are marked **Put away in Simple mode**, and tapping one brings you back here. Its data stays, and it comes back when you turn it on.
-
-- On first launch, after you pick **This phone** or **Remote host**, the app asks once: **Keep it simple?** **Everything** changes nothing; **Simple mode** goes on to **What won't you use?**, then **Put these away**.
 
 ## Hosts
 
@@ -73,13 +59,10 @@ Put away what you won't use: currently **Community** can be put away. Turn it of
 ## Help and about
 
 - **Help**: starts a new chat asking what the app can do so the AI answers from this guide (hidden in Web mode).
-- **Community** ([Open](dshgo://open/community)): user groups and the forum.
 - **Diagnostics** ([Open](dshgo://open/diagnostics)): inspect the environment, export a bundle, **Let the AI read diagnostics**, or turn on **Automatic failure analysis** (off by default); when the keyboard covers the input, **This app's keyboard geometry** exports the last two minutes of keyboard positions without typed text. See [Troubleshooting](11-faq.md).
 - **About DSH Go** ([Open](dshgo://open/about)):
-  - **Version**: current version and build number in parentheses, e.g. `1.8.1 (10251234)`. Shows **Update available** on the Settings hub when a release is ready.
-  - **Check for updates**: checks online and shows **What’s new**. HarmonyOS cannot install updates inside the app; follow the release page to get a package (a HarmonyOS build may not be posted yet), or tap **Skip this version**.
-  - **Check automatically**: on by default, checking on launch or resume at most once per 24 hours after a successful check; skipped versions aren't offered again and nothing downloads or installs.
-  - **Star DSH Go on GitHub** and **Open-source licenses**.
+  - **Version**: current version and build number in parentheses, e.g. `1.8.1 (10251234)`.
+  - **Open-source licenses**.
 
 ## Permissions
 

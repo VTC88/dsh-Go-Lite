@@ -329,7 +329,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(workspace.watching('a.png'), 1);
     expect(files.reads, ['/root/work/a.png']);
-    expect(find.byTooltip(appL10n.commonShare), findsOneWidget);
+    expect(find.byTooltip(appL10n.commonShare), findsNothing);
     expect(find.byTooltip(appL10n.viewArtifactMore), findsOneWidget);
     await _next(tester);
     expect(workspace.watching('a.png'), 0);

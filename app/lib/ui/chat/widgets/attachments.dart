@@ -61,7 +61,6 @@ class _AttachButtonState extends State<AttachButton> {
     final expand = widget.onExpand;
     final canAttach = widget.onPressed != null;
     final enabled = canAttach || expand != null;
-    final keyShape = DshThemeStyle.of(context).keyShape;
     final fill = _armed ? scheme.primaryContainer : scheme.onSurface.withValues(alpha: 0.06);
     final key = InkResponse(
       onTap: widget.onPressed == null
@@ -76,9 +75,7 @@ class _AttachButtonState extends State<AttachButton> {
         child: Container(
           width: 36,
           height: 36,
-          decoration: keyShape == null
-              ? BoxDecoration(color: fill, shape: BoxShape.circle)
-              : ShapeDecoration(color: fill, shape: keyShape),
+          decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
           child: Icon(
             _armed ? AppIcons.scrollToTop : AppIcons.add,
             size: 22,

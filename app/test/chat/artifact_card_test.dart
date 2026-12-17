@@ -14,10 +14,6 @@ import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/ui/chat/artifact_preview.dart' show runArtifactAction;
 import 'package:dsh_app/ui/chat/media/media_card.dart' show saveMediaItems;
 import 'package:dsh_app/ui/chat/widgets/artifact_card.dart';
-import 'package:dsh_app/ui/share/share_card.dart';
-import 'package:dsh_app/ui/share/share_content.dart';
-import 'package:dsh_app/ui/share/share_image_page.dart';
-import 'package:dsh_app/ui/share/share_panel.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,12 +23,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/harness.dart';
 
 const _files = MethodChannel('dsh/files');
-const _share = MethodChannel('dev.fluttercommunity.plus/share');
 
-/// Records `dsh/files` and share calls; answers like the Kotlin side would.
+/// Records `dsh/files` calls; answers like the Kotlin side would.
 class _Android {
   final calls = <MethodCall>[];
-  final shares = <MethodCall>[];
   Object? openError;
 
   /// What 'saveToDownloads' answers, when not Android's own: HarmonyOS's URI.
@@ -69,13 +63,8 @@ class _Android {
       }
       return null;
     });
-    messenger.setMockMethodCallHandler(_share, (call) async {
-      shares.add(call);
-      return 'dev.fluttercommunity.plus/share/success';
-    });
     addTearDown(() {
       messenger.setMockMethodCallHandler(_files, null);
-      messenger.setMockMethodCallHandler(_share, null);
     });
   }
 
@@ -167,7 +156,7 @@ class _RemoteCarrier extends DshCarrier {
 void main() {
   setUpAll(loadTestFonts);
 
-  testWidgets('open, share, save and copy go through the platform channels', (tester) async {
+  testWidgets('open, save and copy go through the platform channels', (tester) async {
     usePhoneView(tester);
     final android = _Android()..install(tester);
     mockClipboard(tester);
@@ -188,32 +177,6 @@ void main() {
 
     await _menuAction(tester, '用其他应用打开');
     expect(android.last('open')['chooser'], isTrue);
-
-    // 分享: the share panel, whose 文件 sends the file itself.
-    await _menuAction(tester, '分享');
-    expect(find.byType(SharePanel), findsOneWidget);
-    expect(find.byKey(const ValueKey('share-to-link')), findsNothing, reason: 'links are for conversations');
-    expect(find.byKey(const ValueKey('share-to-text')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('share-to-image')));
-    await tester.pumpAndSettle();
-    expect(find.byType(ShareImagePage), findsOneWidget);
-    expect(tester.widget<ShareCard>(find.byType(ShareCard)).content.blocks.single, isA<ShareFile>());
-    await tester.tap(find.descendant(of: find.byType(SharePanel), matching: find.byTooltip('返回')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('share-to-file')));
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: find.byKey(const ValueKey('share-file-row')), matching: find.text('report.pdf')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('share-file-format')), findsNothing, reason: 'the file is sent as it is');
-    await tester.tap(find.byKey(const ValueKey('share-file-send')));
-    await tester.pumpAndSettle();
-    final share = (android.shares.single.arguments as Map).cast<String, Object?>();
-    expect(share['paths'], ['/data/user/0/app/files/runtime/rootfs${_pdf.path}']);
-    expect(share['mimeTypes'], ['application/pdf']);
-    Navigator.of(tester.element(find.byType(SharePanel))).pop();
-    await tester.pumpAndSettle();
 
     await _menuAction(tester, '存到「下载」');
     expect(android.last('saveToDownloads'), {
@@ -553,22 +516,6 @@ void main() {
     expect(find.text('正在转换为 PDF 预览…'), findsNothing);
   });
 
-  testWidgets('a file that is gone says so', (tester) async {
-    usePhoneView(tester);
-    final android = _Android()..install(tester);
-    const gone = Artifact(path: '/root/workspace/missing.zip', origin: ArtifactOrigin.written, turn: 1);
-    await tester.pumpWidget(_card([gone]));
-    await tester.pumpAndSettle();
-    await _menuAction(tester, '分享');
-    await tester.tap(find.byKey(const ValueKey('share-to-file')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('share-file-send')));
-    await tester.pumpAndSettle();
-    expect(android.methods, ['resolveGuest']);
-    expect(android.shares, isEmpty);
-    expect(find.text('找不到这个文件了，可能已被删除或移走'), findsOneWidget);
-  });
-
   testWidgets('files already in Downloads offer no save; more than four collapse', (tester) async {
     usePhoneView(tester);
     _Android().install(tester);
@@ -591,7 +538,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('已在手机的「下载」里'), findsOneWidget);
     expect(find.text('存到「下载」'), findsNothing);
-    expect(find.text('分享'), findsOneWidget);
+    expect(find.text('分享'), findsNothing);
   });
 
   group('remote Host', () {

@@ -85,10 +85,7 @@ Ensure the plugin is enabled and restart the engine if prompted. Native UI requi
 
 ## What the app sends
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`Settings › Privacy and sharing › Send anonymous usage stats` · [Open](dshgo://open/usage-stats)
-
-Usage statistics aren't sent on HarmonyOS for now. The switch stays off and locked, and neither the welcome screen nor upgrade notices offer it.
+The app does not send anonymous usage statistics, install counts or activity data. Chat logs are uploaded only when **Upload chat logs to DeepSeek** is on for the current host. Liking a plugin or picking an impression tag in the plugin market submits that action alone, signed with an anonymous key generated on this device, with no usage statistics attached.
 
 ## The guide doesn't match what I see
 

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,10 +16,7 @@ import 'state/appearance_state.dart';
 import 'state/live_activity_state.dart' show liveActivityProvider;
 import 'state/locale_state.dart';
 import 'state/notify_state.dart' show notifyChannelProvider;
-import 'state/star_prompt.dart' show starPromptGateProvider, starPromptProvider;
-import 'state/talk_days_state.dart' show talkDaysProvider;
 import 'state/tile_style_state.dart';
-import 'state/visit_days_state.dart' show visitDaysProvider;
 import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
 import 'ui/chat/run_info.dart' show runActivityProvider;
 import 'ui/common/keyboard_motion.dart';
@@ -30,7 +26,6 @@ import 'ui/launch/launch_overlay.dart';
 import 'ui/shell/root_gate.dart';
 import 'ui/theme/theme.dart';
 import 'ui_config/ui_config_state.dart';
-import 'usage/usage_stats.dart';
 
 class DshApp extends ConsumerStatefulWidget {
   const DshApp({super.key, this.home});
@@ -50,8 +45,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
   bool? _glassBlur;
   bool? _instantPages;
   bool? _fluid;
-  ThemePack? _themePack;
-  Map<String, String> _loadedFonts = const {};
   ThemeData? _light;
   ThemeData? _dark;
 
@@ -80,11 +73,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     // Start loading the stored tile style now, so 全部功能 opens in it rather
     // than flashing the default first.
     ref.read(tileStyleProvider);
-    // Anonymous usage statistics live as long as the app, in either 界面
-    // (release builds: today is noted, and earlier days go out).
-    ref.read(usageStatsProvider);
-    // 公测版: the star prompt counts time in front from launch, in either 界面.
-    if (ref.read(starPromptGateProvider)) ref.read(starPromptProvider);
     // 刷新率: some systems cap third-party apps at 60 Hz and then show their per-app
     // switch as an in-app setting; the app answers frames to run at the fastest rate
     // while it is actually drawing (see RefreshRateService).
@@ -131,9 +119,7 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     bool english,
     bool glassBlur,
     bool instantPages,
-    bool fluid,
-    ThemePack? themePack,
-    Map<String, String> loadedFonts, {
+    bool fluid, {
     required bool needDark,
   }) {
     final changed =
@@ -141,17 +127,13 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
         english != _english ||
         glassBlur != _glassBlur ||
         instantPages != _instantPages ||
-        fluid != _fluid ||
-        themePack != _themePack ||
-        !mapEquals(loadedFonts, _loadedFonts);
+        fluid != _fluid;
     if (changed) {
       _accent = accent;
       _english = english;
       _glassBlur = glassBlur;
       _instantPages = instantPages;
       _fluid = fluid;
-      _themePack = themePack;
-      _loadedFonts = loadedFonts;
       _light = null;
       _dark = null;
       // Plugin views that ask for `accent: "app"` follow the palette.
@@ -166,8 +148,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
         glassBlur: glassBlur,
         instantPages: instantPages,
         fluid: fluid,
-        themePack: themePack,
-        loadedFonts: loadedFonts,
       );
     } else {
       _light ??= buildLightTheme(
@@ -176,8 +156,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
         glassBlur: glassBlur,
         instantPages: instantPages,
         fluid: fluid,
-        themePack: themePack,
-        loadedFonts: loadedFonts,
       );
     }
   }
@@ -223,12 +201,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     if (Platform.isAndroid || Platform.operatingSystem == 'ohos') {
       ref.listen(execHostBridgeStatusProvider, (_, _) {});
     }
-    // Each day the app is opened counts for 来过的日子, from the first launch on;
-    // and the turns of 过去一年的对话 count from launch, before anything is sent.
-    if (widget.home == null) {
-      ref.listen(visitDaysProvider, (_, _) {});
-      ref.listen(talkDaysProvider, (_, _) {});
-    }
     // 刷新率设置改动时告诉原生;setMode 对同一个值不做任何事。
     unawaited(RefreshRateService.instance.setMode(ref.watch(performancePrefsProvider.select((p) => p.refreshRate))));
     final themeMode = ref.watch(uiThemeModeProvider.select((s) => s.value));
@@ -264,8 +236,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       performance.blur,
       reduced,
       fluid,
-      ref.watch(activeThemePackProvider),
-      ref.watch(activeThemeFontsProvider),
       needDark: needDark,
     );
     if (!waiting && !_settled) {

@@ -48,7 +48,6 @@ import '../remote/host_switcher.dart' show showHostSheet;
 import '../remote/network_details_sheet.dart' show showRemoteNetworkDetails;
 import '../safe_mode/engine_failure_card.dart';
 import '../safe_mode/safe_mode_banner.dart';
-import '../share/share_entry.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import '../workspace/text_prompt.dart';
@@ -56,8 +55,8 @@ import '../workspace/workspace_switcher.dart';
 import '../workspace/workspaces_page.dart';
 import 'adaptive/adaptive_layout.dart' show WindowClass;
 import 'account_notice_card.dart';
+import 'brand_mark.dart';
 import 'auto_resume_banner.dart';
-import 'drawer_top_line.dart';
 import 'drawer/drawer_actions.dart';
 import 'drawer/drawer_destination.dart';
 import 'drawer/archive_notice.dart';
@@ -177,7 +176,10 @@ class SessionsDrawer extends ConsumerWidget {
                       const Expanded(
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
-                          child: FittedBox(fit: BoxFit.scaleDown, child: DrawerTopLine()),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: BrandLockup(key: ValueKey('brand'), height: 19),
+                          ),
                         ),
                       ),
                       // 网页版, quietly: the one solid element stays 新对话.
@@ -619,11 +621,6 @@ class DrawerSessionList extends ConsumerWidget {
                       onTap: () => Navigator.pop(sheet, 'folder'),
                     ),
                     ListTile(
-                      leading: const Icon(AppIcons.share),
-                      title: Text(context.l10n.commonShare),
-                      onTap: () => Navigator.pop(sheet, 'share'),
-                    ),
-                    ListTile(
                       leading: const Icon(AppIcons.multiSelect),
                       title: Text(context.l10n.shellMultiSelect),
                       onTap: () => Navigator.pop(sheet, 'select'),
@@ -681,8 +678,6 @@ class DrawerSessionList extends ConsumerWidget {
             SnackBar(content: Text(action == 'pin' ? appL10n.shellPinFailed : appL10n.shellUnpinFailed)),
           );
         }
-      case 'share':
-        await shareConversation(context, s.sessionId);
       case 'folder':
         await moveToFolderFlow(context, ref, [s.sessionId]);
       case 'select':

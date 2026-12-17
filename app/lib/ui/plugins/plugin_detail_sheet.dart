@@ -9,18 +9,15 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../plugins/native/native_state.dart';
 import '../../plugins/seams/seams.dart' show PluginSeat, SeatPlacement, Slots, seatPlanProvider;
-import '../../share_code/plugin_share.dart' show sharedPluginFromBundle;
 import '../../state/plugin_config/plugin_config_state.dart';
-import '../../links/plugin_links.dart' show marketPluginLink;
 import '../../state/market_stats.dart';
 import '../../state/plugins_state.dart';
 import '../../state/runtime_capabilities_state.dart';
-import '../../update/version.dart';
+import '../../state/app_version.dart';
 import '../common/app_sheet.dart';
 import '../common/list_page_row.dart';
 import '../common/sheet_navigator.dart';
 import '../engine_settings/engine_settings_page.dart';
-import '../share_code/plugin_share_sheet.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'config/plugin_config_entries.dart';
@@ -86,17 +83,6 @@ String _sourceText(MarketVersion version) => switch (version.source) {
   MarketGitSource(:final url) => 'Git · ${Uri.tryParse(url)?.path.replaceFirst('/', '') ?? url}',
 };
 
-/// The share key in a plugin sheet's header.
-class _ShareKey extends StatelessWidget {
-  const _ShareKey({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) =>
-      SheetIconButton(icon: AppIcons.share, tooltip: context.l10n.hubPluginShare, onPressed: onPressed);
-}
-
 class MarketPluginSheet extends ConsumerWidget {
   const MarketPluginSheet({super.key, required this.entry, this.ownerRoute});
 
@@ -154,18 +140,6 @@ class MarketPluginSheet extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(right: 6),
               child: EngagementLikeButton(target: target, stats: itemStats, compact: true),
-            ),
-            _ShareKey(
-              onPressed: () => unawaited(
-                shareMarketPlugin(
-                  context,
-                  plugin,
-                  card: entry,
-                  // The official market's page for it (§6); the share-code
-                  // link for plugins only the community directory lists.
-                  webLink: listing == null ? null : marketPluginLink(plugin.name),
-                ),
-              ),
             ),
           ],
         ),
@@ -478,13 +452,8 @@ class BundleSheet extends ConsumerWidget {
       }
     }
 
-    // Local installs can't be shared; a market entry adds the picture card.
-    final shareable = !gone && sharedPluginFromBundle(bundle) != null;
     // The official market's entry: a newer pinned version, or this one withdrawn.
     final listed = gone ? null : ref.watch(officialMarketProvider.select((c) => c.value?.byName[bundle.name]));
-    final market = shareable
-        ? (listed ?? ref.watch(marketCatalogProvider.select((c) => c.value?.byName[bundle.name])))
-        : null;
     final update = listed != null && marketInstallStatus(listed.plugin, [bundle]) == MarketInstallStatus.updateAvailable
         ? listed
         : null;
@@ -495,12 +464,7 @@ class BundleSheet extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SheetHeader(
-          title ?? l10n.hubPluginDetails,
-          actions: [
-            if (shareable) _ShareKey(onPressed: () => unawaited(shareInstalledPlugin(context, bundle, card: market))),
-          ],
-        ),
+        SheetHeader(title ?? l10n.hubPluginDetails),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),

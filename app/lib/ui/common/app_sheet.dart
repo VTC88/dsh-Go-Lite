@@ -17,7 +17,6 @@ import '../theme/semantic_colors.dart';
 import '../theme/shapes.dart';
 import '../theme/sheet_recede.dart';
 import '../theme/surfaces.dart';
-import '../theme/theme_style.dart';
 import 'sheet_title_bar.dart';
 import 'sheet_dismissal.dart';
 
@@ -396,11 +395,8 @@ class SheetGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final horizontal = _InAppSheet.of(context) ? kSheetGutter : 16.0;
-    final themeStyle = DshThemeStyle.of(context);
-    final radius = themeStyle.pack == null ? AppShape.radiusLg : themeStyle.scaledBorderRadius(AppShape.lg);
-    final shape = themeStyle.pack == null
-        ? const RoundedSuperellipseBorder(borderRadius: AppShape.radiusLg)
-        : themeStyle.shapeFor(radius);
+    const radius = AppShape.radiusLg;
+    const shape = RoundedSuperellipseBorder(borderRadius: AppShape.radiusLg);
     return Padding(
       padding: margin ?? EdgeInsets.symmetric(horizontal: horizontal, vertical: 6),
       child: Column(

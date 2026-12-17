@@ -9,7 +9,6 @@ import '../common/ui_trace.dart';
 import 'motion.dart';
 import 'shapes.dart';
 import 'surfaces.dart';
-import 'theme_style.dart';
 
 /// Shared by the normal surface and cropped glass that samples its backdrop separately.
 typedef GlassFinish = ({
@@ -123,20 +122,14 @@ class GlassSurface extends StatelessWidget {
 
   bool get _isStadium => stadium || (!circle && borderRadius == null && tier == GlassTier.pill);
 
-  ShapeBorder _shapeFor(DshThemeStyle themeStyle, TextDirection? textDirection) {
+  ShapeBorder _shapeFor() {
     if (circle) return const CircleBorder();
     if (_isStadium) return const StadiumBorder();
-    if (themeStyle.pack == null) return RoundedSuperellipseBorder(borderRadius: _radius);
-    final resolved = _radius.resolve(textDirection);
-    final scaled = borderRadius == null && tier == GlassTier.card
-        ? BorderRadius.all(Radius.circular(themeStyle.cardRadius))
-        : resolved;
-    return themeStyle.shapeFor(scaled);
+    return RoundedSuperellipseBorder(borderRadius: _radius);
   }
 
   GlassFinish resolveFinish(BuildContext context) {
     final surfaces = DshSurfaces.of(context);
-    final themeStyle = DshThemeStyle.of(context);
     final s = style ?? surfaces.glass(tier);
     final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     final reduce = !surfaces.blurEnabled || highContrast || uiTraceNoBlur;
@@ -149,7 +142,7 @@ class GlassSurface extends StatelessWidget {
         : (reduce || s.blurs ? s.fallbackFill : s.fill);
     final textDirection = Directionality.maybeOf(context);
     return (
-      shape: _shapeFor(themeStyle, textDirection),
+      shape: _shapeFor(),
       style: s,
       direction: textDirection,
       fill: fill,
