@@ -3,7 +3,7 @@
 网页版的功能在手机上都有对应入口：点对话列表底部的圆键打开**全部功能**，或在对话中输入 `/features`。
 
 <!-- nav: chatChats,hubSettingsAllFeatures -->
-`对话列表 › 全部功能` · [打开](dshgo://open/all-features)
+`对话列表 › 全部功能` · [打开](dshlite://open/all-features)
 
 页面按五组排列：当前对话、自动化、插件、工具、设置（末尾可直达全部设置）。
 
@@ -21,7 +21,7 @@
 
 ## 其他分组
 
-- 自动化：定时与周期任务，见 [自动化任务](18-schedules.md)（[打开](dshgo://open/schedules)）；DS Bot（[打开](dshgo://open/ds-bot)），见 [DS Bot](12-bots.md)。
-- 插件：插件管理与市场（[打开](dshgo://open/plugins)）、Cordis（[打开](dshgo://open/cordis)）、**智能体团队**（见 [子代理与智能体团队](15-agents.md)）、**思考过程翻译**、**语音输入**；带原生界面的插件会在组末尾追加自己的面板。
-- 工具：搜索对话、工作区（[打开](dshgo://open/workspaces)）、网页版。
-- 设置：直达常用设置页（模型、权限、手机操控／鸿蒙版为系统操作、远程主机），底部可进入全部设置（[打开](dshgo://open/settings)）。
+- 自动化：定时与周期任务，见 [自动化任务](18-schedules.md)（[打开](dshlite://open/schedules)）；DS Bot（[打开](dshlite://open/ds-bot)），见 [DS Bot](12-bots.md)。
+- 插件：插件管理与市场（[打开](dshlite://open/plugins)）、Cordis（[打开](dshlite://open/cordis)）、**智能体团队**（见 [子代理与智能体团队](15-agents.md)）、**思考过程翻译**、**语音输入**；带原生界面的插件会在组末尾追加自己的面板。
+- 工具：搜索对话、工作区（[打开](dshlite://open/workspaces)）、网页版。
+- 设置：直达常用设置页（模型、权限、手机操控／鸿蒙版为系统操作、远程主机），底部可进入全部设置（[打开](dshlite://open/settings)）。

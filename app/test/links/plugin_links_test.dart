@@ -1,5 +1,5 @@
 // A plugin's page in the official market: `https://go.chimneys.ai/p/<encoded
-// name>` and the same path coming back — as the web page's `dshgo://`
+// name>` and the same path coming back — as the web page's `dshlite://`
 // hand-over or the https link itself — opening the plugin's detail sheet.
 
 import 'package:dsh_app/links/app_links.dart';
@@ -20,11 +20,11 @@ void main() {
       expect(marketPluginLink('dsh-approval-gate'), 'https://go.chimneys.ai/p/dsh-approval-gate');
     });
 
-    test('https and dshgo:// on the share host, encoded or not, name the package', () {
+    test('https and dshlite:// on the share host, encoded or not, name the package', () {
       for (final (link, name) in [
         ('https://go.chimneys.ai/p/%40dsh-go%2Fmedia', '@dsh-go/media'),
-        ('dshgo://go.chimneys.ai/p/%40dsh-go%2Fmedia', '@dsh-go/media'),
-        ('dshgo://go.dshtui.com/p/@dsh-go/media', '@dsh-go/media'),
+        ('dshlite://go.chimneys.ai/p/%40dsh-go%2Fmedia', '@dsh-go/media'),
+        ('dshlite://go.dshtui.com/p/@dsh-go/media', '@dsh-go/media'),
         ('https://GO.DSHTUI.COM/p/dsh-approval-gate/', 'dsh-approval-gate'),
         (marketPluginLink('@someone/dsh-weather'), '@someone/dsh-weather'),
       ]) {
@@ -42,7 +42,7 @@ void main() {
         'https://go.dshtui.com/p/Not%20A%20Package',
         'https://me@go.dshtui.com/p/dsh-media',
         'https://go.dshtui.com:8443/p/dsh-media',
-        'dshgo://share/p/dsh-media',
+        'dshlite://share/p/dsh-media',
       ]) {
         expect(marketPluginLinkName(Uri.parse(link)), isNull, reason: link);
       }
@@ -87,7 +87,7 @@ void main() {
 
     testWidgets('the web page hand-over opens the official entry', (tester) async {
       await pumpHome(tester);
-      links.add(Uri.parse('dshgo://go.dshtui.com/p/%40dsh-go%2Fmedia'));
+      links.add(Uri.parse('dshlite://go.dshtui.com/p/%40dsh-go%2Fmedia'));
       await tester.pump();
       await tester.pumpAndSettle();
       expect(find.byType(MarketPluginSheet), findsOneWidget);
@@ -111,7 +111,7 @@ void main() {
 
     testWidgets('a plugin neither market lists: one line, no sheet', (tester) async {
       await pumpHome(tester);
-      expect(await router.open(Uri.parse('dshgo://go.dshtui.com/p/nope')), isTrue);
+      expect(await router.open(Uri.parse('dshlite://go.dshtui.com/p/nope')), isTrue);
       await tester.pumpAndSettle();
       expect(find.byType(MarketPluginSheet), findsNothing);
       expect(find.text('插件市场里没有 nope'), findsOneWidget);

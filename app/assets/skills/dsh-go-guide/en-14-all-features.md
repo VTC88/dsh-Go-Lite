@@ -3,7 +3,7 @@
 Every DSH Web surface has an entry on the phone: tap the round button at the bottom of the chat list to open **All features**, or type `/features` in a chat.
 
 <!-- nav: chatChats,hubSettingsAllFeatures -->
-`Chats › All features` · [Open](dshgo://open/all-features)
+`Chats › All features` · [Open](dshlite://open/all-features)
 
 The page is arranged into five groups: current chat, automations, plugins, tools, and settings (ending with all settings).
 
@@ -21,7 +21,7 @@ These require an open conversation; otherwise the page shows **No chat open**:
 
 ## Other groups
 
-- Automations: scheduled and recurring tasks; see [Automations](18-schedules.md) ([Open](dshgo://open/schedules)); DS Bot ([Open](dshgo://open/ds-bot)), see [DS Bot](12-bots.md).
-- Plugins: plugin manager and marketplace ([Open](dshgo://open/plugins)), Cordis ([Open](dshgo://open/cordis)), **Agent team** (see [Subagents and agent teams](15-agents.md)), **Translate thinking** and **Voice input**; plugins with a native UI append their own panels at the end of this group.
-- Tools: search chats, workspaces ([Open](dshgo://open/workspaces)) and web version.
-- Settings: shortcuts to common settings pages (Models, Permissions, Phone control / System actions on HarmonyOS, Remote host), followed by all settings ([Open](dshgo://open/settings)).
+- Automations: scheduled and recurring tasks; see [Automations](18-schedules.md) ([Open](dshlite://open/schedules)); DS Bot ([Open](dshlite://open/ds-bot)), see [DS Bot](12-bots.md).
+- Plugins: plugin manager and marketplace ([Open](dshlite://open/plugins)), Cordis ([Open](dshlite://open/cordis)), **Agent team** (see [Subagents and agent teams](15-agents.md)), **Translate thinking** and **Voice input**; plugins with a native UI append their own panels at the end of this group.
+- Tools: search chats, workspaces ([Open](dshlite://open/workspaces)) and web version.
+- Settings: shortcuts to common settings pages (Models, Permissions, Phone control / System actions on HarmonyOS, Remote host), followed by all settings ([Open](dshlite://open/settings)).

@@ -19,8 +19,8 @@ Read [README](README.md).
 """
 
 PAGE = {
-    'zh': '# 引擎\n\n<!-- nav: commonSettings,hubSettingsEngine -->\n`设置 › 引擎` · [打开](dshgo://open/engine)\n\n点**启动**，或点**停止操作**。见 [设置](02-settings.md)。\n',
-    'en': '# Engine\n\n<!-- nav: commonSettings,hubSettingsEngine -->\n`Settings › Engine` · [Open](dshgo://open/engine)\n\nTap **Start**, or **Stop actions**. See [Settings](02-settings.md).\n',
+    'zh': '# 引擎\n\n<!-- nav: commonSettings,hubSettingsEngine -->\n`设置 › 引擎` · [打开](dshlite://open/engine)\n\n点**启动**，或点**停止操作**。见 [设置](02-settings.md)。\n',
+    'en': '# Engine\n\n<!-- nav: commonSettings,hubSettingsEngine -->\n`Settings › Engine` · [Open](dshlite://open/engine)\n\nTap **Start**, or **Stop actions**. See [Settings](02-settings.md).\n',
 }
 
 PAGE_LINKS = """const catalogPageLinks = <String>{
@@ -195,12 +195,14 @@ class GuideSyncTest(unittest.TestCase):
     def test_links_must_resolve_and_page_links_must_be_allowed(self):
         self.write('docs/guide/zh/02-settings.md', '# 设置\n\n见 [宠物](06-pets.md)。\n')
         self.assertFails('broken link 06-pets.md')
-        self.write('docs/guide/zh/02-settings.md', '# 设置\n\n[打开](dshgo://open/terminal)\n')
-        self.assertFails('dshgo://open/terminal is not a page link')
+        self.write('docs/guide/zh/02-settings.md', '# 设置\n\n[打开](dshlite://open/terminal)\n')
+        self.assertFails('dshlite://open/terminal is not a page link')
         self.write('docs/guide/zh/02-settings.md', '# 设置\n\n[打开](dshgo://open/settings)\n')
+        self.assertFails('uses legacy dshgo://')
+        self.write('docs/guide/zh/02-settings.md', '# 设置\n\n[打开](dshlite://open/settings)\n')
         self.assertEqual(self.errors(), [])
         # A row's link and a 全部功能 page open too.
-        self.write('docs/guide/zh/02-settings.md', '# 设置\n\n[深色](dshgo://open/dark-mode) [自动化](dshgo://open/schedules)\n')
+        self.write('docs/guide/zh/02-settings.md', '# 设置\n\n[深色](dshlite://open/dark-mode) [自动化](dshlite://open/schedules)\n')
         self.assertEqual(self.errors(), [])
 
     def test_version_must_match_pubspec(self):

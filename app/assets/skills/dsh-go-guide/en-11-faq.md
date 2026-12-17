@@ -11,7 +11,7 @@ Check the host status at the bottom of the chat list:
 Reset and uninstall both erase on-device data; you rarely need them for troubleshooting.
 
 <!-- nav: commonSettings,phoneEngineDiagnostics -->
-`Settings › Diagnostics` · [Open](dshgo://open/diagnostics)
+`Settings › Diagnostics` · [Open](dshlite://open/diagnostics)
 
 Export a diagnostics bundle when reporting bugs (version, device, bounded engine logs and captured errors; not full system logs or complete crash stacks. The app strips keys and tokens, but inspect the file before sharing). Or tap **Let the AI read diagnostics** so the bundled `dsh-go-support` skill inspects a bounded snapshot and drafts an issue.
 
@@ -31,7 +31,7 @@ Export a diagnostics bundle when reporting bugs (version, device, bounded engine
 ## The engine stops in the background, or notifications don't arrive
 
 <!-- nav: commonSettings,phoneEngineKeepAlive -->
-`Settings › Background running` · [Open](dshgo://open/background)
+`Settings › Background running` · [Open](dshlite://open/background)
 
 - Android (local): disable battery optimization, keep the "engine running" notification, and lock the app in Recents. After full process reclamation, a local engine with saved launch options requests restart (except manual stops or temporary env launches), without replaying interrupted commands or phone actions.
 - Android enhanced keep-alive: supported versions offer separate **Silent audio protection** and **Background location protection** switches (both off by default, active only while a local task runs in the background; higher battery use, still not guaranteed against system kills). Location uses approximate access ("Allow all the time" on Android 10+; adjust via **Current status**), never stores or sends coordinates, and turning the switch off doesn't revoke the system permission.

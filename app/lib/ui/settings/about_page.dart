@@ -1,5 +1,6 @@
-// About DSH Go: app information, the original author and personal profiles,
-// then the brand mark, slogan and unofficial-app disclaimer.
+// About DSH Lite: app information, project/upstream repositories, the upstream
+// author and personal profiles, then the brand mark, licence notice, slogan
+// and unofficial-app disclaimer.
 
 import 'dart:async';
 
@@ -50,25 +51,44 @@ class AboutPage extends ConsumerWidget {
           ],
         ),
         SettingsSection(
+          title: l10n.hubAboutProject,
+          children: [
+            _externalLink(
+              context,
+              'about-lite-repo',
+              l10n.hubAboutLiteRepo,
+              AppInfo.liteRepoUrl,
+              AppInfo.liteRepoUrl,
+            ),
+            _externalLink(
+              context,
+              'about-upstream-repo',
+              l10n.hubAboutUpstreamRepo,
+              AppInfo.officialRepoUrl,
+              AppInfo.officialRepoUrl,
+            ),
+          ],
+        ),
+        SettingsSection(
           title: l10n.hubAboutAuthor,
           children: [
             SettingsTile(key: const ValueKey('about-author-name'), title: AppInfo.author),
-            _authorLink(
+            _externalLink(
               context,
               'about-author-website',
               l10n.hubAboutWebsite,
               AppInfo.authorWebsiteHost,
               AppInfo.authorWebsiteUrl,
             ),
-            _authorLink(
+            _externalLink(
               context,
               'about-author-bilibili',
               l10n.hubAboutBilibili,
               AppInfo.authorBilibiliName,
               AppInfo.authorBilibiliUrl,
             ),
-            _authorLink(context, 'about-author-x', l10n.hubAboutX, AppInfo.authorXHandle, AppInfo.authorXUrl),
-            _authorLink(
+            _externalLink(context, 'about-author-x', l10n.hubAboutX, AppInfo.authorXHandle, AppInfo.authorXUrl),
+            _externalLink(
               context,
               'about-author-github',
               l10n.hubAboutGithub,
@@ -83,6 +103,12 @@ class AboutPage extends ConsumerWidget {
             children: [
               BrandMark(size: 18, color: colors.textDisabled),
               const SizedBox(height: 10),
+              Text(
+                l10n.hubAboutLicense,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall?.copyWith(color: colors.textTertiary),
+              ),
+              const SizedBox(height: 8),
               Text(
                 AppInfo.slogan,
                 textAlign: TextAlign.center,
@@ -101,24 +127,24 @@ class AboutPage extends ConsumerWidget {
     );
   }
 
-  Widget _authorLink(
+  Widget _externalLink(
     BuildContext context,
     String key,
     String title,
-    String handle,
+    String subtitle,
     String url,
   ) => Semantics(
     link: true,
     child: SettingsTile(
       key: ValueKey(key),
       title: title,
-      subtitle: handle,
+      subtitle: subtitle,
       trailing: Icon(AppIcons.openExternal, size: 18, color: DshColors.of(context).textTertiary),
-      onTap: () => unawaited(_openAuthorLink(context, Uri.parse(url))),
+      onTap: () => unawaited(_openExternalLink(context, Uri.parse(url))),
     ),
   );
 
-  Future<void> _openAuthorLink(BuildContext context, Uri url) async {
+  Future<void> _openExternalLink(BuildContext context, Uri url) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {

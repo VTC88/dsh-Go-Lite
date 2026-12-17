@@ -1,4 +1,4 @@
-// Incoming app links (`dshgo://…`, the https landing
+// Incoming app links (`dshlite://…`, the https landing
 // links once App Links are verified) and files opened with / shared to the
 // app, routed to the feature that owns them. Native side:
 // android/.../links/LinksPlugin.kt (MethodChannel `dsh/links`).
@@ -19,7 +19,7 @@
 //   toasts), null while the home shell isn't on screen.
 //
 // Reserved hosts: `open` (a page of the app, links/page_links.dart) and the
-// official market's plugin pages (`dshgo://go.dshtui.com/p/…` and its https
+// official market's plugin pages (`dshlite://go.dshtui.com/p/…` and its https
 // host, links/plugin_links.dart).
 //
 // ── Delivery ────────────────────────────────────────────────────────────────
@@ -71,7 +71,7 @@ class _LinkHostState extends ConsumerState<LinkHost> {
     _offComputers = registerComputerLinks(_router);
     // A plugin's page in the official market: its detail sheet.
     _offPlugins = registerPluginLinks(_router);
-    // `dshgo://open/<page>`: the guide's links to the app's own pages.
+    // `dshlite://open/<page>`: the guide's links to the app's own pages.
     _offPages = registerPageLinks(
       _router,
       session: () => ref.read(currentSessionProvider),

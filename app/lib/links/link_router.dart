@@ -1,4 +1,4 @@
-// Incoming app links (`dshgo://…`, the https landing
+// Incoming app links (`dshlite://…`, the https landing
 // links once App Links are verified) and files opened with / shared to the
 // app, routed to the feature that owns them. Native side:
 // android/.../links/LinksPlugin.kt (MethodChannel `dsh/links`).
@@ -12,8 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../l10n/l10n.dart';
 import 'share_consumption.dart';
 
-/// Scheme of the app's own links.
-const appLinkScheme = 'dshgo';
+/// Scheme of the app's own links (`dshlite://`; independent from DSH Go's `dshgo://`).
+const appLinkScheme = 'dshlite';
 
 /// The native bridge: a broadcast stream of incoming links.
 class AppLinks {

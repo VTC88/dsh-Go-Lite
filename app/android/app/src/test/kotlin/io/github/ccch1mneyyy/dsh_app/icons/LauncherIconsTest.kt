@@ -35,7 +35,10 @@ class LauncherIconsTest {
     private fun alias(variant: String) = LauncherIcons.aliases.first { it.variant == variant && it !== ORIGINAL }
 
     private companion object {
-        const val PKG = "io.github.ccch1mneyyy.dsh_app"
+        /** Kotlin/manifest namespace: alias and activity class names live here. */
+        const val NS = "io.github.ccch1mneyyy.dsh_app"
+        /** Runtime applicationId: ComponentName's package and task topPackage. */
+        const val PKG = "io.github.vtc88.dsh_lite"
     }
 
     @Test fun aFreshInstallShowsMist() {
@@ -82,7 +85,7 @@ class LauncherIconsTest {
         id: Int = 1,
         top: String? = PKG,
     ) = LauncherIcons.Task(
-        if (viaOrigActivity) listOf("$PKG.MainActivity", opened.className) else listOf(opened.className, null),
+        if (viaOrigActivity) listOf("$NS.MainActivity", opened.className) else listOf(opened.className, null),
         activities,
         id,
         top,

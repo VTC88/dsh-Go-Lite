@@ -52,9 +52,11 @@ import '../../shell/golden_harness.dart';
 /// Rows that carry no spot on purpose, by page: a choice in a list (the
 /// list's spot covers it) or a row that only shows for a moment.
 final Map<SettingsPageId, List<String Function(L10n)>> _unlisted = {
-  // The author's profiles are links, not settings to look up.
+  // The project, upstream and author rows are links, not settings to look up.
   SettingsPageId.about: [
     (_) => AppInfo.author,
+    (l) => l.hubAboutLiteRepo,
+    (l) => l.hubAboutUpstreamRepo,
     (l) => l.hubAboutWebsite,
     (l) => l.hubAboutBilibili,
     (l) => l.hubAboutX,
@@ -238,7 +240,7 @@ void main() {
     );
   });
 
-  testWidgets('关于 DSH Go', (tester) async {
+  testWidgets('关于 DSH Lite', (tester) async {
     await _check(tester, SettingsPageId.about, () => _app(tester, const AboutPage(), _running()));
   });
 

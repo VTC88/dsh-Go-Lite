@@ -1,5 +1,6 @@
 package io.github.ccch1mneyyy.dsh_app.phone
 
+import io.github.ccch1mneyyy.dsh_app.BuildConfig
 /**
  * The person-editable part of the rules: apps the agent may neither read nor
  * operate, apps where every write is confirmed, how much is asked, and the hard rules the
@@ -117,7 +118,8 @@ enum class ConfirmMode(val wire: String) {
  * the model, not this code). Public so the screen reader can mark `⚠` with the same word list.
  */
 object SafetyRules {
-    const val OWN_PACKAGE = "io.github.ccch1mneyyy.dsh_app"
+    // The installed package is the applicationId, not the Kotlin namespace.
+    const val OWN_PACKAGE = BuildConfig.APPLICATION_ID
     internal const val OWN_APP_NO_PAGING = "这是 DSH 自己的界面，只读当前这一页，不翻页。" // l10n:keep agent result
     internal fun isOwnCollectPackage(pkg: String?, installedPackage: String): Boolean =
         pkg == OWN_PACKAGE || pkg == installedPackage

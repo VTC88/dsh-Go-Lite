@@ -70,10 +70,10 @@ Widget _shell() => ProviderScope(
 );
 
 void main() {
-  testWidgets('a cold-start dshgo:// link reaches a handler a feature registers at startup', (tester) async {
+  testWidgets('a cold-start dshlite:// link reaches a handler a feature registers at startup', (tester) async {
     final native = _FakeLinksNative(tester);
     // The intent that launched the app, before Flutter draws anything.
-    await native.arrive('dshgo://demo/hello?payload=cold');
+    await native.arrive('dshlite://demo/hello?payload=cold');
 
     await tester.pumpWidget(_shell());
     await tester.pump();
@@ -91,7 +91,7 @@ void main() {
     expect(got.single.queryParameters['payload'], 'cold');
 
     // Later links while the app runs (onNewIntent) go straight through, once.
-    await native.arrive('dshgo://demo/hello?payload=warm');
+    await native.arrive('dshlite://demo/hello?payload=warm');
     await tester.pump();
     expect(got.map((u) => u.queryParameters['payload']), ['cold', 'warm']);
     await tester.pump(const Duration(seconds: 5));

@@ -56,20 +56,44 @@ class LauncherManifestTest {
         assertTrue(mainActivity.children("meta-data").any { it.getAttribute("android:name") == "flutter_deeplinking_enabled" })
     }
 
-    @Test fun thePhoneShowsTheAppAsDshGo() {
+    @Test fun thePhoneShowsTheAppAsDshLite() {
         val app = manifest().children("application").single()
-        // The name comes from build.gradle.kts: DSH Go, DSH Go 测试 (--side), or DSH Run (--run).
+        // The name comes from build.gradle.kts: DSH Lite, DSH Lite 测试 (--side), or DSH Lite Run (--run).
         assertEquals("\${appLabel}", app.getAttribute("android:label"))
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("manifestPlaceholders[\"appLabel\"] = when {"))
-        assertTrue(gradle.contains("runBuild -> \"DSH Run\""))
-        assertTrue(gradle.contains("sideBuild -> \"DSH Go 测试\""))
-        assertTrue(gradle.contains("else -> \"DSH Go\""))
+        assertTrue(gradle.contains("runBuild -> \"DSH Lite Run\""))
+        assertTrue(gradle.contains("sideBuild -> \"DSH Lite 测试\""))
+        assertTrue(gradle.contains("else -> \"DSH Lite\""))
         // Notification titles say the same name.
-        assertEquals("DSH Go", AppStrings.APP_NAME)
+        assertEquals("DSH Lite", AppStrings.APP_NAME)
         // Launcher entries, Recents and the share sheet all take the application's label.
         for (element in app.children("activity") + app.children("activity-alias")) {
             assertEquals(element.getAttribute("android:name"), "", element.getAttribute("android:label"))
+        }
+    }
+
+    @Test fun liteApplicationIdKeepsTheNamespaceAndTargetsItsOwnShortcuts() {
+        val gradle = File("build.gradle.kts").readText()
+        assertTrue(gradle.contains("namespace = \"$ns\""))
+        assertTrue(gradle.contains("applicationId = \"io.github.vtc88.dsh_lite\""))
+        val shortcuts = File(main, "res/xml/shortcuts.xml").readText()
+        val target = "android:targetPackage=\"io.github.vtc88.dsh_lite\""
+        assertEquals(2, Regex(Regex.escape(target)).findAll(shortcuts).count())
+        assertFalse(shortcuts.contains("android:targetPackage=\"$ns\""))
+        assertEquals(2, Regex("android:targetClass=\"$ns\\.shortcuts\\.EntryActivity\"").findAll(shortcuts).count())
+    }
+
+    @Test fun everyManifestProviderAuthorityFollowsTheApplicationId() {
+        val app = manifest().children("application").single()
+        val providers = app.children("provider")
+        assertTrue(providers.isNotEmpty())
+        for (provider in providers) {
+            val authorities = provider.getAttribute("android:authorities")
+            assertTrue(
+                "${provider.getAttribute("android:name")}: $authorities",
+                authorities.startsWith("\${applicationId}."),
+            )
         }
     }
 

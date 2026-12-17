@@ -1,6 +1,6 @@
-# dsh-Go 架构与代码地图
+# DSH Lite 架构与代码地图
 
-> 源码与测试是唯一事实源；本文与源码冲突时以源码为准。本文仅记录跨端通用结构，不写易过期的数量统计或私有环境假设。
+> 源码与测试是唯一事实源；本文与源码冲突时以源码为准。DSH Lite 是基于 `ccch1mneyyy/dsh-Go`（AGPL-3.0）精简的 Android 单端客户端，保留本机 DSH 引擎、SSH/DSH Remote、插件/MCP/连接器、语音、媒体生成、自动化、终端/工作区/子代理与官方网页版切换；独立包名 `io.github.vtc88.dsh_lite`、深链 `dshlite://`，可与官方 DSH Go 同机共存。本文以 Android 垂线为主，未删除的历史平台路径仅作存档索引。
 
 ## 给 AI Agent 的读图与改码导航协议
 
@@ -79,7 +79,7 @@ flowchart TB
 | `sdk/plugin-kit/` | 原生插件作者 SDK（schema、校验器、视图解析 JS 孪生、测试宿主、技能真源） | `sdk/plugin-kit/bin/check.mjs`、`sdk/plugin-kit/schema/` |
 | `tooling/` | Android 打包、热重载、发布、文档检查与手机评测工具 | `tooling/build-apk.sh`、`tooling/dev-run.sh` |
 | `docs/` | 架构地图（本文）、设计规范、用户指南、插件/Live2D 指南、发版说明 | `docs/architecture.md`、`docs/release.md`（详见 §5） |
-| `.github/workflows/` | 通用 CI、Android 构建与发布工作流 | `.github/workflows/ci.yml`、`.github/workflows/release-apk.yml` |
+| `.github/workflows/` | Android 单端免费云端 CI、Release APK 与运行时检查 | `.github/workflows/ci.yml`、`.github/workflows/release-apk.yml`、`.github/workflows/runtime.yml`、`.github/workflows/tawcroot-compat.yml` |
 | `.agents/skills/` | 内部流程技能（`pr` / `review` / `audit` / `bug` / `vuln-check` / `flutter-motion`） | `.agents/skills/review/SKILL.md` |
 
 ## 2. 六条核心数据流与事实源
@@ -224,10 +224,8 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 
 | 分组 | 工作流 | 职责 |
 |---|---|---|
-| **通用 CI 与准入** | `ci.yml`、`pr-gate.yml`、`goldens.yml` | PR 按路径筛选 / `main` 全量验证（含文档卫生门禁，看 `CI OK`）、自动关闭外部 PR、手动渲染 golden |
-| **Android 运行时与发布** | `runtime.yml`、`tawcroot-compat.yml`、`release-apk.yml`、`phone-delay-benchmark.yml` | rootfs 运行时构建、tawcroot 兼容检查、手动发版 APK、手机操控延迟基准 |
-| **iOS 验证** | `ios-compile.yml`、`ios-guest.yml`、`ios-ui-tour.yml` | 模拟器/未签名 IPA 与嵌入式引擎回归、iSH guest 策略与构建、iOS UI 巡检 |
-| **HarmonyOS 构建** | `ohos-compile.yml`、`ohos-hap.yml`、`ohos-release-dispatch.yml` | macOS 编译 Dart AOT 产物（监听 `main`/`ohos/**` 等）、公开未签名 HAP 组装、发版派发 |
+| **Android 单端 CI** | `ci.yml`（全部 `ubuntu-24.04`） | Flutter Analyze & Core Tests、Dart Packages（`dsh_client`/`dsh_remote`/`dartssh2`）、Android JVM & Kotlin Compile、Runtime & Gates；`CI OK` 汇总 |
+| **Android 云打包与运行时** | `release-apk.yml`、`runtime.yml`、`tawcroot-compat.yml` | 免费 `ubuntu-latest` 手动云打包 `dsh-lite-<version>-arm64.apk`（正式密钥可选，默认 debug 签名；可上传 GitHub Release）、rootfs 运行时构建、tawcroot 兼容检查 |
 
 > 完整本地验证命令见 [`CONTRIBUTING.md`](../CONTRIBUTING.md)。
 

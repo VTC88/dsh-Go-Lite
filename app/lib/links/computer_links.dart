@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 import '../ui/remote/pairing_page.dart';
 import 'link_router.dart';
 
-/// Routes `dshgo://pair?…`, the code a computer shows, to the page that confirms and pairs it.
+/// Routes `dshlite://pair?…`, the code a computer shows, to the page that confirms and pairs it.
+/// [GatewayPairLink.tryParse] still accepts the legacy `dshgo://pair` payload.
 VoidCallback registerComputerLinks(LinkRouter router) => router.registerLinkHandler('pair', (uri) async {
   final context = router.context;
   if (GatewayPairLink.tryParse(uri.toString()) == null || context == null || !context.mounted) return false;

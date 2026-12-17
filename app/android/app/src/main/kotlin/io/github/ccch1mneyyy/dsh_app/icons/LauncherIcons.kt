@@ -35,24 +35,26 @@ internal object LauncherIcons {
     /** The mipmap a variant's launcher entry uses (its alias's android:icon; LaunchThemesTest checks). */
     fun mipmapOf(variant: String): String = if (variant == MIST) "ic_launcher" else "ic_launcher_$variant"
 
-    private const val PKG = "io.github.ccch1mneyyy.dsh_app"
+    // Manifest aliases resolve under the Kotlin namespace, not the applicationId;
+    // ComponentName still takes context.packageName at runtime.
+    private const val NAMESPACE = "io.github.ccch1mneyyy.dsh_app"
 
     class Alias(val variant: String, val className: String, val enabledByManifest: Boolean) {
         override fun toString() = className.substringAfterLast('.')
     }
 
     /** The entry every install starts with. */
-    val ORIGINAL = Alias(MIST, "$PKG.LauncherMist", enabledByManifest = true)
+    val ORIGINAL = Alias(MIST, "$NAMESPACE.LauncherMist", enabledByManifest = true)
 
     /** 雾蓝 again, once [ORIGINAL] has been switched off. */
-    val MIST_ALT = Alias(MIST, "$PKG.LauncherMistAlt", enabledByManifest = false)
+    val MIST_ALT = Alias(MIST, "$NAMESPACE.LauncherMistAlt", enabledByManifest = false)
 
     val aliases = listOf(
         ORIGINAL,
         MIST_ALT,
-        Alias(NIGHT, "$PKG.LauncherNight", enabledByManifest = false),
-        Alias(FROST, "$PKG.LauncherFrost", enabledByManifest = false),
-        Alias(INK, "$PKG.LauncherInk", enabledByManifest = false),
+        Alias(NIGHT, "$NAMESPACE.LauncherNight", enabledByManifest = false),
+        Alias(FROST, "$NAMESPACE.LauncherFrost", enabledByManifest = false),
+        Alias(INK, "$NAMESPACE.LauncherInk", enabledByManifest = false),
     )
 
     /** Whether [alias] is a launcher entry when its stored setting is [state]. */

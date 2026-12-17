@@ -68,7 +68,7 @@ void main() {
     for (final MapEntry(key: path, value: text) in guide.files.entries) {
       for (final match in link.allMatches(text)) {
         final target = match[1]!;
-        if (RegExp(r'^(https?|mailto|dshgo):').hasMatch(target)) continue;
+        if (RegExp(r'^(https?|mailto|dshlite):').hasMatch(target)) continue;
         final resolved = Uri.parse(path).resolve(target.split('#').first).path;
         expect(guide.files.keys, contains(resolved), reason: '$path → $target');
       }
@@ -133,7 +133,7 @@ void main() {
 
   group('on HarmonyOS', () {
     late UiSkillBundle harmony;
-    final pageLink = RegExp(r'dshgo://open/([a-z0-9-]+)');
+    final pageLink = RegExp(r'dshlite://open/([a-z0-9-]+)');
 
     setUpAll(() async => harmony = await loadUiSkillBundle(readAssetFromDisk, guideSkillName, 'ohos'));
 
@@ -145,8 +145,8 @@ void main() {
       expect(harmony.files['en/04-phone-control.md'], startsWith('# System actions'));
       expect(harmony.files['zh/09-appearance.md'], isNot(contains('跟随壁纸')));
       expect(harmony.files['en/09-appearance.md'], isNot(contains('Use wallpaper colors')));
-      expect(harmony.skillMd, contains('dshgo://open/system-actions'));
-      expect(harmony.skillMd, isNot(contains('dshgo://open/phone')));
+      expect(harmony.skillMd, contains('dshlite://open/system-actions'));
+      expect(harmony.skillMd, isNot(contains('dshlite://open/phone')));
       // A page HarmonyOS says nothing different about is the one page both read.
       expect(harmony.files['zh/02-models.md'], guide.files['zh/02-models.md']);
 

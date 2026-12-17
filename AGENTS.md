@@ -1,6 +1,6 @@
 # AGENTS.md
 
-dsh-Go：Flutter UI + Dart 客户端 + 补丁 DSH 引擎；Android(PRoot/Kotlin) 单端客户端。
+DSH Lite：基于 `ccch1mneyyy/dsh-Go` 精简的 Flutter UI + Dart 客户端 + 补丁 DSH 引擎；Android(PRoot/Kotlin) 单端客户端，独立包名 `io.github.vtc88.dsh_lite`、深链 `dshlite://`。
 **入口**：架构 [`docs/architecture.md`](docs/architecture.md) · 检查 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
 ## Agent 开工流

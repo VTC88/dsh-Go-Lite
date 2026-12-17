@@ -16,7 +16,7 @@ abstract final class AppInfo {
 
   /// The app's name as the phone shows it: launcher, Recents, notifications, system
   /// settings, the licence page. Matches `android:label` in AndroidManifest.xml.
-  static const name = 'DSH Go';
+  static const name = 'DSH Lite';
 
   /// The in-app wordmark: the drawer's lockup, the welcome page and the brand mark's
   /// spoken label.
@@ -26,11 +26,16 @@ abstract final class AppInfo {
   /// Shown on the About and licence pages.
   static String get disclaimer => appL10n.stateAppDisclaimer;
 
-  /// The line under the brand mark (welcome page, 关于 dsh-go).
+  /// The line under the brand mark (welcome page, 关于 DSH Lite).
   static String get slogan => appL10n.appSlogan;
 
-  /// The project's public repository and website.
-  static const officialRepo = 'ccch1mneyyy/dsh-go';
+  /// DSH Lite's own repository.
+  static const liteRepo = 'VTC88/dsh-Go-Lite';
+  static const liteRepoHost = 'github.com/$liteRepo';
+  static const liteRepoUrl = 'https://github.com/$liteRepo';
+
+  /// Upstream DSH Go by the original author, kept for attribution (AGPL-3.0).
+  static const officialRepo = 'ccch1mneyyy/dsh-Go';
   static const officialRepoHost = 'github.com/$officialRepo';
   static const officialRepoUrl = 'https://github.com/$officialRepo';
   static const officialWebsiteHost = 'go.chimneys.ai';

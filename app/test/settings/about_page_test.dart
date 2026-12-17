@@ -18,6 +18,11 @@ const _profiles = [
   ('about-author-github', 'https://github.com/ccch1mneyyy'),
 ];
 
+const _projectLinks = [
+  ('about-lite-repo', 'https://github.com/VTC88/dsh-Go-Lite'),
+  ('about-upstream-repo', 'https://github.com/ccch1mneyyy/dsh-Go'),
+];
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() => AppLocale.use(AppLocale.zhCN));
@@ -67,6 +72,21 @@ void main() {
         final english = locale == AppLocale.en;
         expect(find.text(installedVersionLabel()), findsOneWidget);
         expect(find.byKey(const ValueKey('settings-star')), findsNothing);
+        expect(find.text(english ? 'About DSH Lite' : '关于 DSH Lite'), findsWidgets);
+
+        final liteRepo = find.byKey(const ValueKey('about-lite-repo'));
+        await scrollIntoView(tester, liteRepo);
+        expect(find.text('https://github.com/VTC88/dsh-Go-Lite'), findsOneWidget);
+        final upstreamRepo = find.byKey(const ValueKey('about-upstream-repo'));
+        await scrollIntoView(tester, upstreamRepo);
+        expect(find.text('https://github.com/ccch1mneyyy/dsh-Go'), findsOneWidget);
+        for (final (key, _) in _projectLinks) {
+          final row = find.byKey(ValueKey(key));
+          await scrollIntoView(tester, row);
+          expect(tester.getSize(row).height, greaterThanOrEqualTo(64));
+          expect(tester.widget<SettingsTile>(row).onTap, isNotNull);
+          expect(tester.takeException(), isNull, reason: 'No overflow at $key');
+        }
 
         final authorHeading = find.text(english ? 'Original author of DSH Go' : 'DSH Go 原作者');
         await scrollIntoView(tester, authorHeading);
@@ -88,6 +108,13 @@ void main() {
           expect(tester.widget<SettingsTile>(row).onTap, isNotNull);
           expect(tester.takeException(), isNull, reason: 'No overflow at $key');
         }
+        final license = find.text(
+          english
+              ? 'DSH Lite is based on upstream DSH Go and released under the GNU AGPL-3.0 license.'
+              : 'DSH Lite 基于上游 DSH Go 修改，按 GNU AGPL-3.0 协议开源。',
+        );
+        await scrollIntoView(tester, license);
+        expect(license, findsOneWidget);
         final disclaimer = find.text(
           english ? 'Built on DeepSeek Harness · Unofficial DeepSeek app' : '基于 DeepSeek Harness 构建 · 非 DeepSeek 官方应用',
         );
@@ -102,7 +129,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       await pump(tester, locale: AppLocale.en);
-      for (final (key, _) in _profiles) {
+      for (final (key, _) in [..._projectLinks, ..._profiles]) {
         final row = find.byKey(ValueKey(key));
         await scrollIntoView(tester, row);
         final node = tester.getSemantics(row);
