@@ -8,7 +8,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/desktop/platform.dart';
 import 'package:dsh_app/state/agent_backend_state.dart';
 import 'package:dsh_app/state/agent_settings_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
@@ -150,10 +149,6 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-  });
-
-  tearDown(() {
-    debugDesktop = false;
   });
 
   testWidgets('ApprovalCard preserves DSH native behavior and splits external actions honestly', (tester) async {
@@ -353,7 +348,6 @@ void main() {
     tester,
   ) async {
     usePhoneView(tester);
-    debugDesktop = false;
 
     // Codex on phone + synthetic bypass + inline error then auto-close on retry.
     final codexController = _ScriptedAgentChat(

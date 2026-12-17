@@ -9,7 +9,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/platform.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/android_features.dart';
@@ -59,7 +58,6 @@ class InterfacePage extends ConsumerWidget {
     final startup = ref.watch(appModeProvider.select((s) => s.startup));
     final modes = ref.watch(slimModeProvider.select((s) => s.modes));
     final os = ref.watch(operatingSystemProvider);
-    final desktop = isDesktop;
     final sounds = os != 'ohos';
     return AppPage.list(
       title: l10n.hubSettingsInterface,
@@ -126,13 +124,12 @@ class InterfacePage extends ConsumerWidget {
                   ? Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst)
                   : openDshWeb(context, ref),
             ),
-            if (!desktop)
-              SettingsSwitchTile(
-                spot: Spots.webPhoneLayout,
-                subtitle: l10n.hubSettingsWebPhoneLayoutHint,
-                value: settings.webPhoneLayout,
-                onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setWebPhoneLayout(v)),
-              ),
+            SettingsSwitchTile(
+              spot: Spots.webPhoneLayout,
+              subtitle: l10n.hubSettingsWebPhoneLayoutHint,
+              value: settings.webPhoneLayout,
+              onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setWebPhoneLayout(v)),
+            ),
           ],
         ),
         SettingsSection(
@@ -140,8 +137,7 @@ class InterfacePage extends ConsumerWidget {
           children: [
             SettingsSwitchTile(
               spot: Spots.hardwareEnterSends,
-              title: desktop ? l10n.desktopEnterSends : null,
-              subtitle: desktop ? l10n.desktopEnterSendsHint : l10n.hubHardwareEnterSendsHint,
+              subtitle: l10n.hubHardwareEnterSendsHint,
               value: settings.hardwareEnterSends,
               onChanged: (v) => unawaited(ref.read(settingsProvider.notifier).setHardwareEnterSends(v)),
             ),
@@ -150,11 +146,10 @@ class InterfacePage extends ConsumerWidget {
         ValueListenableBuilder(
           valueListenable: Feel.prefs,
           builder: (context, feel, _) => SettingsSection(
-            title: desktop ? l10n.desktopSoundsSection : l10n.feelSection,
+            title: l10n.feelSection,
             children: [
-              if (!desktop) ...[
-                SettingsSwitchTile(
-                  spot: Spots.feelHaptics,
+              SettingsSwitchTile(
+                spot: Spots.feelHaptics,
                   subtitle: l10n.feelHapticsHint,
                   value: feel.haptics,
                   onChanged: (v) {
@@ -175,17 +170,12 @@ class InterfacePage extends ConsumerWidget {
                         : null,
                   ),
                 ),
-              ],
               // HarmonyOS has no player for them yet.
               if (sounds) ...[
                 SettingsSwitchTile(
                   spot: Spots.feelSounds,
                   // Android's play on the media stream, iOS's are system sounds (lib/feel/feel.dart).
-                  subtitle: desktop
-                      ? l10n.desktopFeelSoundsHint
-                      : os == 'ios'
-                      ? l10n.feelSoundsHintIos
-                      : l10n.feelSoundsHint,
+                  subtitle: os == 'ios' ? l10n.feelSoundsHintIos : l10n.feelSoundsHint,
                   value: feel.sounds,
                   onChanged: (v) {
                     unawaited(Feel.set(feel.copyWith(sounds: v)));
@@ -203,28 +193,27 @@ class InterfacePage extends ConsumerWidget {
             ],
           ),
         ),
-        if (!desktop)
-          SettingsSection(
-            title: l10n.hubQuickPanel,
-            spot: Spots.quickPanel,
-            children: [
-              SettingsSwitchTile(
-                key: const ValueKey('quick-panel-swipe'),
-                title: l10n.hubQuickPanelSwipe,
-                subtitle: l10n.hubQuickPanelSwipeHint,
-                value: quickPanel.swipe,
-                onChanged: (v) => unawaited(ref.read(quickPanelProvider.notifier).setSwipe(v)),
-              ),
-              SettingsTile(
-                key: const ValueKey('quick-panel-items'),
-                title: l10n.hubQuickPanelItems,
-                subtitle: quickPanel.items.isEmpty
-                    ? l10n.hubQuickPanelItemsNone
-                    : quickPanel.items.map((d) => d.label(l10n)).join(l10n.shellListSeparator),
-                onTap: () => unawaited(showQuickPanelItems(context)),
-              ),
-            ],
-          ),
+        SettingsSection(
+          title: l10n.hubQuickPanel,
+          spot: Spots.quickPanel,
+          children: [
+            SettingsSwitchTile(
+              key: const ValueKey('quick-panel-swipe'),
+              title: l10n.hubQuickPanelSwipe,
+              subtitle: l10n.hubQuickPanelSwipeHint,
+              value: quickPanel.swipe,
+              onChanged: (v) => unawaited(ref.read(quickPanelProvider.notifier).setSwipe(v)),
+            ),
+            SettingsTile(
+              key: const ValueKey('quick-panel-items'),
+              title: l10n.hubQuickPanelItems,
+              subtitle: quickPanel.items.isEmpty
+                  ? l10n.hubQuickPanelItemsNone
+                  : quickPanel.items.map((d) => d.label(l10n)).join(l10n.shellListSeparator),
+              onTap: () => unawaited(showQuickPanelItems(context)),
+            ),
+          ],
+        ),
         SettingsSection(
           title: l10n.hubTableTint,
           spot: Spots.tableTint,

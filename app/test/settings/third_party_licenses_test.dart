@@ -120,12 +120,6 @@ void main() {
       final names = [for (final entry in harmony) ...entry.packages];
       expect(names.toSet(), hasLength(names.length));
     });
-
-    test('the packages\' texts it points at are in the source', () {
-      final runtime = harmony.singleWhere((e) => e.packages.contains('HarmonyOS runtime packages')).text;
-      expect(runtime, contains('runtime/ohos/licenses/texts'));
-      expect(Directory('../runtime/ohos/licenses/texts').existsSync(), isTrue);
-    });
   });
 
   test('WebRTC entry exposes the complete upstream asset without truncation', () {

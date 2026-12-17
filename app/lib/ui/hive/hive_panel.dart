@@ -18,8 +18,6 @@ import '../../state/settings_state.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import '../../desktop/platform.dart';
-import '../../desktop/ui/desktop_layout_state.dart';
 import 'hive_ask.dart';
 import 'hive_key.dart' show hiveConversationRoute;
 import 'hive_bits.dart';
@@ -40,13 +38,7 @@ Future<void> openHiveSession(
 }) async {
   void show() {
     if (!navigator.mounted) return;
-    if (isDesktop) {
-      navigator.popUntil((route) => route.isFirst);
-      // 对话 is another part of a computer's window.
-      ref.read(desktopSectionProvider.notifier).show(DesktopSection.chat);
-    } else {
-      unawaited(navigator.push(hiveConversationRoute(from)));
-    }
+    unawaited(navigator.push(hiveConversationRoute(from)));
   }
 
   final session = cell.session, host = model.devices[cell.device];
@@ -418,7 +410,7 @@ class _HivePanelState extends ConsumerState<HivePanel> {
           context,
           name: device.name,
           about: device.phone
-              ? (isDesktop ? l10n.hiveOnline : l10n.hiveThisDevice)
+              ? l10n.hiveThisDevice
               : [
                   if (device.view.name.isNotEmpty &&
                       device.view.name != device.name &&

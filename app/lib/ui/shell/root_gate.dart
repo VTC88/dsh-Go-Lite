@@ -9,9 +9,6 @@ import '../../l10n/l10n.dart';
 import '../../launch/launch_state.dart';
 import '../../launch/startup_trace.dart';
 import '../../runtime/local_footprint.dart';
-import '../../desktop/platform.dart';
-import '../../desktop/ui/desktop_layout_state.dart';
-import '../../desktop/window.dart';
 import '../../diagnostics/diagnostics_publish.dart';
 import '../../diagnostics/automatic_diagnostics.dart';
 import '../../runtime/runtime_bridge.dart';
@@ -22,7 +19,6 @@ import '../../state/app_mode_state.dart';
 import '../../state/engine_control.dart';
 import '../../state/hosts_state.dart';
 import '../../state/notify_state.dart';
-import '../../state/ohos_linux_state.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/ui_mode_state.dart';
@@ -62,9 +58,6 @@ OnboardingStep? initialOnboardingStep({
   required OnboardingPrefs prefs,
   bool hasCustomProvider = false,
 }) {
-  // The phone's set-up unpacks a Linux guest and asks for a key; a computer has neither, and
-  // its own first run is the desktop app's (docs/design/desktop.md).
-  if (isDesktop) return null;
   final installedCurrent = status.installedVersion != null && status.installedVersion == status.bundledVersion;
   final needsRuntime = switch (status.phase) {
     RuntimePhase.notInstalled || RuntimePhase.installing => true,
@@ -148,24 +141,6 @@ class _RootGateState extends ConsumerState<RootGate> {
   bool _besideEngine = false;
 
   ProviderContainer get _container => ProviderScope.containerOf(context, listen: false);
-
-  StreamSubscription<void>? _pairRequests;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!isDesktop) return;
-    // The tray's 配对手机 opens 设备; one asked for before this was built is answered now.
-    void showDevices() => ref.read(desktopSectionProvider.notifier).show(DesktopSection.devices);
-    _pairRequests = DesktopWindow.instance.onPairRequested.listen((_) => showDevices());
-    if (DesktopWindow.instance.consumePairRequest()) showDevices();
-  }
-
-  @override
-  void dispose() {
-    unawaited(_pairRequests?.cancel());
-    super.dispose();
-  }
 
   void _goTo(OnboardingStep? step) {
     if (!mounted) return;
@@ -431,8 +406,6 @@ class _RootGateState extends ConsumerState<RootGate> {
     ref.listen(localRuntimeProvider.select((s) => s.status.phase), (_, next) {
       if (next == RuntimePhase.running) {
         _publishDiagnostics();
-        // The engine forgets the Linux switch and proxy on every start.
-        if (ref.read(operatingSystemProvider) == 'ohos') unawaited(ref.read(ohosLinuxProvider.notifier).restore());
       } else {
         _publishedDiagnostics = false;
       }
@@ -475,7 +448,6 @@ class _RootGateState extends ConsumerState<RootGate> {
           _resumeBeside(onboardingPrefs!.setupStep, runtimeStatus);
         }
       }
-      // A computer's first run is the desktop frame's own, inside its window (desktop_frame.dart).
       if (_step case final step?) {
         child = OnboardingFlow(
           step: step,

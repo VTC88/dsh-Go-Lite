@@ -9,8 +9,6 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../desktop/platform.dart';
-import '../desktop/this_computer.dart';
 import '../l10n/l10n.dart';
 import 'agent_settings_state.dart';
 import 'computer_introductions.dart';
@@ -82,7 +80,6 @@ final _hiveDefaultsProvider = Provider.autoDispose.family<void, _HiveHostClient>
 /// computer with [AppSettings.hiveAcross] enabled, so the computer keeps seeing this phone
 /// in Hive even when [HivePage] is not open on the phone.
 final hiveAcrossBridgeProvider = Provider.autoDispose<void>((ref) {
-  if (isDesktop) return;
   final across = ref.watch(settingsProvider.select((s) => s.loaded && s.hiveAcross));
   if (!across) return;
   final active = ref.watch(activeHostProvider);
@@ -116,7 +113,7 @@ class HiveSource {
   final HostRef host;
   final String name;
 
-  /// This app's own device (this phone on mobile, this computer on desktop).
+  /// This app's own device.
   final bool phone;
   final HiveHostView view;
   final DshClient? client;
@@ -130,11 +127,11 @@ class HiveSource {
   final bool direct;
 
   /// Explicit phone/computer override for devices discovered over the mesh or gateway;
-  /// null falls back to [phone] on mobile and computer on desktop.
+  /// null falls back to [phone].
   final bool? mobileDevice;
 
   /// Whether this device is a phone (used for its icon on the map and room picker).
-  bool get mobile => mobileDevice ?? (phone && !isDesktop);
+  bool get mobile => mobileDevice ?? phone;
 }
 
 /// The phone first, then the Host the App works with when that is another device.
@@ -143,15 +140,6 @@ final hiveSourcesProvider = Provider.autoDispose<List<HiveSource>>((ref) => _hiv
 /// The same without the paired computers: nothing is connected for it that the chat does
 /// not hold already. What the key in the chat's header goes by.
 final hiveNearProvider = Provider.autoDispose<HiveModel>((ref) => HiveModel.of(_hiveSources(ref, across: false)));
-
-List<GatewayDevice> _gatewayDevices(Ref ref) {
-  if (!isDesktop) return const [];
-  try {
-    return ref.watch(thisComputerProvider.select((c) => c.gateway?.devices)) ?? const [];
-  } on UnimplementedError {
-    return const [];
-  }
-}
 
 List<HiveSource> _hiveSources(Ref ref, {required bool across}) {
   HiveSource source(HostRef host, HostConnection? connection, {required bool phone}) {
@@ -164,9 +152,9 @@ List<HiveSource> _hiveSources(Ref ref, {required bool across}) {
     };
     return HiveSource(
       host: host,
-      // The App's own device: on a computer, the computer.
+      // The App's own device: this phone.
       name: phone
-          ? (isDesktop ? appL10n.desktopThisComputer : appL10n.commonThisPhone)
+          ? appL10n.commonThisPhone
           : connection?.name ?? connection?.label ?? view?.name ?? '',
       phone: phone,
       view: view ?? HiveHostView.empty,
@@ -177,13 +165,9 @@ List<HiveSource> _hiveSources(Ref ref, {required bool across}) {
   }
 
   final active = ref.watch(activeHostProvider), connection = ref.watch(activeConnectionProvider).value;
-  // The App's own device: the phone's engine, or on a computer that computer's host.
-  final here = isDesktop ? const HostRef.computer('this') : HostRef.local;
-  final own = !isDesktop
-      ? ref.watch(localConnectionProvider).value
-      : active == here
-      ? connection
-      : ref.watch(remoteConnectionProvider(here)).value;
+  // The App's own device: the phone's engine.
+  const here = HostRef.local;
+  final own = ref.watch(localConnectionProvider).value;
   final remote = active != here && active.kind != HostKind.local && connection != null && !connection.isLocal;
   final near = [source(here, own, phone: true), if (remote) source(active, connection, phone: false)];
   if (!across) return near;
@@ -201,8 +185,7 @@ List<HiveSource> _hiveSources(Ref ref, {required bool across}) {
   ];
 
   // Collect reachable mesh neighbours discovered behind any directly watched Host,
-  // deduplicated against direct sources and matched with online gateway devices on desktop.
-  final gatewayDevices = _gatewayDevices(ref);
+  // deduplicated against direct sources.
   final seenHostIds = <String>{
     for (final s in direct)
       if (s.view.id.isNotEmpty) s.view.id,
@@ -217,89 +200,20 @@ List<HiveSource> _hiveSources(Ref ref, {required bool across}) {
     }
   }
 
-  final directComputerNames = {
-    for (final s in direct)
-      if (!s.phone && s.name.isNotEmpty) s.name.trim().toLowerCase(),
-  };
-  final unmatchedPhones = [
-    for (final d in gatewayDevices)
-      if (!d.computer && d.online) d,
-  ];
-  final unmatchedComputers = [
-    for (final d in gatewayDevices)
-      if (d.computer && d.online && !directComputerNames.contains(d.name.trim().toLowerCase())) d,
-  ];
-
-  GatewayDevice? takeByName(List<GatewayDevice> pool, String name) {
-    final lower = name.trim().toLowerCase();
-    if (lower.isEmpty) return null;
-    for (var i = 0; i < pool.length; i++) {
-      if (pool[i].name.trim().toLowerCase() == lower) return pool.removeAt(i);
-    }
-    return null;
-  }
-
-  // Two-pass match so explicitly phone-like neighbours (or exact name matches) claim
-  // online phones first before falling back by pool emptiness, avoiding duplicates.
-  final matched = List<({GatewayDevice? device, bool mobile})?>.filled(rawNeighbours.length, null);
-  for (var i = 0; i < rawNeighbours.length; i++) {
-    final neighbour = rawNeighbours[i].view;
-    if (takeByName(unmatchedPhones, neighbour.name) case final phone?) {
-      matched[i] = (device: phone, mobile: true);
-    } else if (takeByName(unmatchedComputers, neighbour.name) case final computer?) {
-      matched[i] = (device: computer, mobile: false);
-    } else if (neighbour.isPhone ||
-        neighbour.name.trim().toLowerCase() == 'localhost' ||
-        neighbour.agents.any((a) => a.id == 'dsh')) {
-      final phone = unmatchedPhones.isNotEmpty ? unmatchedPhones.removeAt(0) : null;
-      if (neighbour.isPhone || phone != null) matched[i] = (device: phone, mobile: true);
-    }
-  }
-  for (var i = 0; i < rawNeighbours.length; i++) {
-    if (matched[i] != null) continue;
-    if (unmatchedComputers.isEmpty && unmatchedPhones.isNotEmpty) {
-      matched[i] = (device: unmatchedPhones.removeAt(0), mobile: true);
-    } else if (unmatchedPhones.isEmpty && unmatchedComputers.isNotEmpty) {
-      matched[i] = (device: unmatchedComputers.removeAt(0), mobile: false);
-    } else {
-      matched[i] = (device: null, mobile: false);
-    }
-  }
-
   final discovered = <HiveSource>[
-    for (var i = 0; i < rawNeighbours.length; i++)
-      () {
-        final (:view, :watch) = rawNeighbours[i];
-        final info = matched[i]!;
-        final pairedName = info.device?.name.trim() ?? '';
-        final rawName = view.name.trim();
-        return HiveSource(
-          host: HostRef.computer(view.id),
-          name: pairedName.isNotEmpty ? pairedName : (rawName.isNotEmpty ? rawName : view.id),
-          phone: false,
-          mobileDevice: info.mobile,
-          direct: false,
-          view: view,
-          watch: watch,
-        );
-      }(),
-  ];
-
-  // Online paired phones that have not published a hive feed yet (older APK, engine stopped,
-  // or cross-device Hive disabled on the phone) still appear as connected devices on desktop.
-  final gatewayOnlyPhones = [
-    for (final device in unmatchedPhones)
+    for (final (:view, :watch) in rawNeighbours)
       HiveSource(
-        host: HostRef.computer('device:${device.id}'),
-        name: device.name.trim().isNotEmpty ? device.name : appL10n.commonThisPhone,
+        host: HostRef.computer(view.id),
+        name: view.name.trim().isNotEmpty ? view.name.trim() : view.id,
         phone: false,
-        mobileDevice: true,
+        mobileDevice: view.isPhone,
         direct: false,
-        view: HiveHostView.empty,
+        view: view,
+        watch: watch,
       ),
   ];
 
-  return [...direct, ...discovered, ...gatewayOnlyPhones];
+  return [...direct, ...discovered];
 }
 
 /// A cell of the honeycomb: an agent, or the person.

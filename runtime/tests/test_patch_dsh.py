@@ -237,7 +237,8 @@ class PatchDsh(unittest.TestCase):
             self.prefix = os.path.join(self.tmp.name, name)
             target = Path(self.prefix, REL)
             target.parent.mkdir(parents=True)
-            target.write_text(ORIGINAL, newline="\n")
+            with open(target, "w", newline="\n", encoding="utf-8") as f:
+                f.write(ORIGINAL)
             return target
 
         # Recording requires original input: never retry --record on the patched tree.

@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/platform.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../notify/chat_alerts.dart' show AlertKind, approvalText, questionText;
@@ -1064,7 +1063,7 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
                     SendMode.steer => null,
                     SendMode.interrupt => l10n.agentRunningHintInterrupt,
                     _ when view.queuesWhileRunning => l10n.agentRunningHintQueue,
-                    _ => isDesktop ? l10n.desktopAgentRunningHintBusy : l10n.agentRunningHintBusy,
+                    _ => l10n.agentRunningHintBusy,
                   },
                   placeholder: l10n.agentBackendPlaceholder(label),
                   // The page's context: Scaffold drops the keyboard inset below.

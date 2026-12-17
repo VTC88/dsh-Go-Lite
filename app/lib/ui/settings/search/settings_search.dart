@@ -120,7 +120,6 @@ List<SearchHit> searchSettings(
   required L10n en,
   bool androidFeatures = true,
   bool ios = false,
-  bool desktop = false,
 }) {
   if (normalizeQuery(query).isEmpty) return const [];
   return SettingsSearchIndex(
@@ -130,42 +129,7 @@ List<SearchHit> searchSettings(
     en: en,
     androidFeatures: androidFeatures,
     ios: ios,
-    desktop: desktop,
   ).search(query);
-}
-
-const _desktopHiddenPages = <SettingsPageId>{
-  SettingsPageId.phone,
-  SettingsPageId.phoneAppRules,
-  SettingsPageId.phoneAlwaysAllow,
-  SettingsPageId.phoneAndroidShell,
-  SettingsPageId.phoneDnd,
-  SettingsPageId.phoneSkills,
-  SettingsPageId.phoneUnlocks,
-  SettingsPageId.systemActions,
-  SettingsPageId.linuxEnvironment,
-  SettingsPageId.notifications,
-  SettingsPageId.voice,
-  SettingsPageId.voiceReading,
-  SettingsPageId.background,
-  SettingsPageId.systemAccess,
-  SettingsPageId.engine,
-};
-
-bool _hiddenOnDesktop(SettingSpot spot) {
-  if (_desktopHiddenPages.contains(spot.page)) return true;
-  if (spot.opens case final opens? when _desktopHiddenPages.contains(opens)) return true;
-  return spot.id == Spots.phoneFiles.id ||
-      spot.id == Spots.permissionPhoneConfirm.id ||
-      spot.id == Spots.webPhoneLayout.id ||
-      spot.id == Spots.feelHaptics.id ||
-      spot.id == Spots.feelStreamHaptics.id ||
-      spot.id == Spots.quickPanel.id ||
-      spot.id == Spots.petOutsideApp.id ||
-      spot.id == Spots.petDisplayWhen.id ||
-      spot.id == Spots.petOverlayFade.id ||
-      spot.id == Spots.petOverlayShows.id ||
-      spot.id == Spots.petOverlayFraming.id;
 }
 
 /// Resolved, normalized words for one catalog and platform. The page keeps
@@ -179,13 +143,11 @@ class SettingsSearchIndex {
     required L10n en,
     bool androidFeatures = true,
     bool ios = false,
-    bool desktop = false,
   }) {
-    final harmony = !desktop && !androidFeatures && !ios;
+    final harmony = !androidFeatures && !ios;
     for (final spot in spots) {
-      if (desktop && _hiddenOnDesktop(spot)) continue;
-      if (!desktop && !androidFeatures && SettingsIndex.androidOnly(spot) && !(ios && spot.iosToo)) continue;
-      if ((desktop || androidFeatures || ios) && spot.ohosOnly) continue;
+      if (!androidFeatures && SettingsIndex.androidOnly(spot) && !(ios && spot.iosToo)) continue;
+      if ((androidFeatures || ios) && spot.ohosOnly) continue;
       if (ios && spot.iosLacks) continue;
       _spots.add((
         spot: spot,

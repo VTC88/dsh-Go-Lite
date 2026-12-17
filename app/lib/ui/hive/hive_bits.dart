@@ -3,7 +3,6 @@
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 
-import '../../desktop/platform.dart';
 import '../wallpaper/wallpaper_backdrop.dart';
 
 import '../../feel/feel.dart';
@@ -532,5 +531,5 @@ class HiveBackdrop extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => isDesktop ? child : WallpaperBackdrop(child: child);
+  Widget build(BuildContext context) => WallpaperBackdrop(child: child);
 }

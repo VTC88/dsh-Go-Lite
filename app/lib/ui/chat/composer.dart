@@ -14,7 +14,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
-import '../../desktop/platform.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../common/expand_reveal.dart';
@@ -1198,12 +1197,7 @@ class _SendButtonState extends State<_SendButton> {
         ),
       ),
     );
-    if (!isDesktop) return button;
-    return Tooltip(
-      message: widget.busy && mode == _KeyMode.stopRun ? l10n.commonStopping : label,
-      waitDuration: const Duration(milliseconds: 500),
-      child: button,
-    );
+    return button;
   }
 }
 
