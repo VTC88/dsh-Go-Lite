@@ -15,8 +15,7 @@
 import 'dart:convert';
 
 import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/pets/pet_mood.dart';
-import 'package:dsh_app/pets/pet_signals.dart';
+import 'package:dsh_app/notify/live_signals.dart';
 import 'package:dsh_app/runtime/runtime_bridge.dart' show RuntimePhase, RuntimeStatus;
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/draft_store.dart';
@@ -97,7 +96,13 @@ class Value<T> extends Notifier<T> {
   void put(T value) => state = value;
 }
 
-final _pending = NotifierProvider<Value<List<PetPending>>, List<PetPending>>(() => Value(const []));
+class _LiveSignals extends Notifier<LiveSignals> {
+  @override
+  LiveSignals build() => const LiveSignals();
+  void put({List<LiveRun> runs = const [], List<LivePending> pending = const []}) => state = LiveSignals(runs: runs, pending: pending);
+}
+
+final _signals = NotifierProvider<_LiveSignals, LiveSignals>(_LiveSignals.new);
 
 class FakePhone extends PhoneTaskSeenController {
   @override
@@ -173,7 +178,7 @@ class _Bench {
       opened.add(uri);
       return browser;
     }),
-    petPendingProvider.overrideWith((ref) => ref.watch(_pending)),
+    liveSignalsProvider.overrideWith((ref) => ref.watch(_signals)),
     phoneTaskSeenProvider.overrideWith(FakePhone.new),
   ];
 }
@@ -688,22 +693,20 @@ void main() {
     }
 
     testWidgets('a turn runs in the conversation on screen', (tester) async {
-      const busy = PetFocus(host: HostRef.local, sessionId: 's1', activity: PetActivity.working);
       await blocked(
         tester,
-        (b) async => b.container.read(petFocusProvider.notifier).report(busy),
-        lift: (b) async =>
-            b.container.read(petFocusProvider.notifier).report(const PetFocus(host: HostRef.local, sessionId: 's1')),
+        (b) async => b.container.read(_signals.notifier).put(runs: const [LiveRun(HostRef.local, 's1')]),
+        lift: (b) async => b.container.read(_signals.notifier).put(),
       );
     });
 
     testWidgets('an approval or a question waits', (tester) async {
       await blocked(
         tester,
-        (b) async => b.container.read(_pending.notifier).put([
-          const PetPending(host: HostRef.local, sessionId: 's3', key: 'e1'),
-        ]),
-        lift: (b) async => b.container.read(_pending.notifier).put(const []),
+        (b) async => b.container.read(_signals.notifier).put(
+          pending: const [LivePending(host: HostRef.local, sessionId: 's3', key: 'e1')],
+        ),
+        lift: (b) async => b.container.read(_signals.notifier).put(),
       );
     });
 

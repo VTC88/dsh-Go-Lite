@@ -179,7 +179,7 @@ DSH Go is an unofficial community mobile client built on [DeepSeek Harness](http
 - **Chat, interactive cards & voice:** switch models and custom providers, use voice dictation or live voice calls, steer multi-step runs from the Timeline, render live interactive cards and HTML mini-apps, and toggle between native UI and the web interface.
 - **Plugins, connectors & MCP:** built-in Plugin Market and native plugin UI, plus in-app management for custom MCP servers and official connectors (Feishu, WeCom, DingTalk, Notion, etc.); SDK and examples are included in this repo.
 - **Phone control & system actions:** after you grant permissions, let the local engine assist on-device (Accessibility + Shizuku/ADB on Android, CoreDevice/XCTest on iOS, System actions on HarmonyOS) and stop it anytime.
-- **Companion room, Tavern & Workshop:** status pets, Live2D Companion room with cross-phone Porch visits, character-card Tavern, and a Creative Workshop; hide anything you don't need in **Simple mode**.
+- **Theme Workshop:** browse, preview, install and submit community theme packs, or build your own in Theme Studio; hide the community entry in **Simple mode**.
 - **Sharing & appearance:** share cards, end-to-end encrypted replay links, custom themes, icons, wallpapers, and full Chinese/English UI.
 
 See the [user guide](docs/guide/README.md) ([HarmonyOS guide](docs/guide/harmony/README.md)) for full details and per-platform notes.
@@ -217,11 +217,11 @@ No. DSH Go is a free, open-source community client built on [DeepSeek Harness](h
 <summary><b>How do Android, iOS, and HarmonyOS differ?</b></summary>
 <br>
 
-All three share the same Flutter UI, DSH `0.3.0-rc.2` local engine, SSH / DSH Remote connections, plugins/MCP/connectors, Companion room & Porch, Tavern, and encrypted sharing. Key OS-level differences:
+All three share the same Flutter UI, DSH `0.3.0-rc.2` local engine, SSH / DSH Remote connections, plugins/MCP/connectors, the Theme Workshop and encrypted sharing. Key OS-level differences:
 
-- **Android:** full built-in Ubuntu runtime, Accessibility + Shizuku/ADB phone control (plus non-disruptive mode on Android 14+), floating home-screen pets, and in-app APK updates.
-- **iOS:** in-process NodeMobile + optional Alpine Linux (iSH), CoreDevice / optional XCTest phone control with built-in browser and system tools, Picture-in-Picture (PiP) pets, home-screen widgets, Live Activities, and Siri Shortcuts.
-- **HarmonyOS:** in-process Node + optional Linux environment (`Settings › Linux environment`), System actions (apps/settings/reminders, without cross-app screen reading or floating pets), and a Companion home-screen card. See the [HarmonyOS guide](docs/guide/harmony/README.md).
+- **Android:** full built-in Ubuntu runtime, Accessibility + Shizuku/ADB phone control (plus non-disruptive mode on Android 14+), and in-app APK updates.
+- **iOS:** in-process NodeMobile + optional Alpine Linux (iSH), CoreDevice / optional XCTest phone control with built-in browser and system tools, Live Activities, and Siri Shortcuts.
+- **HarmonyOS:** in-process Node + optional Linux environment (`Settings › Linux environment`) and System actions (apps/settings/reminders, without cross-app screen reading or floating overlays). See the [HarmonyOS guide](docs/guide/harmony/README.md).
 
 </details>
 
@@ -253,7 +253,7 @@ See [Engine and remote hosts](docs/guide/en/03-engine-hosts.md).
 <br>
 
 - **Android:** follow `Settings › Background running` to disable battery optimization, keep the persistent notification, and lock the app in Recents (direct shortcuts included for Xiaomi, vivo, OPPO, Huawei, and Honor). Optional silent-audio and background-location protections (never storing or sending coordinates) are available for heavier tasks; remote sessions run in a dedicated service.
-- **iOS / HarmonyOS:** OS background limits are stricter. iOS 26+ supports continued tasks alongside optional PiP/audio/location helpers; HarmonyOS offers eligible long-running task or remote silent-audio toggles under `Settings › Background running`. For long jobs, keep the app in the foreground or run them on a remote host.
+- **iOS / HarmonyOS:** OS background limits are stricter. iOS 26+ supports continued tasks alongside optional audio/location helpers; HarmonyOS offers eligible long-running task or remote silent-audio toggles under `Settings › Background running`. For long jobs, keep the app in the foreground or run them on a remote host.
 
 </details>
 
@@ -280,15 +280,15 @@ See [Engine and remote hosts](docs/guide/en/03-engine-hosts.md).
 <summary><b>Can I use non-DeepSeek models, custom MCP servers, or plugins?</b></summary>
 <br>
 
-Yes. DSH Go supports DeepSeek accounts/API keys and any OpenAI-compatible third-party provider, and both Tavern and Companion room can reuse configured third-party models. Use the built-in **Plugin Market** and **Connectors & MCP** screen to install plugins, sign into official connectors (Feishu, DingTalk, Notion, etc.), and manage custom MCP servers (including importing from Codex / Claude Code). See [Models and providers](docs/guide/en/02-models.md) and [Plugins](docs/guide/en/08-plugins.md).
+Yes. DSH Go supports DeepSeek accounts/API keys and any OpenAI-compatible third-party provider. Use the built-in **Plugin Market** and **Connectors & MCP** screen to install plugins, sign into official connectors (Feishu, DingTalk, Notion, etc.), and manage custom MCP servers (including importing from Codex / Claude Code). See [Models and providers](docs/guide/en/02-models.md) and [Plugins](docs/guide/en/08-plugins.md).
 
 </details>
 
 <details>
-<summary><b>Can I hide modules I don't use (Companion room, Tavern, Pets, etc.)?</b></summary>
+<summary><b>Can I hide the community entry if I don't use it?</b></summary>
 <br>
 
-Yes. During onboarding or anytime under **Settings › Interface › Simple mode**, you can hide Companion room, Tavern, Pet, the Whale Island card, or Community. Hidden modules keep all data and memories intact and can be re-enabled anytime.
+Yes. During onboarding or anytime under **Settings › Interface › Simple mode**, you can hide the community entry. Your data stays intact and you can bring it back anytime.
 
 </details>
 
@@ -316,7 +316,7 @@ Yes. The core code is licensed under [AGPL-3.0](LICENSE), and `sdk/` and `exampl
 git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 Output: `app/build/app/outputs/flutter-apk/app-arm64-release.apk` (uses debug signing without `app/android/key.properties`; replace `arm64-v8a`/`arm64` with `x86_64`/`x64` for emulators).

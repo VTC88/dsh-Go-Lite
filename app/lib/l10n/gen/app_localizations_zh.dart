@@ -1703,7 +1703,7 @@ class L10nZh extends L10n {
   String get activityTipTavern => '酒馆可导入角色卡，直接用 Key 聊';
 
   @override
-  String get activityTipWorkshop => '创意工坊里可换新主题与宠物';
+  String get activityTipWorkshop => '创意工坊里可换新主题';
 
   @override
   String get activityTipSchedules => '定时任务能让 AI 按时自动干活';
@@ -8659,7 +8659,7 @@ class L10nZh extends L10n {
   String get companionVoiceBody => '请求体';
 
   @override
-  String get companionVoiceBodyHelper => '{text} 会换成她要说的话';
+  String get companionVoiceBodyHelper => '{text} 会换成要朗读的文字';
 
   @override
   String get companionVoiceField => '音频字段';
@@ -8668,7 +8668,7 @@ class L10nZh extends L10n {
   String get companionVoiceFieldHelper => '返回 JSON 时填音频字段路径（如 data.audio，支持 base64 或链接）；直接返回音频流则留空';
 
   @override
-  String get companionVoicePrivacy => '她要说的话会发给你填的这个服务。';
+  String get companionVoicePrivacy => '要朗读的文字会发给你填的这个服务。';
 
   @override
   String get companionVoicePreview => '试听';
@@ -8719,7 +8719,7 @@ class L10nZh extends L10n {
   String get companionVoiceStyle => '说话风格';
 
   @override
-  String get companionVoiceStyleHelper => '描述她说话的语气，服务会照着读；留空用默认的温柔少女音';
+  String get companionVoiceStyleHelper => '描述说话的语气，服务会照着读；留空用默认声音';
 
   @override
   String get companionVoiceFemale => '女声';
@@ -15605,7 +15605,7 @@ class L10nZh extends L10n {
   String get stargazerForgedTitle => '鎏金星章已为你铸就';
 
   @override
-  String get stargazerForgedBody => '这枚星章已常驻在关于页与深海藏品匣中；下次去伙伴小屋看看，她也有一句悄悄话想对你说。';
+  String get stargazerForgedBody => '这枚星章已常驻在关于页与深海藏品匣中。';
 
   @override
   String get stargazerEngravedAccount => '镌刻署名';
@@ -16583,7 +16583,7 @@ class L10nZh extends L10n {
   String get liveStale => '暂停更新 · 打开 App 查看';
 
   @override
-  String get liveIosSubtitle => '干活或等你确认时，在灵动岛和锁屏显示宠物、进度和用时';
+  String get liveIosSubtitle => '干活或等你确认时，在灵动岛和锁屏显示进度和用时';
 
   @override
   String get liveIosFooter => '需 iOS 16.2+（支持灵动岛或锁屏，锁屏隐藏标题）。iOS 17+ 可直接在卡片上停止本轮；App 被系统挂起时会显示「暂停更新」。';
@@ -25739,7 +25739,7 @@ class L10nZh extends L10n {
   String get searchNeedsSlimShown => '已在精简模式里收起';
 
   @override
-  String get searchKwSlimMode => '精简,简洁,收起,隐藏,功能太多,臃肿,伙伴,小屋,酒馆,桌宠,宠物,鲸屿,社区,论坛';
+  String get searchKwSlimMode => '精简,简洁,收起,隐藏,功能太多,臃肿,社区,论坛';
 
   @override
   String get searchKwAgents => 'Agent,Claude,Codex,Antigravity,agy,外部 Agent,登录 Agent,权限模式,跳过权限';
@@ -27096,7 +27096,7 @@ class L10nZh extends L10n {
   String get slimTitle => '精简模式';
 
   @override
-  String get slimFooter => '开着的才会出现；关掉的会从侧栏、设置和小技巧里收起。数据都留着，再打开就回来。收起伙伴小屋时，「她一直在」会一起关掉。';
+  String get slimFooter => '开着的才会出现；关掉的会从侧栏、设置和小技巧里收起。数据都留着，再打开就回来。';
 
   @override
   String slimInterfaceValue(String mode) {
@@ -27632,7 +27632,7 @@ class L10nZh extends L10n {
   String get speechReadSection => '朗读';
 
   @override
-  String get speechReadFooter => '回复下方的朗读键、伙伴小屋和语音通话都用这个声音。';
+  String get speechReadFooter => '回复下方的朗读键和语音通话都用这个声音。';
 
   @override
   String get speechVoiceTitle => '朗读的声音';
@@ -27932,10 +27932,10 @@ class L10nZh extends L10n {
   String get speechBackdropCompanion => '伙伴';
 
   @override
-  String get speechBackdropHint => '图片会虚化、压暗，字幕看得清。选伙伴时，她会跟着声音说话。';
+  String get speechBackdropHint => '图片会虚化、压暗，字幕看得清。';
 
   @override
-  String get speechBackdropHintChange => '再点一次「我的图片」可以换一张。选伙伴时，她会跟着声音说话。';
+  String get speechBackdropHintChange => '再点一次「我的图片」可以换一张。';
 
   @override
   String get speechBackdropNoCompanion => '先在伙伴小屋里请她住进来，才能把她放进通话里。';

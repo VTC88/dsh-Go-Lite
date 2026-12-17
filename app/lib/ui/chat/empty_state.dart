@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
-import '../../pets/pet_signals.dart' show petTakesWhaleProvider;
 import '../../state/slim_mode_state.dart' show SlimFeature;
 import '../../ui_config/ui_config.dart' show UiHideItem, uiHiddenProvider;
 import '../common/expand_reveal.dart';
@@ -96,7 +95,6 @@ List<String> defaultTips({Set<SlimFeature> hidden = const {}}) {
     appL10n.viewTipSwitchHost,
     appL10n.viewTipPasteImage,
     appL10n.viewTipLauncher,
-    if (!hidden.contains(SlimFeature.pets)) ...[appL10n.viewTipPetBubble, appL10n.viewTipPetPlay],
     appL10n.viewTipActivityStrip,
     appL10n.viewTipImageZoom,
     appL10n.viewTipQueuedRecall,
@@ -105,7 +103,6 @@ List<String> defaultTips({Set<SlimFeature> hidden = const {}}) {
     appL10n.viewTipShareSelect,
     appL10n.viewTipChartDrag,
     appL10n.viewTipCopyPath,
-    if (!hidden.contains(SlimFeature.companion)) appL10n.viewTipCompanion,
     appL10n.viewTipAnswerInline,
     appL10n.viewTipWallpaper,
   ];
@@ -326,9 +323,6 @@ class ChatEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The pet stands on the composer below: one mascot a screen,
-              // so the still whale tail fades while the pet is drawn. Its
-              // room stays, so nothing moves when the pet comes and goes.
               // A page's own head stands where the whale tail does.
               if (hero case final hero?)
                 enter(
@@ -351,30 +345,25 @@ class ChatEmptyState extends StatelessWidget {
                       if (hideWhaleTail && rendersWhaleTail) {
                         return const SizedBox.shrink();
                       }
-                      return AnimatedOpacity(
-                        opacity: ref.watch(petTakesWhaleProvider) ? 0 : 1,
-                        duration: AppMotion.of(context, AppMotion.standard),
-                        curve: AppMotion.std,
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            bottom: compact
-                                ? 8
-                                : switch (emptySpec.heroStyle) {
-                                    ThemeHeroStyle.badge || ThemeHeroStyle.seal => 18,
-                                    _ => 12,
-                                  },
-                          ),
-                          child: onLine(
-                            Align(
-                              alignment: blockAlign,
-                              child: _buildHero(
-                                context,
-                                theme,
-                                themeStyle,
-                                emptySpec,
-                                compact: compact,
-                                hideWhaleTail: hideWhaleTail,
-                              ),
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: compact
+                              ? 8
+                              : switch (emptySpec.heroStyle) {
+                                  ThemeHeroStyle.badge || ThemeHeroStyle.seal => 18,
+                                  _ => 12,
+                                },
+                        ),
+                        child: onLine(
+                          Align(
+                            alignment: blockAlign,
+                            child: _buildHero(
+                              context,
+                              theme,
+                              themeStyle,
+                              emptySpec,
+                              compact: compact,
+                              hideWhaleTail: hideWhaleTail,
                             ),
                           ),
                         ),

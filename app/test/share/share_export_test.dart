@@ -13,9 +13,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image/image.dart' as img;
 
 import 'support.dart';
+
+Future<({int width, int height, Uint8List rgba})> _decodePng(Uint8List bytes) async {
+  final codec = await ui.instantiateImageCodec(bytes);
+  try {
+    final image = (await codec.getNextFrame()).image;
+    try {
+      final data = await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+      return (width: image.width, height: image.height, rgba: data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+    } finally {
+      image.dispose();
+    }
+  } finally {
+    codec.dispose();
+  }
+}
 
 /// A picture whose bytes arrive when [gate] completes.
 class _GatedImage extends ImageProvider<_GatedImage> {
@@ -142,10 +156,10 @@ void main() {
       expect(heights, everyElement(lessThanOrEqualTo(4096)));
       expect(peak, 1, reason: 'only one strip bitmap is live at a time');
       expect(live, 0, reason: 'all raster images were disposed');
-      final decoded = img.decodePng(png)!;
+      final decoded = (await tester.runAsync(() => _decodePng(png)))!;
       final pixelHeight = (height * ratio).ceil();
       expect((decoded.width, decoded.height), ((8.5 * ratio).ceil(), pixelHeight));
-      img.Image? reference;
+      ({int width, int height, Uint8List rgba})? reference;
       if (blur) {
         // A small-width full raster is safe in CI and exposes missing blur
         // input at seams; it is not the production long-image capture path.
@@ -157,8 +171,10 @@ void main() {
             image.dispose();
           }
         }))!;
-        reference = img.decodePng(bytes)!;
+        reference = (await tester.runAsync(() => _decodePng(bytes)))!;
       }
+      List<int> at(({int width, int height, Uint8List rgba}) image, int y) =>
+          [for (var c = 0; c < 4; c++) image.rgba[(y * image.width) * 4 + c]];
       for (final y in [
         0,
         coreHeight - 1,
@@ -166,11 +182,9 @@ void main() {
         if (pixelHeight > 2 * coreHeight) ...[2 * coreHeight - 1, 2 * coreHeight],
         pixelHeight - 1,
       ]) {
-        final pixel = decoded.getPixel(0, y);
-        final channels = [pixel.r, pixel.g, pixel.b, pixel.a];
+        final channels = at(decoded, y);
         if (reference != null) {
-          final expected = reference.getPixel(0, y);
-          final targets = [expected.r, expected.g, expected.b, expected.a];
+          final targets = at(reference, y);
           for (var channel = 0; channel < 4; channel++) {
             expect(channels[channel], closeTo(targets[channel], 1), reason: 'blur matches the full raster at row $y');
           }

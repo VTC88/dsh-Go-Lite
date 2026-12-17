@@ -20,19 +20,14 @@ import 'runtime_choice.dart' show RuntimeOptionCard;
 ///   ▣  要精简一点吗？                      ▣  哪些用不上？
 ///      用不上的可以先收起来                    勾上的先收起来…
 ///   ╭ ▣ 完整                  ◉ ╮        ╭──────────────────────────╮
-///   │   所有功能都在               │        │ ♡ 伙伴小屋            ☐ │
-///   ╰──────────────────────────╯        │ ☺ 桌宠                ☐ │
-///   ╭ ▣ 精简模式              ○ ╮   →    │ ⌂ 鲸屿卡片            ☐ │
-///   │   挑掉用不上的               │        │ ⚇ 社区                ☑ │
-///   │   挑掉用不上的               │        │ ⌂ 鲸屿卡片            ☐ │
-///   ╰──────────────────────────╯        │ ⚇ 社区                ☑ │
-///   (           继续           )         ╰──────────────────────────╯
-///                                        (         收起所选         )
-///                                                    返回
+///   │   所有功能都在               │        │ ⚇ 社区                ☐ │
+///   ╰──────────────────────────╯        ╰──────────────────────────╯
+///   ╭ ▣ 精简模式              ○ ╮
+///   │   挑掉用不上的               │        (         收起所选         )
+///   ╰──────────────────────────╯                        返回
+///   (           继续           )
 /// ```
 ///
-/// 完整 is chosen to begin with, so 继续 changes nothing; on the second page
-/// nothing is ticked until the person ticks it.
 class SlimStepPage extends ConsumerStatefulWidget {
   const SlimStepPage({super.key, required this.onDone});
 

@@ -66,8 +66,7 @@ If the AI reports unsupported: screen reading, tapping inside other apps, readin
 
 ## The AI says gh, python3 or pip isn't available
 
-<!-- nav: commonSettings,linuxTitle -->
-`Settings › Linux environment` · [Open](dshgo://open/linux)
+Open **Linux environment** in the Capabilities group on the Settings page.
 
 On HarmonyOS's local engine, these commands rely on the Linux environment (see [Engine and remote hosts](03-engine-hosts.md#linux-environment)). Check the page status:
 
@@ -79,13 +78,6 @@ On HarmonyOS's local engine, these commands rely on the Linux environment (see [
 - Slow or failing downloads: configure **Network proxy** on the same page.
 
 When connected to a remote host, these commands run on that host regardless of this switch.
-
-## The pet is gone
-
-- Not in chats: if set to **None**, pick a pet again; if hidden for an hour, tap **Show now**.
-- Not outside the app: HarmonyOS does not support floating pets outside the app; pets stay inside the app.
-
-See [Pets](06-pets.md).
 
 ## A plugin is installed but doesn't show up
 

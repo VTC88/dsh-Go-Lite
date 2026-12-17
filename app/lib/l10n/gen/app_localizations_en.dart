@@ -1782,7 +1782,7 @@ class L10nEn extends L10n {
   String get activityTipTavern => 'Import character cards in Tavern';
 
   @override
-  String get activityTipWorkshop => 'Grab themes & pets in Workshop';
+  String get activityTipWorkshop => 'Grab new themes in Workshop';
 
   @override
   String get activityTipSchedules => 'Use Schedules for recurring runs';
@@ -9084,7 +9084,7 @@ class L10nEn extends L10n {
   String get companionVoiceBody => 'Body';
 
   @override
-  String get companionVoiceBodyHelper => '{text} becomes what she says';
+  String get companionVoiceBodyHelper => '{text} becomes the text to read aloud';
 
   @override
   String get companionVoiceField => 'Audio field';
@@ -9094,7 +9094,7 @@ class L10nEn extends L10n {
       'For JSON replies, enter the audio field path (e.g. data.audio, base64 or URL); leave blank for raw audio';
 
   @override
-  String get companionVoicePrivacy => 'What she says is sent to the service you enter.';
+  String get companionVoicePrivacy => 'The text to read is sent to the service you enter.';
 
   @override
   String get companionVoicePreview => 'Preview';
@@ -9103,7 +9103,7 @@ class L10nEn extends L10n {
   String get companionVoicePreviewing => 'Requesting…';
 
   @override
-  String get companionVoicePreviewOk => 'It works. Did you hear her?';
+  String get companionVoicePreviewOk => 'It works. Can you hear it?';
 
   @override
   String companionVoicePreviewFailed(String reason) {
@@ -9146,7 +9146,7 @@ class L10nEn extends L10n {
 
   @override
   String get companionVoiceStyleHelper =>
-      'Describe her tone and the service reads in it; leave empty for the default gentle girl\'s voice';
+      'Describe the speaking style and the service reads in it; leave empty for the default voice';
 
   @override
   String get companionVoiceFemale => 'female';
@@ -16350,8 +16350,7 @@ class L10nEn extends L10n {
   String get stargazerForgedTitle => 'Your Gilded Star Medal is forged';
 
   @override
-  String get stargazerForgedBody =>
-      'Displayed permanently on About and in your Keepsake Box—and someone in the Companion Cabin has a thank-you waiting for you.';
+  String get stargazerForgedBody => 'Displayed permanently on About and in your Keepsake Box.';
 
   @override
   String get stargazerEngravedAccount => 'Engraved for';
@@ -17382,7 +17381,8 @@ class L10nEn extends L10n {
   String get liveStale => 'Not updating · open the app';
 
   @override
-  String get liveIosSubtitle => 'Show your pet, progress, and timer on the Dynamic Island and lock screen';
+  String get liveIosSubtitle =>
+      'Show progress and timer on the Dynamic Island and lock screen while working or waiting for confirmation';
 
   @override
   String get liveIosFooter =>
@@ -26973,8 +26973,7 @@ class L10nEn extends L10n {
   String get searchNeedsSlimShown => 'Put away in Simple mode';
 
   @override
-  String get searchKwSlimMode =>
-      'simple,simplify,hide,declutter,too many features,bloat,companion,room,tavern,pet,whale island,community,forum';
+  String get searchKwSlimMode => 'simple,simplify,hide,declutter,too many features,bloat,community,forum';
 
   @override
   String get searchKwAgents => 'agents,Claude,Codex,Antigravity,agy,external agent,agent sign-in,permission mode';
@@ -28477,7 +28476,7 @@ class L10nEn extends L10n {
 
   @override
   String get slimFooter =>
-      'Only what\'s on shows up; anything off leaves the drawer, Settings and the tips. Its data stays, and it comes back when you turn it on. Putting the companion room away also turns off Stay with me.';
+      'Only what\'s on shows up; anything off leaves the drawer, Settings and the tips. Its data stays, and it comes back when you turn it on.';
 
   @override
   String slimInterfaceValue(String mode) {
@@ -29021,7 +29020,7 @@ class L10nEn extends L10n {
   String get speechReadSection => 'Read aloud';
 
   @override
-  String get speechReadFooter => 'Used by the read-aloud key under replies, the companion room and voice calls.';
+  String get speechReadFooter => 'Used by the read-aloud key under replies and by voice calls.';
 
   @override
   String get speechVoiceTitle => 'Reading voice';
@@ -29332,12 +29331,10 @@ class L10nEn extends L10n {
   String get speechBackdropCompanion => 'Companion';
 
   @override
-  String get speechBackdropHint =>
-      'Pictures are softened and darkened so captions stay readable. With your companion, she speaks along with the voice.';
+  String get speechBackdropHint => 'Pictures are softened and darkened so captions stay readable.';
 
   @override
-  String get speechBackdropHintChange =>
-      'Tap My picture again to change it. With your companion, she speaks along with the voice.';
+  String get speechBackdropHintChange => 'Tap My picture again to change it.';
 
   @override
   String get speechBackdropNoCompanion => 'Set her up in the companion room first to bring her into calls.';

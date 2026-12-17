@@ -21,7 +21,6 @@ import 'dart:convert';
 
 import 'package:dsh_client/dsh_client.dart';
 
-import '../companion/companion_signals.dart';
 import '../diagnostics/secret_mask.dart';
 import '../feel/feel.dart';
 import '../l10n/host_text.dart';
@@ -87,15 +86,11 @@ class ChatAlert {
     this.fullText,
     this.turnEndKind,
     this.cancelCause,
-    this.petText,
-    this.petToken,
-    this.choices,
+    this.requestToken,
     this.reply,
     this.endSeq,
     this.turn,
     this.sourceSessionId,
-    this.signalProvenance,
-    this.signalFreshness = 'reconciled',
   });
 
   final HostRef host;
@@ -126,25 +121,18 @@ class ChatAlert {
   /// Wire cancel cause for stopped turns (`user`, `hook`, `parent`, etc.).
   final String? cancelCause;
 
-  /// What the floating pet's bubble shows of a request, whole: an approval's
-  /// action when it may be answered there ([petApprovalText]), else a
-  /// question's text. Null: the bubble only leads to the chat.
-  final String? petText;
+  /// A fresh request delivery; old notification action buttons cannot answer
+  /// after a reconnect.
+  final int? requestToken;
 
-  /// A fresh request delivery; old overlay buttons cannot answer after reconnect.
-  final int? petToken;
-
-  /// A question's one-tap answers for the pet's bubble ([petChoices]).
-  final List<String>? choices;
-
-  /// A finished turn's reply, masked, on one line: 问一句's answer.
+  /// A finished turn's reply, masked, on one line (notifications only).
   final String? reply;
 
-  /// Metadata projection keeps the actual source distinct from navigation.
+  /// The end seq / turn of a finished turn, for turn-end bookkeeping.
   final int? endSeq, turn;
+
+  /// The actual session that ended (a subagent's root is [sessionId]).
   final String? sourceSessionId;
-  final MuxEventProvenance? signalProvenance;
-  final String signalFreshness;
 
   @override
   String toString() => 'ChatAlert(${kind.name} $sessionId "$title" / "$text")';
@@ -323,60 +311,6 @@ String? phoneApprovalPreview(ApprovalRequest request, ToolCallPart? call) {
   return text.length <= 4096 ? text : null;
 }
 
-/// Longest action the pet's bubble shows (it has four lines).
-const petApprovalMax = 120;
-
-/// An approval as the floating pet's bubble shows it, whole, on one line:
-/// "运行：git push origin main". Null unless [call] is exactly the approved call,
-/// of a tool the chat's card names (command, file, page), and all of it shows:
-/// one line, nothing masked, no invisible direction marks, at most
-/// [petApprovalMax] characters. Only then may the bubble answer it.
-String? petApprovalText(ApprovalRequest request, ToolCallPart? call) {
-  if (call == null || request.callId != call.id || request.toolName != call.name) return null;
-  final args = call.decodedArguments;
-  if (args == null) return null;
-  // File contents, edit replacements, cwd and every other argument matter
-  // just as much as the command/path. Never approve an abbreviated action.
-  if (!const {'bash', 'pwsh', 'write', 'edit', 'str_replace_editor', 'web_fetch'}.contains(call.name)) return null;
-  final text = '${call.name} ${jsonEncode(args)}';
-  if (text.runes.elementAtOrNull(petApprovalMax) != null ||
-      text.contains(RegExp('[\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069]')) ||
-      _masked(text) != text) {
-    return null;
-  }
-  return text;
-}
-
-/// A question the pet's bubble takes with one tap: exactly one, single choice,
-/// one to three short options, and nothing more to read first (no detail, no
-/// plan to review). Null: 「去回答」 in the chat.
-List<String>? petChoices(UserQuestionRequest request) {
-  if (request.questions.length != 1) return null;
-  final q = request.questions.single;
-  if (q.question.trim().isEmpty ||
-      q.question.runes.length > petApprovalMax ||
-      _masked(q.question) != q.question ||
-      q.question.contains(RegExp('[\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069]'))) {
-    return null;
-  }
-  if (q.multiSelect || q.intent != null || (q.detail?.trim().isNotEmpty ?? false)) return null;
-  if (q.options.isEmpty || q.options.length > 3 || q.options.any((o) => o.description?.trim().isNotEmpty ?? false)) {
-    return null;
-  }
-  final labels = [for (final o in q.options) o.label];
-  final fits = labels.every(
-    (l) =>
-        l.isNotEmpty &&
-        l.trim() == l &&
-        !l.contains(RegExp('[\\r\\n\\t\\u061c\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069]')) &&
-        _masked(l) == l &&
-        l.runes.length <= 24,
-  );
-  return fits && labels.toSet().length == labels.length ? labels : null;
-}
-
-// ── Per-host tracking ────────────────────────────────────────────────────────
-
 /// What [HostAlertTracker] needs from a connected host.
 abstract class AlertSource {
   /// `$events` items (broadcast; not replayed).
@@ -478,12 +412,10 @@ TurnOutcome? outcomeFromEvents(List<SessionLogEvent> events, {String? title}) {
 /// and repeated turn ends, routes subagent requests to their conversation, and
 /// withdraws what was answered elsewhere.
 class _RequestScope {
-  _RequestScope(this.sourceSessionId, this.kind, this.provenance);
-  final String sourceSessionId;
-  final AlertKind kind;
+  _RequestScope(this.provenance);
   final MuxEventProvenance? provenance;
   static int _next = 0;
-  final int petToken = ++_next;
+  final int requestToken = ++_next;
 }
 
 // Alert display and lineage do not need the raw row or its inbox projections.
@@ -502,17 +434,10 @@ class HostAlertTracker {
     this.skipApproval,
     this.onReannounce,
     this.onRequestEpochChanged,
-    this.onCompanionSignal,
     this.onRunningEdge,
-    this._companionConnection,
-    this.isCompanionAttached,
     this.announceDelay = const Duration(milliseconds: 800),
     this.reconcileDelay = const Duration(seconds: 3),
-    this.retryDelays = const [
-      Duration(milliseconds: 250),
-      Duration(milliseconds: 1500),
-      Duration(milliseconds: 4000),
-    ],
+    this.retryDelays = const [Duration(milliseconds: 250), Duration(milliseconds: 1500), Duration(milliseconds: 4000)],
   });
 
   final HostRef host;
@@ -531,20 +456,7 @@ class HostAlertTracker {
   /// native card identity, without duplicating ordinary chat alerts.
   final void Function(ChatAlert alert)? onReannounce;
   final void Function(HostRef host)? onRequestEpochChanged;
-  final void Function(CompanionAlertDelivery delivery)? onCompanionSignal;
   final void Function(String sessionId)? onRunningEdge;
-  Object? _companionConnection;
-  Object? get companionConnection => _companionConnection;
-  final bool Function()? isCompanionAttached;
-
-  /// The attachment owner may refresh display metadata for the same Host and
-  /// actual client. This does not replace [source] or any request/delivery
-  /// history. Existing receipts keep their old wrapper and retire immediately.
-  bool updateCompanionConnection({required Object previous, required Object next}) {
-    if (_disposed || !identical(_companionConnection, previous)) return false;
-    _companionConnection = next;
-    return true;
-  }
 
   /// Requests wait this long before alerting, so one that is answered at once
   /// (auto-approve on this or another device) never pops up.
@@ -567,7 +479,6 @@ class HostAlertTracker {
   bool _seeded = false;
   final Set<String> _awaitingTurn = {};
   final Map<Timer, Completer<bool>> _retryTimers = {};
-  final Map<String, MuxGeneration> _companionRunning = {};
   MuxEventProvenance? _readyProvenance;
   final Map<String, int> _statusRevision = {};
   final Set<String> _pendingIdle = {};
@@ -583,9 +494,6 @@ class HostAlertTracker {
   final Map<String, ({ApprovalRequest request, String text})> _phoneApprovals = {};
   final Map<String, ChatAlert> _requestAlerts = {};
 
-  /// Pending approvals the pet's bubble showed whole ([petApprovalText]), by eventId.
-  final Set<String> _petApprovals = {};
-
   /// Pending questions, by eventId.
   final Map<String, UserQuestionRequest> _questions = {};
   Set<String> _stale = const {};
@@ -593,14 +501,13 @@ class HostAlertTracker {
   /// The pending approval [eventId] if its notification offered buttons.
   ApprovalRequest? approvalFor(String eventId) => requestScope(eventId) == null ? null : _approvals[eventId];
 
-  /// The pending approval [eventId] if the pet's bubble could show all of it.
-  ApprovalRequest? petApprovalFor(String eventId) => _petApprovals.contains(eventId) ? approvalFor(eventId) : null;
-
   /// The pending question [eventId].
   UserQuestionRequest? questionFor(String eventId) => requestScope(eventId) == null ? null : _questions[eventId];
 
-  bool petRequestMatches(String eventId, String sessionId, int token) =>
-      requestScope(eventId) != null && _requests[eventId] == sessionId && _requestScopes[eventId]?.petToken == token;
+  bool requestMatches(String eventId, String sessionId, int token) =>
+      requestScope(eventId) != null &&
+      _requests[eventId] == sessionId &&
+      _requestScopes[eventId]?.requestToken == token;
 
   Object? requestScope(String eventId) {
     final scope = _requestScopes[eventId];
@@ -672,12 +579,10 @@ class HostAlertTracker {
       case HostReadyEvent():
         _cancelRetryTimers();
         _generation++;
-        _companionRunning.clear();
         _readyProvenance = provenance;
         _requestScopes.clear();
         _phoneApprovals.clear();
         _approvals.clear();
-        _petApprovals.clear();
         _questions.clear();
         _requestAlerts.clear();
         onRequestEpochChanged?.call(host);
@@ -705,26 +610,15 @@ class HostAlertTracker {
           provenance: provenance,
         );
       case HostRequestCancelledEvent(:final eventId):
-        final oldScope = _requestScopes[eventId];
-        final oldSession = _requests[eventId];
-        // An unknown raw cancel has no trustworthy request kind/source. Known
-        // scopes clear metadata before any legacy notification withdrawal.
-        if (oldScope != null && oldSession != null && provenance != null) {
-          _publishRequest(eventId, oldScope.sourceSessionId, oldSession, oldScope.kind, provenance, cleared: true);
-        }
         _approvals.remove(eventId);
         _requestScopes.remove(eventId);
         _phoneApprovals.remove(eventId);
-        _petApprovals.remove(eventId);
         _questions.remove(eventId);
         _requestAlerts.remove(eventId);
         final session = _requests.remove(eventId);
         if (session != null) onWithdraw(host, session, eventId);
       case SessionStatusEvent(:final sessionId, :final running):
         final was = _running[sessionId];
-        final wasLive = provenance != null && identical(_companionRunning[sessionId], provenance.generation);
-        if (running && provenance != null) _companionRunning[sessionId] = provenance.generation;
-        if (!running) _companionRunning.remove(sessionId);
         _running[sessionId] = running;
         final awaiting = !running && _awaitingTurn.remove(sessionId);
         if (running) {
@@ -735,7 +629,7 @@ class HostAlertTracker {
         if (running) _pendingIdle.remove(sessionId);
         if (!running && (was != false || awaiting)) {
           _pendingIdle.add(sessionId);
-          unawaited(_onIdle(sessionId, provenance: provenance, freshness: wasLive ? 'live' : 'reconciled'));
+          unawaited(_onIdle(sessionId, provenance: provenance));
         }
       case SessionAddedEvent(:final summary):
         _sessions[summary.sessionId] = _alertSession(summary);
@@ -745,14 +639,12 @@ class HostAlertTracker {
         _running.remove(sessionId);
         _lastUpdatedAt.remove(sessionId);
         _awaitingTurn.remove(sessionId);
-        _companionRunning.remove(sessionId);
         _statusRevision[sessionId] = ++_revision;
         _pendingIdle.remove(sessionId);
         _requests.removeWhere((_, s) => s == sessionId);
         _approvals.removeWhere((id, _) => !_requests.containsKey(id));
         _requestScopes.removeWhere((id, _) => !_requests.containsKey(id));
         _phoneApprovals.removeWhere((id, _) => !_requests.containsKey(id));
-        _petApprovals.removeWhere((id) => !_requests.containsKey(id));
         _questions.removeWhere((id, _) => !_requests.containsKey(id));
         _requestAlerts.removeWhere((id, _) => !_requests.containsKey(id));
         onSessionGone(host, sessionId);
@@ -766,7 +658,6 @@ class HostAlertTracker {
       _approvals.remove(id);
       _requestScopes.remove(id);
       _phoneApprovals.remove(id);
-      _petApprovals.remove(id);
       _questions.remove(id);
       _requestAlerts.remove(id);
       final session = _requests.remove(id);
@@ -787,7 +678,7 @@ class HostAlertTracker {
     _stale = _stale.difference({eventId});
     if (_requestScopes.containsKey(eventId)) return;
     final reannounce = _requests.containsKey(eventId);
-    final scope = _requestScopes[eventId] = _RequestScope(agentId, kind, provenance);
+    final scope = _requestScopes[eventId] = _RequestScope(provenance);
     bool current() =>
         !_disposed &&
         source.connected &&
@@ -802,13 +693,11 @@ class HostAlertTracker {
       _requests[eventId] = root;
       // Buttons only when the notification can say exactly what gets approved.
       ({String text, String fullText})? preview;
-      String? petText;
       if (approval != null) {
         try {
           final call = await source.approvalCall(approval).timeout(const Duration(seconds: 3));
           if (!current()) return;
           preview = approvalPreview(approval, call);
-          if (preview != null) petText = petApprovalText(approval, call);
           final phoneText = phoneApprovalPreview(approval, call);
           if (phoneText != null) _phoneApprovals[eventId] = (request: approval, text: phoneText);
         } catch (_) {
@@ -816,16 +705,8 @@ class HostAlertTracker {
         }
         if (!current()) return;
         if (preview != null) _approvals[eventId] = approval;
-        if (petText != null) _petApprovals.add(eventId);
       }
-      List<String>? choices;
-      if (question != null) {
-        _questions[eventId] = question;
-        final first = question.questions.firstOrNull?.question;
-        petText = snippet(first, max: petApprovalMax);
-        // Choices only under a question that shows whole.
-        if (petText != null && petText == snippet(first, max: 1 << 20)) choices = petChoices(question);
-      }
+      if (question != null) _questions[eventId] = question;
       final alert = ChatAlert(
         host: host,
         sessionId: root,
@@ -836,21 +717,15 @@ class HostAlertTracker {
         fullText: preview?.fullText,
         canApprove: preview != null,
         eventId: eventId,
-        petText: petText,
-        petToken: scope.petToken,
-        choices: choices,
-        sourceSessionId: agentId,
-        signalProvenance: provenance,
-        signalFreshness: 'live',
+        requestToken: scope.requestToken,
       );
       _requestAlerts[eventId] = alert;
-      if (provenance != null) _publishRequest(eventId, agentId, root, kind, provenance, stillPending: current);
       if (!current()) return;
       (reannounce ? onReannounce : onAlert)?.call(alert);
     }());
   }
 
-  Future<void> _onIdle(String sessionId, {MuxEventProvenance? provenance, String freshness = 'reconciled'}) async {
+  Future<void> _onIdle(String sessionId, {MuxEventProvenance? provenance}) async {
     final revision = _statusRevision[sessionId];
     final generation = _generation;
     bool current() =>
@@ -880,7 +755,8 @@ class HostAlertTracker {
             error is DshTransportException ||
             error is DshCarrierLostException ||
             error is DshProtocolException ||
-            error is DshHttpException && (error.statusCode >= 500 || error.statusCode == 408 || error.statusCode == 429) ||
+            error is DshHttpException &&
+                (error.statusCode >= 500 || error.statusCode == 408 || error.statusCode == 429) ||
             error is DshRemoteException && (error.code == 'gateway/internal' || error.details['retryable'] == true);
         if (!current()) return;
         if (!retryable) {
@@ -913,10 +789,7 @@ class HostAlertTracker {
       endSeq: outcome.seq,
       turn: outcome.turn,
       sourceSessionId: sessionId,
-      signalProvenance: provenance,
-      signalFreshness: freshness,
     );
-    if (provenance != null) _publishTerminal(alert, provenance);
     if (!current()) return;
     onAlert(alert);
   }
@@ -963,7 +836,7 @@ class HostAlertTracker {
     _seeded = true;
     for (final id in missed) {
       _pendingIdle.add(id);
-      unawaited(_onIdle(id, provenance: provenance, freshness: 'reconciled'));
+      unawaited(_onIdle(id, provenance: provenance));
     }
   }
 
@@ -987,83 +860,6 @@ class HostAlertTracker {
     return _sessions[sessionId];
   }
 
-  void _publishTerminal(ChatAlert alert, MuxEventProvenance provenance) {
-    final session = alert.sourceSessionId, seq = alert.endSeq, reason = alert.turnEndKind;
-    if (session == null || seq == null || reason == null) return;
-    _publishMetadata({
-      'v': 1,
-      'id': '$session:$seq',
-      'kind': 'task.terminal',
-      'source': {
-        'type': 'dsh',
-        'hostKey': companionHostKey(host),
-        'sessionId': session,
-        'seq': seq,
-        'turn': alert.turn,
-      },
-      'observedAt': provenance.observedAt.toIso8601String(),
-      'freshness': alert.signalFreshness,
-      'payload': {'phase': terminalPhase(reason), 'endKind': reason, 'endSeq': seq, 'turn': alert.turn},
-    }, provenance);
-  }
-
-  void _publishRequest(
-    String requestId,
-    String sourceSession,
-    String openSession,
-    AlertKind kind,
-    MuxEventProvenance provenance, {
-    bool cleared = false,
-    bool Function()? stillPending,
-  }) {
-    _publishMetadata(
-      {
-        'v': 1,
-        'id': '${cleared ? 'clear' : 'waiting'}:$requestId',
-        'kind': cleared ? 'task.approval_cleared' : 'task.approval_waiting',
-        'source': {
-          'type': 'dsh',
-          'hostKey': companionHostKey(host),
-          'sessionId': sourceSession,
-          'requestId': requestId,
-        },
-        'observedAt': provenance.observedAt.toIso8601String(),
-        'freshness': 'live',
-        'payload': {
-          'requestId': requestId,
-          'openSessionId': openSession,
-          'requestKind': kind == AlertKind.approval ? 'approval' : 'question',
-        },
-      },
-      provenance,
-      stillPending: stillPending,
-    );
-  }
-
-  void _publishMetadata(Map<String, Object?> json, MuxEventProvenance provenance, {bool Function()? stillPending}) {
-    final actual = source, connection = companionConnection, attached = isCompanionAttached;
-    if (_disposed ||
-        actual is! DshAlertSource ||
-        connection == null ||
-        attached == null ||
-        !provenance.current ||
-        !identical(actual.client.mux, provenance.mux)) {
-      return;
-    }
-    CompanionSignalV1 signal;
-    try {
-      signal = CompanionSignalV1.fromJson(json);
-    } on FormatException {
-      return;
-    }
-    final delivery = CompanionAlertDelivery._(signal, provenance, actual.client, connection, () {
-      if (_disposed || !identical(companionConnection, connection)) return false;
-      final current = attached();
-      return current && !_disposed && identical(companionConnection, connection);
-    }, stillPending);
-    if (delivery.current) onCompanionSignal?.call(delivery);
-  }
-
   /// The top-level conversation a (sub)agent belongs to.
   Future<String> _rootOf(String sessionId) async {
     var id = sessionId;
@@ -1074,41 +870,5 @@ class HostAlertTracker {
       id = parent;
     }
     return id;
-  }
-}
-
-/// Stable local Host identity, with no address, token, display name or path.
-String companionHostKey(HostRef host) => '${host.kind.name}:${host.id}';
-
-/// A metadata-only projection sealed by the actual tracker. Capture the gate
-/// ingress when installing a listener; do not mint an ingress in an old callback.
-final class CompanionAlertDelivery {
-  CompanionAlertDelivery._(this.signal, this.provenance, this.client, this.connection, this._attached, this._pending);
-  final CompanionSignalV1 signal;
-  final MuxEventProvenance provenance;
-  final DshClient client;
-  final Object connection;
-  final bool Function() _attached;
-  final bool Function()? _pending;
-  bool get current {
-    if (!provenance.current || !identical(client.mux, provenance.mux)) return false;
-    bool attached;
-    try {
-      attached = _attached();
-    } catch (_) {
-      attached = false;
-    }
-    return attached && provenance.current && identical(client.mux, provenance.mux);
-  }
-
-  CompanionSignalAdmission receive(CompanionSignalGate gate, CompanionSignalIngress ingress) {
-    if (!identical(ingress.source.client, client) ||
-        !identical(ingress.source.connection, connection) ||
-        !identical(ingress.source.generation, provenance.generation) ||
-        !current ||
-        !gate.ingressCurrent(ingress)) {
-      return CompanionSignalAdmission.stale;
-    }
-    return gate.receive(ingress, signal, provenance: provenance, stillPending: _pending, receiptCurrent: () => current);
   }
 }

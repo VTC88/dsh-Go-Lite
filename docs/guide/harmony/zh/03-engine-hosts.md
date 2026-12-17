@@ -27,8 +27,7 @@ DSH 可以直接运行在这台手机上（本机引擎），也可以运行在�
 
 ## Linux 环境
 
-<!-- nav: commonSettings,linuxTitle -->
-`设置 › Linux 环境` · [打开](dshgo://open/linux)
+在设置首页「能力」分组里打开 **Linux 环境**。
 
 在手机里运行 gh、Python 这类命令行工具。这一行只在鸿蒙版有，在设置首页「能力」分组里；要本机引擎在运行才能开。
 

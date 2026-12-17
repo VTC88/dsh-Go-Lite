@@ -116,7 +116,7 @@ object XiaomiFocus {
     }
 
     /**
-     * The template for [c]: the pet (or the app icon) and the short chip in the island, the title
+     * The template for [c]: the app icon and the short chip in the island, the title
      * and line in the card. When [locked] is true, conversation title/text/actions are redacted to
      * [LiveContent.publicText] and [AppStrings.APP_NAME] so HyperOS lock screens never leak private content.
      * Long titles and lines are cut to stay within [PARAM_MAX_BYTES].

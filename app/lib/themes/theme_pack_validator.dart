@@ -5,8 +5,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import '../pets/pet_name_alias.dart';
-import '../pets/pet_pack_validator.dart';
+import 'theme_name_alias.dart';
+import 'theme_pack_archive.dart';
 import '../workshop/workshop_models.dart' show workshopLicenses;
 import 'theme_pack.dart';
 
@@ -108,16 +108,16 @@ class ThemePackValidator {
   ThemePackValidator._();
 
   static ValidatedThemePack validateArchive(Uint8List bytes, {bool market = false}) {
-    final PetArchive archive;
+    final ThemeArchive archive;
     try {
-      archive = PetArchive.read(bytes);
-    } on PetValidationException catch (error) {
+      archive = ThemeArchive.read(bytes);
+    } on ThemeArchiveException catch (error) {
       throw ThemeValidationException(error.code, error.path);
     }
     return validateThemeArchive(archive, market: market);
   }
 
-  static ValidatedThemePack validateThemeArchive(PetArchive archive, {bool market = false}) {
+  static ValidatedThemePack validateThemeArchive(ThemeArchive archive, {bool market = false}) {
     final candidates = archive.manifestPaths('theme.json');
     _need(candidates.length == 1, 'archive-theme-count');
     final manifestPath = candidates.single;
@@ -125,8 +125,8 @@ class ThemePackValidator {
 
     final Object? decoded;
     try {
-      decoded = decodePetJson(archive.readFile(manifestPath, maxBytes: themeJsonCap));
-    } on PetValidationException catch (error) {
+      decoded = decodeThemeJson(archive.readFile(manifestPath, maxBytes: themeJsonCap));
+    } on ThemeArchiveException catch (error) {
       throw ThemeValidationException(error.code, error.path);
     }
     _need(decoded is Map<String, Object?>, 'theme-json-object');
@@ -142,7 +142,7 @@ class ThemePackValidator {
     final referenced = <String>{...pack.referencedImages, ...pack.referencedFonts};
     final aliases = <String>{};
     for (final asset in referenced) {
-      final alias = petNameAlias(asset);
+      final alias = themeNameAlias(asset);
       _need(aliases.add(alias), 'theme-asset-alias', asset);
     }
 
@@ -157,7 +157,7 @@ class ThemePackValidator {
       final Uint8List data;
       try {
         data = archive.readFile(fullPath, maxBytes: cap < remaining ? cap : remaining);
-      } on PetValidationException catch (error) {
+      } on ThemeArchiveException catch (error) {
         throw ThemeValidationException(
           error.code == 'archive-member-size' ? 'theme-asset-too-large' : error.code,
           name,
@@ -194,7 +194,7 @@ class ThemePackValidator {
     final allReferenced = <String>{...referencedImages, ...referencedFonts};
     final aliases = <String>{};
     for (final name in allReferenced) {
-      _need(aliases.add(petNameAlias(name)), 'theme-asset-alias', name);
+      _need(aliases.add(themeNameAlias(name)), 'theme-asset-alias', name);
     }
 
     final kept = <String, Uint8List>{};
@@ -214,11 +214,11 @@ class ThemePackValidator {
         kept[name] = bytes;
         continue;
       }
-      final size = pngSize(bytes);
+      final size = themePngSize(bytes);
       _need(size != null, 'theme-png-header', name);
       final (w, h) = size!;
       _need(_withinImageCaps(w, h), 'theme-png-dimensions', name);
-      _need(pngIntact(bytes), 'theme-png-corrupt', name);
+      _need(themePngIntact(bytes), 'theme-png-corrupt', name);
       kept[name] = bytes;
     }
 

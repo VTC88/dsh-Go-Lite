@@ -179,7 +179,7 @@ DSH Go 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harn
 - **聊天、交互卡片与语音**：支持多模型与第三方渠道、语音输入与语音通话、时间线任务干预、流式交互卡片（计算器/图表/表单/HTML 小应用），原生界面与网页版一键切换。
 - **插件、连接器与 MCP**：内置插件市场与原生界面，直接在 App 内管理自定义 MCP 服务器与飞书、企业微信、钉钉、Notion 等官方连接器；仓库附带 SDK 与示例。
 - **手机操控与系统操作**：开启权限后由本机引擎辅助读屏、点按或执行系统操作（Android 无障碍 + Shizuku/ADB、iOS CoreDevice/XCTest、鸿蒙系统操作），随时可停。
-- **伙伴小屋、酒馆与创意工坊**：支持桌宠、Live2D 伙伴小屋与跨手机门廊串门、角色卡酒馆与主题工坊；用不上的模块可在**精简模式**中一键收起。
+- **主题创意工坊**：支持浏览、临时预览、安装社区主题包与投稿自制主题包，也可用主题工作室调制主题；用不上的社区入口可在**精简模式**中一键收起。
 - **分享与外观**：支持分享卡、端到端加密对话回放链接，以及自定义主题、图标、壁纸与中英双语。
 
 更多功能与跨平台差异见[使用指南](docs/guide/README.md)（鸿蒙版见[鸿蒙指南](docs/guide/harmony/README.md)）。
@@ -217,11 +217,11 @@ DSH Go 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harn
 <summary><b>Android、iOS、鸿蒙三端功能有什么区别？</b></summary>
 <br>
 
-三端共用同一套 Flutter 界面、DSH `0.3.0-rc.2` 本机引擎、SSH / DSH Remote 远程连接、插件/MCP 与连接器、伙伴小屋与门廊、酒馆和分享回放。主要系统差异：
+三端共用同一套 Flutter 界面、DSH `0.3.0-rc.2` 本机引擎、SSH / DSH Remote 远程连接、插件/MCP 与连接器、主题工坊和分享回放。主要系统差异：
 
-- **Android**：内置完整 Ubuntu 环境；支持无障碍 + Shizuku/ADB 手机操控（Android 14+ 支持不打扰模式）、App 外悬浮桌宠与应用内 APK 自更新。
-- **iOS**：同进程 NodeMobile + 可选 Alpine Linux（iSH）；支持 CoreDevice / 可选 XCTest 手机操控与内置浏览器/系统工具、画中画（PiP）宠物、桌面小组件、灵动岛实时活动与 Siri 快捷指令。
-- **鸿蒙**：同进程 Node + 可选 Linux 环境（`设置 › Linux 环境`）；提供系统操作（应用/系统页/提醒等，无跨 App 读屏与 App 外悬浮宠）及伙伴桌面卡片。详见[鸿蒙指南](docs/guide/harmony/README.md)。
+- **Android**：内置完整 Ubuntu 环境；支持无障碍 + Shizuku/ADB 手机操控（Android 14+ 支持不打扰模式）与应用内 APK 自更新。
+- **iOS**：同进程 NodeMobile + 可选 Alpine Linux（iSH）；支持 CoreDevice / 可选 XCTest 手机操控与内置浏览器/系统工具、灵动岛实时活动与 Siri 快捷指令。
+- **鸿蒙**：同进程 Node + 可选 Linux 环境（`设置 › Linux 环境`）；提供系统操作（应用/系统页/提醒等，无跨 App 读屏与 App 外悬浮窗）。详见[鸿蒙指南](docs/guide/harmony/README.md)。
 
 </details>
 
@@ -253,7 +253,7 @@ DSH Go 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harn
 <br>
 
 - **Android**：按「设置 › 后台运行」指引关闭电池优化、保留常驻通知并在最近任务中锁定 App（支持小米、vivo、OPPO、华为、荣耀等直达跳转）；需要更强保活时可按需开启可选的静音音频或后台定位保护（不存不发坐标）。远程连接由独立服务维持。
-- **iOS / 鸿蒙**：系统后台限制更严。iOS 26+ 支持持续任务，也可选宠物画中画/音频/定位保活；鸿蒙可在「设置 › 后台运行」按设备资格开启长时任务或远程静音保护。长时间任务建议留在前台或交由远程主机。
+- **iOS / 鸿蒙**：系统后台限制更严。iOS 26+ 支持持续任务，也可选音频/定位保活；鸿蒙可在「设置 › 后台运行」按设备资格开启长时任务或远程静音保护。长时间任务建议留在前台或交由远程主机。
 
 </details>
 
@@ -280,15 +280,15 @@ DSH Go 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harn
 <summary><b>可以用 DeepSeek 以外的模型、自定义 MCP 或插件吗？</b></summary>
 <br>
 
-可以。支持 DeepSeek 官方账号 / API Key 及任意 OpenAI 兼容第三方渠道，酒馆和伙伴小屋也能直接复用本机已配好的第三方模型。内置**插件市场**与**连接器与 MCP** 页面，可直接在 App 内安装插件、登录飞书/钉钉/Notion 等官方连接器，以及添加/编辑自定义 MCP 服务器（支持从 Codex / Claude Code 导入）。见[模型与渠道](docs/guide/zh/02-models.md)与[插件指南](docs/guide/zh/08-plugins.md)。
+可以。支持 DeepSeek 官方账号 / API Key 及任意 OpenAI 兼容第三方渠道。内置**插件市场**与**连接器与 MCP** 页面，可直接在 App 内安装插件、登录飞书/钉钉/Notion 等官方连接器，以及添加/编辑自定义 MCP 服务器（支持从 Codex / Claude Code 导入）。见[模型与渠道](docs/guide/zh/02-models.md)与[插件指南](docs/guide/zh/08-plugins.md)。
 
 </details>
 
 <details>
-<summary><b>伙伴小屋、酒馆、桌宠等用不上，可以关掉吗？</b></summary>
+<summary><b>社区入口用不上，可以关掉吗？</b></summary>
 <br>
 
-可以。在首次引导或 **设置 › 界面 › 精简模式** 中，可按项收起伙伴小屋、酒馆、桌宠、鲸屿卡片或社区入口。收起后数据与记忆完好保留，随时可再打开。
+可以。在首次引导或 **设置 › 界面 › 精简模式** 中，可以收起社区入口；随时可再打开，数据完好保留。
 
 </details>
 
@@ -316,7 +316,7 @@ DSH Go 是基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harn
 git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 产物为 `app/build/app/outputs/flutter-apk/app-arm64-release.apk`（未配 `app/android/key.properties` 时使用 debug 签名；构建模拟器 `x86_64` 包请将 `arm64-v8a` / `arm64` 替换为 `x86_64` / `x64`）。
@@ -333,7 +333,7 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 | `runtime/` | 三端运行时组装、引擎补丁、App 桥接与媒体插件（`runtime/media/`） |
 | `sdk/plugin-kit/`、`examples/plugins/` | 原生插件开发工具包（仓库内使用）与示例 |
 | `market/` | 插件市场目录与静态扫描工具 |
-| `docs/` | 用户指南（`guide/`）、架构地图（[architecture.md](docs/architecture.md)）、插件/宠物/Live2D 文档与本页素材 |
+| `docs/` | 用户指南（`guide/`）、架构地图（[architecture.md](docs/architecture.md)）、插件/Live2D 文档与本页素材 |
 | `tooling/` | 三端工具链、构建、门禁与诊断脚本 |
 | `services/`、`site/`、`infra/` | 分享与工坊 Worker、官网与部署材料 |
 

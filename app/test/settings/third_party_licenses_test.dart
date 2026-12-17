@@ -13,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 const _expected = <String, String>{
   'Google ML Kit Text Recognition (Chinese)': 'com.google.mlkit:text-recognition-chinese:16.0.1',
   'PiPilot': 'Copyright (c) 2026 CikeSeven',
-  'Unicode Character Database (15.0.0)': 'Copyright © 1991-2026 Unicode, Inc.',
   'DeepSeek Harness': 'Copyright (c) 2026 DeepSeek',
   'Phase': 'Copyright (c) 2026 CikeSeven',
   'DS Bot': 'Copyright 2026 Fei2411 and the DS Bot contributors',
@@ -197,6 +196,5 @@ void main() {
     for (final font in ['JetBrains Mono', 'Noto Serif SC', 'Cormorant Garamond']) {
       expect(textOf(font), contains('SIL OPEN FONT LICENSE Version 1.1'), reason: font);
     }
-    expect(textOf('Unicode Character Database (15.0.0)'), File('tool/unicode-15.0-LICENSE.txt').readAsStringSync());
   });
 }

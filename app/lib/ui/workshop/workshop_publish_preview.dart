@@ -16,7 +16,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/attachments.dart' show formatBytes;
 import '../../state/workshop_auth_state.dart';
@@ -144,9 +143,7 @@ class _WorkshopPublishPreviewGroupState extends ConsumerState<WorkshopPublishPre
     try {
       final bytes = await ref.read(workshopCoverPickerProvider)();
       if (bytes != null) {
-        final input = widget.source.kind == 'theme'
-            ? WorkshopPreviewInput.themePng(bytes)
-            : WorkshopPreviewInput.companionPng(bytes);
+        final input = WorkshopPreviewInput.themePng(bytes);
         cover = (input: input, bytes: bytes);
       }
     } on WorkshopException catch (error) {
@@ -180,38 +177,7 @@ class _WorkshopPublishPreviewGroupState extends ConsumerState<WorkshopPublishPre
     if (preview == null && !workshopTakesPreview(ref.watch(workshopAccessProvider), source.kind)) {
       return const SizedBox.shrink();
     }
-    return switch (source.kind) {
-      'pet' => _pet(l10n, preview != null),
-      'companion' || 'theme' => _companion(l10n, preview),
-      _ => const SizedBox.shrink(),
-    };
-  }
-
-  Widget _pet(L10n l10n, bool on) {
-    void set(bool next) => workshopPublishSetPreview(context, ref, next ? const WorkshopPreviewInput.petIdle() : null);
-    return SettingsSection(
-      title: l10n.workshopPublishSectionPreview,
-      children: [
-        MergeSemantics(
-          child: ListPageRow(
-            title: l10n.workshopPublishPreviewSwitch,
-            leading: on && widget.cover != null
-                ? WorkshopCoverThumb(bytes: widget.cover!.bytes, size: 40, pixelArt: true)
-                : null,
-            leadingWidth: 40,
-            titleMaxLines: 2,
-            subtitle: l10n.workshopPublishPreviewIdle,
-            subtitleMaxLines: 2,
-            onTap: widget.enabled ? () => set(!on) : null,
-            trailing: Switch(
-              key: const ValueKey('workshop-publish-preview-switch'),
-              value: on,
-              onChanged: feelToggle(widget.enabled ? set : null),
-            ),
-          ),
-        ),
-      ],
-    );
+    return source.kind == 'theme' ? _companion(l10n, preview) : const SizedBox.shrink();
   }
 
   Widget _companion(L10n l10n, WorkshopPreviewInput? preview) {

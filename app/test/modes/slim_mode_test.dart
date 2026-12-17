@@ -1,14 +1,9 @@
 // 精简模式 (lib/state/slim_mode_state.dart): what is put away stays put away
-// across launches, leaves 模式 and the tips, takes the pet out of the chat,
-// stops 她一直在 with her room, and comes back from 设置 › 界面.
+// across launches, leaves the tips and settings, and comes back from
+// 设置 › 界面 › 精简模式.
 
-import 'package:dsh_app/companion/companion_residency.dart';
-import 'package:dsh_app/pets/pet_signals.dart';
-import 'package:dsh_app/state/app_mode_state.dart';
 import 'package:dsh_app/state/slim_mode_state.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/modes/mode_switch.dart';
 import 'package:dsh_app/ui/settings/slim_mode_section.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
@@ -18,23 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
-
-/// 她一直在, on or off, recording what it was asked.
-class _Residency extends CompanionResidency {
-  _Residency({required this.on});
-
-  final bool on;
-  final asked = <bool>[];
-
-  @override
-  CompanionAlwaysOnStatus build() => CompanionAlwaysOnStatus(available: true, enabled: on);
-
-  @override
-  Future<void> setEnabled(bool enabled) async {
-    asked.add(enabled);
-    state = CompanionAlwaysOnStatus(available: true, enabled: enabled);
-  }
-}
 
 Widget _app(Widget home) => ProviderScope(
   child: MaterialApp(
@@ -63,99 +41,36 @@ void main() {
       final slim = (await _loaded()).read(slimModeProvider);
       expect(slim.loaded, isTrue);
       expect(slim.on, isFalse);
-      expect(slim.modes, AppMode.values);
     });
 
     test('kept across launches, in the order it lists them; an unknown name is let go', () async {
       final container = await _loaded();
-      await container.read(slimModeProvider.notifier).set({SlimFeature.community, SlimFeature.pets});
+      await container.read(slimModeProvider.notifier).set({SlimFeature.community});
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getStringList(SlimModeController.key), ['pets', 'community']);
+      expect(prefs.getStringList(SlimModeController.key), ['community']);
 
       SharedPreferences.setMockInitialValues({
-        SlimModeController.key: ['pets', 'gone'],
+        SlimModeController.key: ['community', 'gone'],
       });
       final next = (await _loaded()).read(slimModeProvider);
-      expect(next.hidden, {SlimFeature.pets});
-      expect(next.modes, [AppMode.work, AppMode.companion]);
+      expect(next.hidden, {SlimFeature.community});
     });
 
     test('one switch at a time leaves the rest as they are', () async {
       final container = await _loaded();
       final notifier = container.read(slimModeProvider.notifier);
-      await notifier.show(SlimFeature.companion, false);
-      await notifier.show(SlimFeature.pets, false);
-      await notifier.show(SlimFeature.companion, true);
-      expect(container.read(slimModeProvider).hidden, {SlimFeature.pets});
+      await notifier.show(SlimFeature.community, false);
+      expect(container.read(slimModeProvider).hidden, {SlimFeature.community});
+      await notifier.show(SlimFeature.community, true);
+      expect(container.read(slimModeProvider).hidden, isEmpty);
     });
-  });
-
-  group('her room put away', () {
-    for (final on in [true, false]) {
-      test('她一直在 ${on ? 'on stops' : 'off is left alone'}', () async {
-        final residency = _Residency(on: on);
-        final container = ProviderContainer(overrides: [companionResidencyProvider.overrideWith(() => residency)]);
-        addTearDown(container.dispose);
-        await container.read(slimModeProvider.notifier).ready;
-        await container.read(slimModeProvider.notifier).show(SlimFeature.companion, false);
-        await Future<void>.delayed(Duration.zero);
-        expect(residency.asked, on ? [false] : isEmpty);
-
-        // Back again: hers to turn on, not the switch's.
-        await container.read(slimModeProvider.notifier).show(SlimFeature.companion, true);
-        expect(residency.asked, on ? [false] : isEmpty);
-      });
-    }
-  });
-
-  test('the pet leaves the chat', () async {
-    final container = await _loaded();
-    await container.read(slimModeProvider.notifier).show(SlimFeature.pets, false);
-    expect(container.read(currentPetPackProvider), isNull);
   });
 
   test('no tips about what is put away', () {
     final all = defaultTips();
-    final slim = defaultTips(hidden: {SlimFeature.pets, SlimFeature.companion});
-    for (final tip in [appL10n.viewTipPetBubble, appL10n.viewTipPetPlay, appL10n.viewTipCompanion]) {
-      expect(all, contains(tip));
-      expect(slim, isNot(contains(tip)));
-    }
-    expect(all.length - slim.length, 3);
-  });
-
-  group('模式', () {
-    testWidgets('a stored tavern startup opens 工作', (tester) async {
-      SharedPreferences.setMockInitialValues({AppModeController.key: 'tavern'});
-      await tester.pumpWidget(_app(const ModeLaunch(child: Text('工作首页'))));
-      await tester.pumpAndSettle();
-      expect(find.text('工作首页'), findsOneWidget);
-    });
-
-    testWidgets('the sheet leaves out what is put away, startup choice included', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        AppModeController.key: 'companion',
-        SlimModeController.key: ['companion'],
-      });
-      await tester.pumpWidget(
-        _app(
-          Scaffold(
-            body: SingleChildScrollView(
-              child: ModeSheet(current: AppMode.work, onOpen: (_) {}),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('mode-row-companion')), findsNothing);
-      expect(find.byKey(const ValueKey('mode-row-work')), findsOneWidget);
-      // With only 工作 left there is no startup choice to offer; the
-      // stored 伙伴 choice stays for when 伙伴 is shown again.
-      expect(find.byKey(const ValueKey('mode-startup')), findsNothing);
-      expect(find.text('伙伴'), findsNothing);
-      expect(find.text('酒馆'), findsNothing);
-      expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'companion');
-    });
+    final slim = defaultTips(hidden: {SlimFeature.community});
+    expect(all, isNotEmpty);
+    expect(slim, all);
   });
 
   testWidgets('设置 › 界面: a switch puts it away and brings it back', (tester) async {
@@ -167,13 +82,13 @@ void main() {
       expect(find.byKey(ValueKey('slim-${feature.name}')), findsOneWidget);
     }
 
-    await tester.tap(find.byKey(const ValueKey('slim-pets')));
+    await tester.tap(find.byKey(const ValueKey('slim-community')));
     await tester.pumpAndSettle();
-    expect(container.read(slimModeProvider).hidden, {SlimFeature.pets});
+    expect(container.read(slimModeProvider).hidden, {SlimFeature.community});
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getStringList(SlimModeController.key), ['pets']);
+    expect(prefs.getStringList(SlimModeController.key), ['community']);
 
-    await tester.tap(find.byKey(const ValueKey('slim-pets')));
+    await tester.tap(find.byKey(const ValueKey('slim-community')));
     await tester.pumpAndSettle();
     expect(container.read(slimModeProvider).on, isFalse);
   });

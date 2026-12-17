@@ -125,8 +125,8 @@ Future<WorkshopPublishSample> _publishPreviewSample(String kind, _PreviewSampleM
       'companion' => const WorkshopPublishSource(kind: 'companion', localId: 'companion', name: 'Companion'),
       _ => throw ArgumentError.value(kind, 'kind', 'Expected pet or companion'),
     };
-    final preview = kind == 'pet' ? const WorkshopPreviewInput.petIdle()
-        : WorkshopPreviewInput.companionPng(workshopSamplePreviewPng());
+    final preview = kind == 'pet' ? WorkshopPreviewInput.themePng(workshopSamplePreviewPng())
+        : WorkshopPreviewInput.themePng(workshopSamplePreviewPng());
     if (!harness.controller.selectSource(source) ||
         !harness.controller.setInput(workshopSampleInput(rights: true)) ||
         !harness.controller.setPreview(preview)) {

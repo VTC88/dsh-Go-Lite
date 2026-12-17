@@ -508,8 +508,6 @@ void main() {
     await tester.tap(find.text('小猫'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(WorkshopWhaleIslandMark), findsOneWidget);
-    expect(find.descendant(of: find.byType(WorkshopWhaleIslandMark), matching: find.text('NO. 00042')), findsOneWidget);
     expect(find.byType(EngagementLikeButton), findsOneWidget);
     expect(find.byType(EngagementReactionsSection), findsOneWidget);
     expect(find.text('大家怎么看'), findsOneWidget);

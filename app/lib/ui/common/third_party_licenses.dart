@@ -25,8 +25,6 @@ void registerThirdPartyLicenses({String? os}) {
       final bundledNotices = await rootBundle.loadString('assets/licenses/webrtc-150.7871.04.md');
       yield LicenseEntryWithLineBreaks(<String>['WebRTC'], '$_webrtcBsd\n$bundledNotices');
     }
-    final unicodeNotice = await rootBundle.loadString('assets/licenses/unicode-15.0.txt');
-    yield LicenseEntryWithLineBreaks(<String>['Unicode Character Database (15.0.0)'], unicodeNotice);
     // The streaming recognizer's model, downloaded on demand (語音 › 实时识别). HarmonyOS
     // has no streaming recognizer (sherpa-onnx ships Android's libraries only).
     if (!harmony) {

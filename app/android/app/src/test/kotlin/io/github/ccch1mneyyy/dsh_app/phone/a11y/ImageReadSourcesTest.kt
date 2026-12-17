@@ -4,6 +4,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 import io.github.ccch1mneyyy.dsh_app.phone.PhonePolicies
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 import io.github.ccch1mneyyy.dsh_app.phone.SafetyGate
+import io.github.ccch1mneyyy.dsh_app.phone.SafetyRules
 import io.github.ccch1mneyyy.dsh_app.phone.ScreenSnapshot
 import org.junit.Assert.*
 import org.junit.Test
@@ -125,7 +126,7 @@ class ImageReadSourcesTest {
         val pixels = byteArrayOf(1)
         fun exported(localText: LocalOcrResult, capturedEpoch: Long? = 7L,
                      currentEpoch: Long? = 7L): ScreenSnapshot {
-            val bytes = companionScreenImage(pixels, "example.a", localText, capturedEpoch, currentEpoch)
+            val bytes = ocrQualifiedImage(pixels, "example.a", localText, capturedEpoch, currentEpoch)
             val candidate = shot(1, bytes = bytes)
             return gate.filterScreen(ScreenSnapshot("image", formatted.text, "A", "example.a",
                 image = candidate.bytes, imageMime = candidate.mime, readPackages = setOf("example.a"),
@@ -200,4 +201,20 @@ class ImageReadSourcesTest {
         assertEquals(setOf("example.a"), withSeparateNumbersImage.readPackages)
         assertEquals(setOf("example.a"), withSeparateNumbersImage.imageReadPackages)
     }
+
+    /** Only this frame's enabled OCR can qualify its pixels; tree text stays independent. */
+    private fun ocrQualifiedImage(bytes: ByteArray?, packageName: String, localText: LocalOcrResult,
+                                  capturedEpoch: Long?, currentEpoch: Long?): ByteArray? {
+        if (bytes == null || capturedEpoch == null || currentEpoch != capturedEpoch) return null
+        val lines = (localText as? LocalOcrResult.Recognized)?.lines?.map { it.text } ?: return null
+        if (lines.none { it.isNotBlank() } ||
+            lines.any { SafetyRules.isSecret(it) || ScreenMask.mask(it) != it } ||
+            ProtectedPages.isProtected(packageName, lines.take(8))) return null
+        // Keep line checks above: joining can introduce an order-number context.
+        val joined = lines.map { line -> line.trim { it.isWhitespace() || it == '-' } }
+            .filter { it.isNotEmpty() }.joinToString(" ")
+        if (ScreenMask.mask(joined) != joined) return null
+        return bytes
+    }
+
 }

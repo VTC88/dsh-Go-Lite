@@ -3233,7 +3233,7 @@ abstract class L10n {
   /// No description provided for @activityTipWorkshop.
   ///
   /// In zh, this message translates to:
-  /// **'创意工坊里可换新主题与宠物'**
+  /// **'创意工坊里可换新主题'**
   String get activityTipWorkshop;
 
   /// No description provided for @activityTipSchedules.
@@ -15947,7 +15947,7 @@ abstract class L10n {
   /// No description provided for @companionVoiceBodyHelper.
   ///
   /// In zh, this message translates to:
-  /// **'{text} 会换成她要说的话'**
+  /// **'{text} 会换成要朗读的文字'**
   String get companionVoiceBodyHelper;
 
   /// No description provided for @companionVoiceField.
@@ -15965,7 +15965,7 @@ abstract class L10n {
   /// No description provided for @companionVoicePrivacy.
   ///
   /// In zh, this message translates to:
-  /// **'她要说的话会发给你填的这个服务。'**
+  /// **'要朗读的文字会发给你填的这个服务。'**
   String get companionVoicePrivacy;
 
   /// No description provided for @companionVoicePreview.
@@ -16055,7 +16055,7 @@ abstract class L10n {
   /// No description provided for @companionVoiceStyleHelper.
   ///
   /// In zh, this message translates to:
-  /// **'描述她说话的语气，服务会照着读；留空用默认的温柔少女音'**
+  /// **'描述说话的语气，服务会照着读；留空用默认声音'**
   String get companionVoiceStyleHelper;
 
   /// No description provided for @companionVoiceFemale.
@@ -28593,7 +28593,7 @@ abstract class L10n {
   /// No description provided for @stargazerForgedBody.
   ///
   /// In zh, this message translates to:
-  /// **'这枚星章已常驻在关于页与深海藏品匣中；下次去伙伴小屋看看，她也有一句悄悄话想对你说。'**
+  /// **'这枚星章已常驻在关于页与深海藏品匣中。'**
   String get stargazerForgedBody;
 
   /// No description provided for @stargazerEngravedAccount.
@@ -30483,7 +30483,7 @@ abstract class L10n {
   /// No description provided for @liveIosSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'干活或等你确认时，在灵动岛和锁屏显示宠物、进度和用时'**
+  /// **'干活或等你确认时，在灵动岛和锁屏显示进度和用时'**
   String get liveIosSubtitle;
 
   /// No description provided for @liveIosFooter.
@@ -47085,7 +47085,7 @@ abstract class L10n {
   /// No description provided for @searchKwSlimMode.
   ///
   /// In zh, this message translates to:
-  /// **'精简,简洁,收起,隐藏,功能太多,臃肿,伙伴,小屋,酒馆,桌宠,宠物,鲸屿,社区,论坛'**
+  /// **'精简,简洁,收起,隐藏,功能太多,臃肿,社区,论坛'**
   String get searchKwSlimMode;
 
   /// No description provided for @searchKwAgents.
@@ -49521,7 +49521,7 @@ abstract class L10n {
   /// No description provided for @slimFooter.
   ///
   /// In zh, this message translates to:
-  /// **'开着的才会出现；关掉的会从侧栏、设置和小技巧里收起。数据都留着，再打开就回来。收起伙伴小屋时，「她一直在」会一起关掉。'**
+  /// **'开着的才会出现；关掉的会从侧栏、设置和小技巧里收起。数据都留着，再打开就回来。'**
   String get slimFooter;
 
   /// No description provided for @slimInterfaceValue.
@@ -50475,7 +50475,7 @@ abstract class L10n {
   /// No description provided for @speechReadFooter.
   ///
   /// In zh, this message translates to:
-  /// **'回复下方的朗读键、伙伴小屋和语音通话都用这个声音。'**
+  /// **'回复下方的朗读键和语音通话都用这个声音。'**
   String get speechReadFooter;
 
   /// No description provided for @speechVoiceTitle.
@@ -51057,13 +51057,13 @@ abstract class L10n {
   /// No description provided for @speechBackdropHint.
   ///
   /// In zh, this message translates to:
-  /// **'图片会虚化、压暗，字幕看得清。选伙伴时，她会跟着声音说话。'**
+  /// **'图片会虚化、压暗，字幕看得清。'**
   String get speechBackdropHint;
 
   /// No description provided for @speechBackdropHintChange.
   ///
   /// In zh, this message translates to:
-  /// **'再点一次「我的图片」可以换一张。选伙伴时，她会跟着声音说话。'**
+  /// **'再点一次「我的图片」可以换一张。'**
   String get speechBackdropHintChange;
 
   /// No description provided for @speechBackdropNoCompanion.

@@ -8,8 +8,8 @@ import io.github.ccch1mneyyy.dsh_app.phone.Json
  * One UI draw in their islands / chips. Pure, so the JVM tests cover it.
  *
  * Two sources: phone control (native, [LiveActivity] builds it) and the agent's runs (reduced in
- * Dart, `lib/notify/live_activity.dart`, from the same signals as the pet). Phone control wins:
- * DSH driving the phone is what the person must be able to see and stop.
+ * Dart, `lib/notify/live_activity.dart`). Phone control wins: DSH driving the phone is what the
+ * person must be able to see and stop.
  */
 data class LiveContent(
     val kind: Kind,
@@ -21,9 +21,9 @@ data class LiveContent(
     val publicText: String,
     /** Wall-clock start: the chronometer counts from it; null: no clock. */
     val sinceMs: Long? = null,
-    /** The pet pack whose picture goes with it; null: none chosen. */
+    /** Legacy wire field kept for compatibility; no picture pack is loaded. */
     val packId: String? = null,
-    /** The pet state (Clawd's names) the picture shows. */
+    /** Agent state label carried by the wire format; not used for pictures. */
     val mood: String = "idle",
     /** The conversation a tap opens; null opens the app. */
     val sessionId: String? = null,
@@ -33,7 +33,7 @@ data class LiveContent(
     val phoneTaskId: Long? = null,
     /** Phone control: paused, so its key says 继续. */
     val phonePaused: Boolean = false,
-    /** Phone control: the app whose icon goes with it (the island shows it), once there is one; null: the pet or DSH's own. */
+    /** Phone control: the app whose icon goes with it (the island shows it), once there is one; null: DSH's own. */
     val iconApp: String? = null,
     /** Concise 2-6 char label for Xiaomi HyperOS bigIslandArea; avoids mid-word clipping. */
     val focusChip: String? = null,

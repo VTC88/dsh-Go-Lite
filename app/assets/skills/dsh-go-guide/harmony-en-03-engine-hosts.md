@@ -27,8 +27,7 @@ You can add DSH to this phone anytime: tap **Install runtime** on the engine pag
 
 ## Linux environment
 
-<!-- nav: commonSettings,linuxTitle -->
-`Settings › Linux environment` · [Open](dshgo://open/linux)
+Open **Linux environment** in the Capabilities group on the Settings page.
 
 Runs command-line tools such as gh and Python on this phone. This row exists only on HarmonyOS, in the Capabilities group of the settings home; it can be turned on only while the local engine runs.
 

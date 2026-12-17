@@ -217,11 +217,12 @@ void main() {
     expect(state.loading, isFalse);
     expect(state.values.map((value) => value.kind), ['pet', 'companion']);
     final pet = state.values.first.initialInput(), companion = state.values.last.initialInput();
-    expect(pet.id, 'moon-cat');
-    expect(pet.titleZh, '月白');
+    // Only theme sources are prefilled; legacy pet/companion entries contribute nothing.
+    expect(pet.id, isEmpty);
+    expect(pet.titleZh, isEmpty);
     expect(pet.rightsConfirmed, isFalse);
     expect(companion.id, isEmpty);
-    expect(companion.titleZh, isEmpty); // No private companion nickname/persona copied.
+    expect(companion.titleZh, isEmpty);
     expect(companion.rightsConfirmed, isFalse);
     expect(() => state.values.clear(), throwsUnsupportedError);
   });

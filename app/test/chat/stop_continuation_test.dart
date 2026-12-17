@@ -5,7 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/pets/pet_signals.dart';
+import 'package:dsh_app/notify/live_signals.dart';
 import 'package:dsh_app/state/attachments.dart';
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
@@ -222,7 +222,7 @@ class _Harness {
       ],
     );
     container.listen(chatProvider('S'), (_, _) {});
-    if (pets) container.listen(petRunsProvider, (_, _) {});
+    if (pets) container.listen(liveRunsProvider, (_, _) {});
   }
   late final ProviderContainer container;
   final clients = <_Client>[];
@@ -282,7 +282,7 @@ Map<String, Object?> summary(String id, bool running, {String? parent}) => {
   if (parent != null) ...{'origin': 'subagent', 'parentSessionId': parent},
 };
 RpcOk sessions(List<Map<String, Object?>> items) => RpcOk({'items': items});
-Future<(_Harness, _Client)> _petHarness() async {
+Future<(_Harness, _Client)> _liveHarness() async {
   final h = _Harness(pets: true), a = _Client('pet-A');
   h.clients.add(a);
   await h.use(a);
@@ -292,11 +292,11 @@ Future<(_Harness, _Client)> _petHarness() async {
   return (h, a);
 }
 
-void _petTrace(String scenario, _Harness h, _Client a) => debugPrint(
+void _liveTrace(String scenario, _Harness h, _Client a) => debugPrint(
   'P12_REVIEW ${jsonEncode({
     'scenario': scenario,
     'listCalls': a.wire.at('session/list').length,
-    'runs': h.container.read(petRunsProvider).map((r) => {'id': r.sessionId, 'root': r.root, 'subagent': r.subagent}).toList(),
+    'runs': h.container.read(liveRunsProvider).map((r) => {'id': r.sessionId, 'root': r.root, 'subagent': r.subagent}).toList(),
   })}',
 );
 
@@ -551,45 +551,45 @@ void main() {
     }, _RealHttp());
   });
 
-  test('P1 PetRuns: already-false status during list must defeat old true', () async {
-    final (h, a) = await _petHarness();
+  test('P1 LiveRuns: already-false status during list must defeat old true', () async {
+    final (h, a) = await _liveHarness();
     addTearDown(h.close);
     a.hosts.add(const SessionStatusEvent('S', false));
     a.hosts.add(const SessionStatusEvent('S', false));
     await settle();
     a.wire.answer('session/list', 0, sessions([summary('S', true)]));
     await settle();
-    _petTrace('P1-idempotent-false', h, a);
-    expect(h.container.read(petRunsProvider), isEmpty);
+    _liveTrace('P1-idempotent-false', h, a);
+    expect(h.container.read(liveRunsProvider), isEmpty);
     expect(a.wire.at('session/list'), hasLength(1));
   });
 
-  test('P2 PetRuns: removal during list must leave a tombstone', () async {
-    final (h, a) = await _petHarness();
+  test('P2 LiveRuns: removal during list must leave a tombstone', () async {
+    final (h, a) = await _liveHarness();
     addTearDown(h.close);
     a.hosts.add(const SessionRemovedEvent('S'));
     await settle();
     a.wire.answer('session/list', 0, sessions([summary('S', true)]));
     await settle();
-    _petTrace('P2-removed', h, a);
-    expect(h.container.read(petRunsProvider), isEmpty);
+    _liveTrace('P2-removed', h, a);
+    expect(h.container.read(liveRunsProvider), isEmpty);
   });
 
-  test('P3 PetRuns: newer added lineage survives the older list', () async {
-    final (h, a) = await _petHarness();
+  test('P3 LiveRuns: newer added lineage survives the older list', () async {
+    final (h, a) = await _liveHarness();
     addTearDown(h.close);
     a.hosts.add(SessionAddedEvent(SessionSummary.fromJson(summary('child', true, parent: 'new-parent'))));
     await settle();
     a.wire.answer('session/list', 0, sessions([summary('child', true, parent: 'old-parent')]));
     await settle();
-    _petTrace('P3-new-info', h, a);
-    final run = h.container.read(petRunsProvider).single;
+    _liveTrace('P3-new-info', h, a);
+    final run = h.container.read(liveRunsProvider).single;
     expect(run.root, 'new-parent');
     expect(run.subagent, isTrue);
   });
 
-  test('P4 PetRuns: remove then add false cannot resurrect the previous incarnation', () async {
-    final (h, a) = await _petHarness();
+  test('P4 LiveRuns: remove then add false cannot resurrect the previous incarnation', () async {
+    final (h, a) = await _liveHarness();
     addTearDown(h.close);
     a.hosts.add(const SessionRemovedEvent('S'));
     a.hosts.add(SessionAddedEvent(SessionSummary.fromJson(summary('S', false))));
@@ -597,28 +597,28 @@ void main() {
     await settle();
     a.wire.answer('session/list', 0, sessions([summary('S', true)]));
     await settle();
-    _petTrace('P4-remove-add', h, a);
-    expect(h.container.read(petRunsProvider), isEmpty);
+    _liveTrace('P4-remove-add', h, a);
+    expect(h.container.read(liveRunsProvider), isEmpty);
   });
 
-  test('P5 PetRuns: ready burst discards old result and requests exactly one fresh list', () async {
-    final (h, a) = await _petHarness();
+  test('P5 LiveRuns: ready burst discards old result and requests exactly one fresh list', () async {
+    final (h, a) = await _liveHarness();
     addTearDown(h.close);
     a.hosts.add(const HostReadyEvent('ready-2', '/test'));
     a.hosts.add(const HostReadyEvent('ready-3', '/test'));
     await settle();
     a.wire.answer('session/list', 0, sessions([summary('old', true)]));
     await until(() => a.wire.at('session/list').length == 2);
-    expect(h.container.read(petRunsProvider), isEmpty);
+    expect(h.container.read(liveRunsProvider), isEmpty);
     a.wire.answer('session/list', 1, sessions([summary('new', true)]));
     await settle();
-    _petTrace('P5-ready-burst', h, a);
-    expect(h.container.read(petRunsProvider).map((r) => r.sessionId), ['new']);
+    _liveTrace('P5-ready-burst', h, a);
+    expect(h.container.read(liveRunsProvider).map((r) => r.sessionId), ['new']);
     expect(a.wire.at('session/list'), hasLength(2));
   });
 
-  test('P6 PetRuns: ready queued behind a failed list still refreshes exactly once', () async {
-    final (h, a) = await _petHarness();
+  test('P6 LiveRuns: ready queued behind a failed list still refreshes exactly once', () async {
+    final (h, a) = await _liveHarness();
     addTearDown(h.close);
     a.hosts.add(const HostReadyEvent('ready-2', '/test'));
     await settle();
@@ -626,8 +626,8 @@ void main() {
     await until(() => a.wire.at('session/list').length == 2);
     a.wire.answer('session/list', 1, sessions([summary('current', true)]));
     await settle();
-    _petTrace('P6-retry-after-list-failure', h, a);
-    expect(h.container.read(petRunsProvider).map((r) => r.sessionId), ['current']);
+    _liveTrace('P6-retry-after-list-failure', h, a);
+    expect(h.container.read(liveRunsProvider).map((r) => r.sessionId), ['current']);
     expect(a.wire.at('session/list'), hasLength(2));
   });
 }
