@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'package:dsh_client/dsh_client.dart';
 
 import 'companion_agent_loop.dart';
-import 'companion_hive_tools.dart' show companionHiveTools;
 import 'companion_light.dart';
 import 'companion_notice_channel.dart';
 
@@ -43,7 +42,6 @@ class CompanionSessionTools {
     'find_draft',
     'compare_drafts',
     'receipts_to_sheet',
-    ...companionHiveTools,
   };
   static const _handshakeTimeout = Duration(seconds: 8);
 

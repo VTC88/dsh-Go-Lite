@@ -14,12 +14,10 @@ import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../common/status_chip.dart';
 import '../companion/companion_page.dart';
-import '../hive/hive_entry.dart';
 import '../onboarding/local_install.dart';
 import '../settings/settings_widgets.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import 'agent_backend_section.dart';
 import 'host_key_dialog.dart';
 import 'host_status.dart';
 
@@ -182,12 +180,9 @@ class HostSheet extends ConsumerWidget {
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary),
                   ),
                 ),
-              const AgentBackendSection(),
               SheetGroup(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
                 children: [
-                  // The hive is a tap from the drawer: all the agents of all Hosts, and their rooms.
-                  const HiveEntryTile(),
                   if (companion)
                     SettingsTile(
                       icon: AppIcons.pet,

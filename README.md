@@ -329,7 +329,7 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 | 路径 | 内容 |
 | --- | --- |
 | `app/` | Flutter 界面，以及 Android（Kotlin）、iOS（Swift/WidgetKit）、HarmonyOS（ArkTS）宿主 |
-| `packages/` | 纯 Dart 包：`dsh_client`、`dsh_remote`、`dsh_tavern`、`dartssh2`（补丁） |
+| `packages/` | 纯 Dart 包：`dsh_client`、`dsh_remote`、`dartssh2`（补丁） |
 | `runtime/` | 三端运行时组装、引擎补丁、App 桥接与媒体插件（`runtime/media/`） |
 | `sdk/plugin-kit/`、`examples/plugins/` | 原生插件开发工具包（仓库内使用）与示例 |
 | `market/` | 插件市场目录与静态扫描工具 |

@@ -2,9 +2,11 @@
 // set up on this phone, and 别的模型, any service by its address and key.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import '../../companion/companion_light.dart';
 import '../../companion/companion_state.dart' show companionLightClientProvider;
@@ -15,7 +17,6 @@ import '../../state/companion_agent_state.dart' show companionProviderMindsProvi
 import '../../state/providers_state.dart'
     show baseUrlError, modelIdError, normalizeBaseUrl, normalizeProviderKey, protocolLabel, providerKeyError;
 import '../../state/settings_state.dart';
-import '../../tavern/tavern_channels.dart' show TavernModelsException, fetchTavernModels;
 import '../common/app_sheet.dart';
 import '../common/capsule_chip.dart';
 import '../common/discard_guard.dart';
@@ -24,7 +25,6 @@ import '../common/masked_text_controller.dart';
 import '../common/sheet_title_bar.dart';
 import '../providers/provider_widgets.dart';
 import '../settings/settings_widgets.dart';
-import '../tavern/tavern_channels_page.dart' show pickTavernModel;
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
@@ -237,18 +237,18 @@ class _CompanionOtherMindSheetState extends ConsumerState<CompanionOtherMindShee
     });
     final client = ref.read(companionLightClientProvider)();
     Future<List<String>> ask(String url) => _anthropic
-        ? fetchTavernModels(
+        ? _fetchModels(
             '$url/v1',
             null,
             headers: {if (mind.apiKey.isNotEmpty) 'x-api-key': mind.apiKey, 'anthropic-version': '2023-06-01'},
             client: client,
           )
-        : fetchTavernModels(url, mind.apiKey, client: client);
+        : _fetchModels(url, mind.apiKey, client: client);
     try {
       List<String> models;
       try {
         models = await ask(mind.baseUrl);
-      } on TavernModelsException {
+      } on _ModelsException {
         // A bare OpenAI-style address usually only lacks its /v1.
         if (_anthropic || Uri.parse(mind.baseUrl).path.isNotEmpty) rethrow;
         models = await ask('${mind.baseUrl}/v1');
@@ -256,11 +256,11 @@ class _CompanionOtherMindSheetState extends ConsumerState<CompanionOtherMindShee
       }
       if (!mounted) return;
       if (models.isEmpty) return setState(() => _listNote = l10n.tavernChannelNoModels);
-      final picked = await pickTavernModel(context, models, _model.text.trim());
+      final picked = await _pickModel(context, models, _model.text.trim());
       if (picked == null || !mounted) return;
       _model.text = picked;
       _edited();
-    } on TavernModelsException catch (error) {
+    } on _ModelsException catch (error) {
       if (mounted) setState(() => _listNote = l10n.tavernChannelFetchFailed(error.detail));
     } finally {
       client.close();
@@ -487,3 +487,119 @@ class _CompanionOtherMindSheetState extends ConsumerState<CompanionOtherMindShee
 /// The sentence inside a service's JSON error, which may be cut short; else all of it.
 String _serviceWords(String detail) =>
     RegExp(r'"message"\s*:\s*"((?:[^"\\]|\\.)+)').firstMatch(detail)?.group(1) ?? detail;
+
+
+/// `GET <root>/models`, the root found the way an endpoint finds `/chat/completions`.
+Uri _modelsUrl(String baseUrl) {
+  final uri = Uri.parse(baseUrl.trim()).removeFragment();
+  var path = uri.path;
+  while (path.endsWith('/')) {
+    path = path.substring(0, path.length - 1);
+  }
+  if (path.endsWith('/chat/completions')) path = path.substring(0, path.length - '/chat/completions'.length);
+  return uri.replace(path: '$path/models', query: uri.query.isEmpty ? null : uri.query);
+}
+
+class _ModelsException implements Exception {
+  const _ModelsException(this.detail);
+  final String detail;
+
+  @override
+  String toString() => detail;
+}
+
+Future<List<String>> _fetchModels(
+  String baseUrl,
+  String? key, {
+  Map<String, String> headers = const {},
+  required http.Client client,
+}) async {
+  final hasKey = key != null && key.isNotEmpty;
+  try {
+    final response = await client
+        .get(
+          _modelsUrl(baseUrl),
+          headers: {
+            for (final MapEntry(:key, :value) in headers.entries)
+              if (!hasKey || key.toLowerCase() != 'authorization') key: value,
+            if (hasKey) 'Authorization': 'Bearer $key',
+          },
+        )
+        .timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) throw _ModelsException('HTTP ${response.statusCode}');
+    final body = jsonDecode(utf8.decode(response.bodyBytes));
+    final data = switch (body) {
+      {'data': final List<Object?> data} => data,
+      final List<Object?> data => data,
+      _ => throw const _ModelsException('no model list'),
+    };
+    final ids = {
+      for (final entry in data)
+        if (entry case {'id': final String id} when id.isNotEmpty) id,
+    }.toList()..sort();
+    return ids;
+  } on TimeoutException {
+    throw const _ModelsException('timeout');
+  } on FormatException {
+    throw const _ModelsException('not JSON');
+  } on http.ClientException catch (e) {
+    throw _ModelsException(e.message);
+  }
+}
+
+Future<String?> _pickModel(BuildContext context, List<String> models, String current) => showAppSheet<String>(
+  context,
+  isScrollControlled: true,
+  heightFactor: 0.8,
+  builder: (_) => _ModelPicker(models: models, current: current),
+);
+
+class _ModelPicker extends StatefulWidget {
+  const _ModelPicker({required this.models, required this.current});
+
+  final List<String> models;
+  final String current;
+
+  @override
+  State<_ModelPicker> createState() => _ModelPickerState();
+}
+
+class _ModelPickerState extends State<_ModelPicker> {
+  var _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final query = _query.toLowerCase();
+    final shown = [
+      for (final m in widget.models)
+        if (m.toLowerCase().contains(query)) m,
+    ];
+    return Column(
+      children: [
+        SheetTitleBar(l10n.tavernChannelPickModel),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 8),
+          child: TextField(
+            autocorrect: false,
+            onChanged: (text) => setState(() => _query = text.trim()),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(AppIcons.search, size: 20),
+              hintText: l10n.tavernChannelSearchModels,
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: shown.length,
+            itemBuilder: (context, i) => ListTile(
+              title: Text(shown[i], style: AppType.mono(size: 14)),
+              trailing: shown[i] == widget.current ? const Icon(AppIcons.selected, size: 18) : null,
+              onTap: () => Navigator.of(context).pop(shown[i]),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

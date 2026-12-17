@@ -6,13 +6,10 @@ import 'package:dsh_app/companion/companion_residency.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
 import 'package:dsh_app/state/app_mode_state.dart';
 import 'package:dsh_app/state/slim_mode_state.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart';
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/ui/modes/mode_switch.dart';
 import 'package:dsh_app/ui/settings/slim_mode_section.dart';
-import 'package:dsh_app/ui/tavern/tavern_home_page.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -40,7 +37,6 @@ class _Residency extends CompanionResidency {
 }
 
 Widget _app(Widget home) => ProviderScope(
-  overrides: [tavernProvider.overrideWith((ref) => PreviewTavern(tick: const Duration(milliseconds: 1)))],
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: withTestFonts(buildLightTheme()),
@@ -72,15 +68,15 @@ void main() {
 
     test('kept across launches, in the order it lists them; an unknown name is let go', () async {
       final container = await _loaded();
-      await container.read(slimModeProvider.notifier).set({SlimFeature.community, SlimFeature.tavern});
+      await container.read(slimModeProvider.notifier).set({SlimFeature.community, SlimFeature.pets});
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getStringList(SlimModeController.key), ['tavern', 'community']);
+      expect(prefs.getStringList(SlimModeController.key), ['pets', 'community']);
 
       SharedPreferences.setMockInitialValues({
-        SlimModeController.key: ['tavern', 'gone', 'pets'],
+        SlimModeController.key: ['pets', 'gone'],
       });
       final next = (await _loaded()).read(slimModeProvider);
-      expect(next.hidden, {SlimFeature.tavern, SlimFeature.pets});
+      expect(next.hidden, {SlimFeature.pets});
       expect(next.modes, [AppMode.work, AppMode.companion]);
     });
 
@@ -129,21 +125,17 @@ void main() {
   });
 
   group('模式', () {
-    testWidgets('a launch into 酒馆 put away opens 工作', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        AppModeController.key: 'tavern',
-        SlimModeController.key: ['tavern'],
-      });
+    testWidgets('a stored tavern startup opens 工作', (tester) async {
+      SharedPreferences.setMockInitialValues({AppModeController.key: 'tavern'});
       await tester.pumpWidget(_app(const ModeLaunch(child: Text('工作首页'))));
       await tester.pumpAndSettle();
-      expect(find.byType(TavernHomePage), findsNothing);
       expect(find.text('工作首页'), findsOneWidget);
     });
 
     testWidgets('the sheet leaves out what is put away, startup choice included', (tester) async {
       SharedPreferences.setMockInitialValues({
-        AppModeController.key: 'tavern',
-        SlimModeController.key: ['tavern'],
+        AppModeController.key: 'companion',
+        SlimModeController.key: ['companion'],
       });
       await tester.pumpWidget(
         _app(
@@ -155,18 +147,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('mode-row-tavern')), findsNothing);
-      expect(find.byKey(const ValueKey('mode-row-companion')), findsOneWidget);
-      final startup = find.byKey(const ValueKey('mode-startup'));
-      expect(find.descendant(of: startup, matching: find.text('酒馆')), findsNothing);
-      expect(find.descendant(of: startup, matching: find.text('伙伴')), findsOneWidget);
-
-      // 工作 only stands in for 酒馆; tapping it makes 工作 the choice, so
-      // bringing 酒馆 back doesn't bring back launching into it.
-      expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'tavern');
-      await tester.tap(find.descendant(of: startup, matching: find.text('工作')));
-      await tester.pumpAndSettle();
-      expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'work');
+      expect(find.byKey(const ValueKey('mode-row-companion')), findsNothing);
+      expect(find.byKey(const ValueKey('mode-row-work')), findsOneWidget);
+      // With only 工作 left there is no startup choice to offer; the
+      // stored 伙伴 choice stays for when 伙伴 is shown again.
+      expect(find.byKey(const ValueKey('mode-startup')), findsNothing);
+      expect(find.text('伙伴'), findsNothing);
+      expect(find.text('酒馆'), findsNothing);
+      expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'companion');
     });
   });
 
@@ -179,13 +167,13 @@ void main() {
       expect(find.byKey(ValueKey('slim-${feature.name}')), findsOneWidget);
     }
 
-    await tester.tap(find.byKey(const ValueKey('slim-tavern')));
+    await tester.tap(find.byKey(const ValueKey('slim-pets')));
     await tester.pumpAndSettle();
-    expect(container.read(slimModeProvider).hidden, {SlimFeature.tavern});
+    expect(container.read(slimModeProvider).hidden, {SlimFeature.pets});
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getStringList(SlimModeController.key), ['tavern']);
+    expect(prefs.getStringList(SlimModeController.key), ['pets']);
 
-    await tester.tap(find.byKey(const ValueKey('slim-tavern')));
+    await tester.tap(find.byKey(const ValueKey('slim-pets')));
     await tester.pumpAndSettle();
     expect(container.read(slimModeProvider).on, isFalse);
   });

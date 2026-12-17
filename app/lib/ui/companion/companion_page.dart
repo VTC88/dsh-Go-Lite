@@ -25,7 +25,6 @@ import '../../companion/companion_float.dart' show companionPackNameProvider;
 import '../../feel/feel.dart';
 import '../../state/companion_agent_state.dart';
 import '../../state/companion_appearance_state.dart';
-import '../../companion/companion_hive.dart';
 import '../../companion/companion_initiative.dart';
 import '../../companion/companion_initiative_owner.dart';
 import '../../companion/companion_memory.dart';
@@ -102,8 +101,6 @@ import 'companion_backdrop.dart';
 import 'companion_chrome.dart';
 import 'companion_assistant_settings.dart';
 import 'companion_draft_inputs.dart';
-import 'companion_hive_card.dart';
-import 'companion_hive_helpers.dart';
 import 'companion_receipt_inputs.dart';
 import 'companion_log.dart';
 import 'companion_memory_page.dart';
@@ -290,7 +287,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
 
   /// What is under the open log (her input, a question of her host's), as laid out.
   double _bottomHeight = _composerRoom;
-  ({(CompanionMemoryStore, int, int, String?, String, String?) key, List<CompanionLogEntry> entries})? _savedLightLog;
+  ({(CompanionMemoryStore, int, int, String?, String) key, List<CompanionLogEntry> entries})? _savedLightLog;
   ({
     (CompanionMemoryStore, int, int, String?, String, String, int, HostRef, Object, bool) key,
     List<({String id, DateTime at, String text})> lines,
@@ -876,11 +873,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   @override
   void hideFollowup(String ticketId) => _hideMemoryFollowup(ticketId);
 
-  /// The room in the hive she speaks of, as a card under her words; and, over her open log,
-  /// what she just said of one (her bubble is put away there).
-  String? _hiveRoom;
-  String? _hiveLine;
-
   @override
   bool get canTell {
     final view = _initiativeView();
@@ -902,7 +894,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     _stage.command('emotion', {'name': telling.emotion, 'hold': 2600});
     _stage.command('action', {'name': telling.emotion == 'happy' ? 'hop' : 'nodSmall'});
     _say(telling.text);
-    _hiveLine = telling.text;
     return true;
   }
 
@@ -2991,30 +2982,18 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         };
       }
 
-      final hive = ref.read(companionHiveProvider).rooms;
       List<CompanionLogEntry> project() {
         final rows = store.messages();
-        // A room she opened stands under what she said to that line of the person's.
-        final opened = <int, List<String>>{};
-        for (final CompanionHiveRoom(:id, :source) in hive) {
-          if (source == null) continue;
-          final at = rows.lastIndexWhere(
-            (row) => row['id'] == source || (row['id']! as String).startsWith('reply:$source:'),
-          );
-          if (at >= 0) (opened[at] ??= []).add(id);
-        }
         return [
-          for (final (index, row) in rows.indexed)
+          for (final row in rows)
             if ((row['session_id']! as String).startsWith('light:') &&
-                (row['character_id'] == null || row['character_id'] == role)) ...[
+                (row['character_id'] == null || row['character_id'] == role))
               for (final entry in read([
                 row['role'] == 'user'
                     ? CompanionLine.user(row['text']! as String)
                     : CompanionLine.her(row['text']! as String),
               ], legacy: row['character_id'] == null))
                 ?timed(entry, row),
-              for (final room in opened[index] ?? const <String>[]) CompanionLogEntry.room(room),
-            ],
         ];
       }
 
@@ -3028,7 +3007,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         archive['control_revision']! as int,
         role,
         context.l10n.companionLegacyConversation,
-        hive.lastOrNull?.id,
       );
       final previous = _savedLightLog;
       if (previous != null && previous.key == key) return previous.entries;
@@ -3173,7 +3151,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         ),
       );
     }
-    ref.watch(companionHiveProvider.select((hive) => hive.rooms.lastOrNull?.id));
     return CompanionLog(
       key: const ValueKey('log-phone'),
       entries: _visibleLightEntries,
@@ -4162,7 +4139,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
             title: l10n.companionMenuSignals,
             onTap: () => run(_openSignals),
           ),
-          CompanionHelpersTile(onTap: () => run(() => unawaited(showCompanionHelpersSheet(context)))),
         ],
       ),
       // 她: who she is and how she moves.
@@ -4297,7 +4273,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         title: l10n.companionPanelMore,
         margin: groupMargin,
         children: [
-          // 模式: 工作 or 酒馆 from here, and which one a launch opens.
+          // 模式: 工作 or 伙伴 from here, and which one a launch opens.
           SettingsTile(
             key: const ValueKey('companion-mode'),
             icon: AppIcons.modes,
@@ -4455,7 +4431,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
     _accessible = MediaQuery.accessibleNavigationOf(context);
     ref.watch(companionInitiativeEnabledProvider);
     ref.watch(companionNameProvider);
-    ref.listen(companionHiveProvider.select((hive) => hive.card), (_, card) => setState(() => _hiveRoom = card?.room));
     ref.listen(companionRenamedProvider, (_, name) {
       if (name == null) return;
       ref.read(companionRenamedProvider.notifier).set(null);
@@ -4730,11 +4705,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
             },
           ),
     ];
-    final hiveCard = CompanionHiveDock(
-      room: _hiveRoom,
-      speaking: _bubble != null,
-      onDismissed: () => setState(() => _hiveRoom = null),
-    );
     final room = Stack(
       fit: StackFit.expand,
       children: [
@@ -4852,7 +4822,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                             onPullBack: _openLog,
                           ),
                         ),
-                        if (!_logOpen) ...[...links, hiveCard],
+                        if (!_logOpen) ...links,
                         rawEraseCard(shown: !_logOpen),
                         CompanionInvite(
                           ticket: _adaptOffer == null || inviting || rawErase != null
@@ -4897,9 +4867,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                               lines: 4,
                             ),
                     ),
-                  // In light mode what she says unasked is in the log itself.
-                  if (_logOpen && !_light && _hiveLine != null && _hiveLine == _bubble)
-                    CompanionPill(icon: AppIcons.hive, label: _hiveLine!, lines: 4),
                   // A short notice (an interrupted reply, a voice fallback) shows over the log too.
                   if (_logOpen && _voiceNotice != null) CompanionPill(icon: AppIcons.tip, label: _voiceNotice!),
                   if (_assistantPage != null)

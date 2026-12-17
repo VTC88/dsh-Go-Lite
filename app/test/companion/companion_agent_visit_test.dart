@@ -8,7 +8,6 @@ import 'dart:io';
 import 'package:clock/clock.dart' as clocks;
 import 'package:dsh_app/companion/companion_agent.dart';
 import 'package:dsh_app/companion/companion_agent_task_ui.dart';
-import 'package:dsh_app/companion/companion_hive_tools.dart' show companionHiveTools;
 import 'package:dsh_app/companion/companion_host_tasks.dart';
 import 'package:dsh_app/companion/companion_initiative.dart';
 import 'package:dsh_app/companion/companion_initiative_owner.dart';
@@ -13367,27 +13366,6 @@ void main() {
       }
     }, _Loopback()),
   );
-
-  for (final hive in [true, false]) {
-    test(
-      'a full turn takes her rooms in the hive to a Host that knows them (hive: $hive)',
-      () => HttpOverrides.runWithHttpOverrides(() async {
-        Set<String>? offered;
-        final fixture = await _FirstScreenVisit.open(hive: hive, offered: (names) => offered = names);
-        fixture.visit.attachment
-          ..remember('pet', '摸了摸头')
-          ..remember('hive', '群里有消息');
-        // What happened is before what the person says, on the same clock.
-        fixture.visit.clockAt = DateTime.now().millisecondsSinceEpoch + 1000;
-        await fixture.visit.attachment.submit('他们做到哪了');
-        expect(offered!.intersection(companionHiveTools), hive ? companionHiveTools : isEmpty);
-        expect(offered, contains('reminder'));
-        final events = fixture.preparations.single['events']! as List;
-        expect(events.map((event) => (event as Map)['kind']), ['pet', if (hive) 'hive']);
-        expect(fixture.visit.ui.failures, isEmpty);
-      }, _Loopback()),
-    );
-  }
 
   test(
     'a pre-1.7.0 saved companion session with unchanged archive and control revision adopts in place instead of replacing',

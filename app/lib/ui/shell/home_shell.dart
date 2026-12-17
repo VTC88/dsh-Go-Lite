@@ -17,13 +17,9 @@ import '../../pets/pet_overlay_bridge.dart';
 import '../../state/adaptive_layout_state.dart';
 import '../../state/android_features.dart';
 import '../../state/drawer_view_state.dart' show drawerSelectionProvider;
-import '../../state/hive_state.dart' show hiveAcrossBridgeProvider;
 import '../../state/quick_panel_state.dart';
-import '../../state/agent_backend_state.dart';
 import '../../state/sessions_state.dart' show currentSessionProvider;
 import '../bots/bot_alerts.dart';
-import '../common/fluid_bits.dart' show FluidFadeIn;
-import '../chat/agent_chat_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/composer_toast.dart' show composerToastGap;
 import '../companion/social/social_invite_host.dart';
@@ -42,12 +38,10 @@ import '../phone/system_actions_host.dart';
 import '../remote/host_switcher.dart' show showHostSheet;
 import '../remote/remote_screen.dart';
 import '../safe_mode/safe_mode_notice_listener.dart';
-import '../session/agent_conversation_panel.dart' show AgentDetailPanel;
 import '../session/session_detail_page.dart';
 import '../settings/search/settings_search_page.dart';
 import '../settings/settings_screen.dart';
 import '../share_code/share_code_host.dart';
-import '../tavern/tavern_intake.dart';
 import '../star/star_prompt_host.dart';
 import '../theme/theme.dart';
 import '../update/update_launch_check.dart';
@@ -144,12 +138,10 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     MediaQuery.sizeOf(context).width - 56,
   );
 
-  /// [QuickPanel.width], plus what it covers on a phone on its side. An external
-  /// agent's chat always has a conversation for it to show.
+  /// [QuickPanel.width], plus what it covers on a phone on its side. A
+  /// conversation open behind it makes the panel wide enough for its panes.
   double _quickPanelWidth(BuildContext context) => math.min(
-    (ref.read(currentSessionProvider) == null && ref.read(activeAgentBackendProvider) == null
-            ? QuickPanel.width
-            : QuickPanel.conversationWidth) +
+    (ref.read(currentSessionProvider) == null ? QuickPanel.width : QuickPanel.conversationWidth) +
         MediaQuery.paddingOf(context).right,
     MediaQuery.sizeOf(context).width - 56,
   );
@@ -326,8 +318,6 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     const SocialInviteHost(),
     // Share codes (分享码): registers its links and files with the router.
     const ShareCodeHost(),
-    // Character cards opened with the app: into 酒馆.
-    const TavernIntakeHost(),
     // Share sheet, launcher shortcuts, the tile: into the chat (draws nothing).
     SystemEntryHost(onReveal: _revealChat),
     // Forum links (sign-in return, topics): registers them with the router.
@@ -339,30 +329,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final sessionId = ref.watch(currentSessionProvider);
-    // An external agent engine (Claude Code, Codex…) has its own chat, and the
-    // panels show its conversation, new or not, instead of the DSH one behind it;
-    // opening a DSH conversation from the drawer goes back to DSH.
-    final engine = ref.watch(activeAgentBackendProvider);
-    final external = engine != null;
-    ref.listen(currentSessionProvider, (previous, next) {
-      if (next != null && next != previous && ref.read(activeAgentBackendProvider) != null) {
-        unawaited(ref.read(agentBackendChoiceProvider.notifier).select(null));
-      }
-    });
-    // Another engine is another page: an agent's eases in rather than
-    // swapping under the finger that picked it.
-    final chat =
-        widget.chatBuilder?.call(_onMenu) ??
-        KeyedSubtree(
-          key: ValueKey(engine ?? ''),
-          child: external
-              ? FluidFadeIn(child: AgentChatScreen(onOpenDrawer: _onMenu))
-              : ChatScreen(onOpenDrawer: _onMenu, backdrop: false),
-        );
+    final chat = widget.chatBuilder?.call(_onMenu) ?? ChatScreen(onOpenDrawer: _onMenu, backdrop: false);
     // The floating pet outside the app hears every pet state.
     ref.listen<void>(petOverlayBridgeProvider, (_, _) {});
-    // Keep the phone's cross-device HiveNode mesh link alive while connected to a paired computer.
-    ref.listen<void>(hiveAcrossBridgeProvider, (_, _) {});
 
     final width = _drawerWidth(context);
     final prefs = ref.watch(layoutPrefsProvider);
@@ -372,7 +341,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     final layout = _layout = AdaptiveLayout.resolve(
       window: MediaQuery.sizeOf(context),
       padding: MediaQuery.paddingOf(context),
-      hasSession: sessionId != null || external,
+      hasSession: sessionId != null,
       sidebarOpen: prefs.sidebarOpen,
       panelOpen: prefs.panelOpen,
     );
@@ -382,7 +351,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     // With a conversation open the panel has that to show, whatever shortcuts it lists.
     final quickPanelOn =
         !sidebar &&
-        ref.watch(quickPanelProvider.select((p) => p.available || (p.swipe && (sessionId != null || external))));
+        ref.watch(quickPanelProvider.select((p) => p.available || (p.swipe && sessionId != null)));
     if (!quickPanelOn && _quickPanel.value > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _quickPanel.value = 0;
@@ -460,11 +429,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                               onWeb: () => _openDestination(DrawerDestination.web),
                               onSettings: () => _openDestination(DrawerDestination.settings),
                             ),
-                            panel: !layout.panelAvailable
-                                ? null
-                                : external
-                                ? const AgentDetailPanel(key: ValueKey('agent-detail-panel'))
-                                : sessionId == null
+                            panel: !layout.panelAvailable || sessionId == null
                                 ? null
                                 : SessionDetailPage.panel(key: ValueKey(sessionId), sessionId: sessionId),
                           ),
@@ -503,8 +468,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                                 motion: _quickPanel,
                                 onOpen: _openDestination,
                                 onClose: _closeQuickPanel,
-                                sessionId: open && !external ? sessionId : null,
-                                agent: open && external,
+                                sessionId: open ? sessionId : null,
                               ),
                             ),
                             onClose: _closeQuickPanel,

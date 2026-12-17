@@ -110,7 +110,6 @@ class UserBubble extends StatelessWidget {
         onQuote?.call(splitQuote(_shown).body);
       case MessageAction.share ||
           MessageAction.readAloud ||
-          MessageAction.secondLook ||
           MessageAction.regenerate ||
           MessageAction.branch:
         break;

@@ -16,7 +16,6 @@ import '../../state/agents_state.dart' show headerAgentsProvider;
 import '../../state/header_schedule_state.dart';
 import '../../state/sessions_state.dart' show currentSessionProvider;
 import '../agents/header_agents.dart';
-import '../hive/hive_key.dart';
 import '../common/fluid_bits.dart';
 import '../common/progressive_blur.dart';
 import '../common/smooth_size.dart';
@@ -220,7 +219,9 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                   ),
                 ),
         ),
-        BackdropGroup(
+        Padding(
+          padding: EdgeInsets.only(left: 12, right: 12, top: top),
+          child: BackdropGroup(
             child: SizedBox(
               key: const ValueKey('chat-header-bar'),
               height: barHeight,
@@ -350,8 +351,6 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // 蜂巢, always here once there is one: the way back to everybody from any conversation.
-                      HeaderHiveKey(style: headerButtonStyle, gap: HeaderTrailingSlot.gap),
                       SmoothSize(
                         duration: AppMotion.of(context, AppMotion.quick),
                         child: widget.onCall == null
@@ -405,6 +404,7 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
               ),
             ),
           ),
+        ),
       ],
     );
   }
