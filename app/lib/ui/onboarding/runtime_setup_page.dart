@@ -208,6 +208,7 @@ class _RuntimeSetupPageState extends ConsumerState<RuntimeSetupPage> {
         widget.waiting &&
         ref.watch(notifySystemStatusProvider.select((s) => s.value?.native == true && s.value?.enabled == true));
 
+    final missingBundled = view == _SetupView.failed && isMissingBundledRuntimeError(state.status.error);
     // A phone on its side: a smaller ring, so the page fits without scrolling.
     final short = MediaQuery.sizeOf(context).height < WindowClass.compactHeight;
     return OnboardingScaffold(
@@ -283,10 +284,17 @@ class _RuntimeSetupPageState extends ConsumerState<RuntimeSetupPage> {
                   child: Text(l10n.commonViewLogs),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(onPressed: () => _install(), child: Text(l10n.commonRetry)),
-              ),
+              if (!missingBundled) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(onPressed: () => _install(), child: Text(l10n.commonRetry)),
+                ),
+              ] else if (widget.onRemote case final onRemote?) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(onPressed: onRemote, child: Text(l10n.localEnvUseRemote)),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 8),
@@ -336,11 +344,11 @@ class _RuntimeSetupPageState extends ConsumerState<RuntimeSetupPage> {
               child: Text(l10n.shellRuntimeContinueWithoutKept),
             ),
           )
-        else if (widget.onRemote case final onRemote?)
+        else if (!missingBundled && widget.onRemote != null)
           // Storage full, a broken package…: the other way in, just as quiet.
           Center(
             child: TextButton(
-              onPressed: onRemote,
+              onPressed: widget.onRemote,
               style: TextButton.styleFrom(foregroundColor: scheme.onSurfaceVariant),
               child: Text(l10n.localEnvUseRemote),
             ),

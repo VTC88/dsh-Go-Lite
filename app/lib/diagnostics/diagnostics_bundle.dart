@@ -88,12 +88,23 @@ abstract final class DiagnosticsBundle {
         '${two(at.hour)}${two(at.minute)}${two(at.second)}.zip';
   }
 
+  static String _resolvedAppVersion(Map<String, Object?> nativeApp) {
+    final version = AppInfo.version;
+    if (!version.endsWith('+1')) return version;
+    final name = nativeApp['versionName'];
+    final code = nativeApp['versionCode'];
+    if (name is String && name.isNotEmpty && code is int && code > 1) {
+      return '$name+$code';
+    }
+    return version;
+  }
+
   static Map<String, Object?> summary(DiagnosticsSnapshot s) {
     final status = s.status;
     return {
       'generatedAt': s.at.toUtc().toIso8601String(),
       'timeZoneOffsetMinutes': s.at.timeZoneOffset.inMinutes,
-      'app': {'version': AppInfo.version, ...s.native.app},
+      'app': {'version': _resolvedAppVersion(s.native.app), ...s.native.app},
       'device': s.native.device,
       'runtime': {
         'phase': status.phase.name,

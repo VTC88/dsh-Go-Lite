@@ -133,12 +133,18 @@ jobs:
         id: assets
         env:
           VERSION_NAME: ${{ steps.version.outputs.name }}
+          SIGNING_KIND: ${{ steps.signing.outputs.signing }}
         run: |
           set -euo pipefail
           out=app/build/app/outputs/flutter-apk
-          asset="dsh-lite-$VERSION_NAME-arm64.apk"
+          if [ "$SIGNING_KIND" = "release" ]; then
+            asset="dsh-lite-$VERSION_NAME-arm64.apk"
+          else
+            asset="dsh-lite-$VERSION_NAME-arm64-debugsigned.apk"
+          fi
           test -f "$out/app-arm64-release.apk"
           mv -f "$out/app-arm64-release.apk" "$out/$asset"
+          python3 -I tooling/check_runtime_bundle.py --apk "$out/$asset" arm64
           rm -f "$out/SHA256SUMS"
           (cd "$out" && sha256sum "$asset" > SHA256SUMS)
           {
@@ -165,16 +171,32 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION_NAME: ${{ steps.version.outputs.name }}
+          SIGNING_KIND: ${{ steps.signing.outputs.signing }}
           OUT: ${{ steps.assets.outputs.out }}
           ASSET: ${{ steps.assets.outputs.asset }}
+          TARGET_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+          if [ "$SIGNING_KIND" != "release" ]; then
+            echo "Refusing to upload a debug-signed APK to GitHub Releases. Configure ANDROID_KEYSTORE_* secrets first." >&2
+            exit 1
+          fi
           tag="v$VERSION_NAME"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')
+            tag_type=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.type')
+            if [ "$tag_type" = "tag" ]; then
+              tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_sha" --jq '.object.sha')
+            fi
+            if [ "$tag_sha" != "$TARGET_SHA" ]; then
+              echo "Refusing to upload to existing tag $tag: points to $tag_sha, expected $TARGET_SHA." >&2
+              exit 1
+            fi
             gh release upload "$tag" "$OUT/$ASSET" "$OUT/SHA256SUMS" --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$tag" "$OUT/$ASSET" "$OUT/SHA256SUMS" \
               --repo "$GITHUB_REPOSITORY" \
+              --target "$TARGET_SHA" \
               --title "DSH Lite $VERSION_NAME" \
               --notes "DSH Lite $VERSION_NAME arm64 APK, with SHA256SUMS for verification."
           fi

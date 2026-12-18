@@ -13,6 +13,7 @@ import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/state/app_info.dart';
 import 'package:dsh_app/state/artifacts.dart';
 import 'package:dsh_app/state/settings_state.dart';
+import 'package:dsh_app/ui/engine/engine_status.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -355,6 +356,45 @@ void main() {
       expect(diagnosticsErrorText(PlatformException(code: 'permission')), '没有存储权限，存不进「下载」');
       expect(diagnosticsErrorText(const FileSystemException('no space')), '存储空间不足，没能生成诊断包');
       expect(diagnosticsErrorText(StateError('x')), '没能导出诊断包');
+    });
+
+    test('summary reconciles placeholder +1 version from native versionCode and preserves build provenance', () {
+      final snapshot = DiagnosticsSnapshot(
+        at: _at,
+        status: _status(crashed: false),
+        settings: const AppSettings(loaded: true),
+        native: const NativeDiagnostics(
+          app: {
+            'applicationId': 'io.github.vtc88.dsh_lite',
+            'versionName': '2.1.0',
+            'versionCode': 12181817,
+            'abi': 'arm64',
+            'buildType': 'release',
+            'debuggable': false,
+            'hasRuntimeManifest': true,
+            'signingSha256': '0123456789abcdef',
+          },
+          manifest: {'present': false, 'error': 'manifest_missing: runtime/manifest.json'},
+        ),
+      );
+      final app = DiagnosticsBundle.summary(snapshot)['app']! as Map<String, Object?>;
+      expect(app['version'], AppInfo.version.endsWith('+1') ? '2.1.0+12181817' : AppInfo.version);
+      expect(app['applicationId'], 'io.github.vtc88.dsh_lite');
+      expect(app['buildType'], 'release');
+      expect(app['debuggable'], isFalse);
+      expect(app['hasRuntimeManifest'], isTrue);
+      expect(app['signingSha256'], '0123456789abcdef');
+    });
+
+    test('humanizeRuntimeError distinguishes missing bundled runtime from corrupt manifest', () {
+      expect(isMissingBundledRuntimeError('manifest_missing: runtime/manifest.json'), isTrue);
+      expect(isMissingBundledRuntimeError('install failed: manifest_missing: runtime/manifest.json'), isTrue);
+      expect(isMissingBundledRuntimeError('manifest: broken json'), isFalse);
+      expect(humanizeRuntimeError('manifest_missing: runtime/manifest.json'), contains('Release'));
+      expect(
+        humanizeRuntimeError('manifest_missing: runtime/manifest.json'),
+        isNot(humanizeRuntimeError('manifest: broken json')),
+      );
     });
   });
 }

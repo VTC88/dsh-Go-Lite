@@ -22,9 +22,11 @@ class GatewayPairLink {
   final List<String> addresses;
 
   /// Null for anything that is not a version 1 pair link.
+  /// Accepts both `dshgo://pair` (desktop/TUI default) and `dshlite://pair` (DSH Lite external link).
   static GatewayPairLink? tryParse(String text) {
     final uri = Uri.tryParse(text.trim());
-    if (uri == null || uri.scheme.toLowerCase() != 'dshgo' || uri.host.toLowerCase() != 'pair') return null;
+    final scheme = uri?.scheme.toLowerCase();
+    if (uri == null || (scheme != 'dshgo' && scheme != 'dshlite') || uri.host.toLowerCase() != 'pair') return null;
     final query = uri.queryParameters, key = query['k'], secret = query['s'];
     if (query['v'] != '1' || key == null || secret == null || secret.isEmpty) return null;
     if (!isCanonicalBase64Url(key) || fromBase64Url(key).length != 32 || !isCanonicalBase64Url(secret)) return null;
@@ -35,8 +37,8 @@ class GatewayPairLink {
     return GatewayPairLink(key: key, secret: secret, name: query['n'] ?? '', addresses: addresses);
   }
 
-  Uri toUri() => Uri(
-    scheme: 'dshgo',
+  Uri toUri({String scheme = 'dshgo'}) => Uri(
+    scheme: scheme,
     host: 'pair',
     queryParameters: {'v': '1', 'k': key, 's': secret, if (name.isNotEmpty) 'n': name, 'a': addresses.join(',')},
   );

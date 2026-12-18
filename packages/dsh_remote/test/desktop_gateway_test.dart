@@ -51,6 +51,12 @@ void main() {
       expect(parsed.secret, link.secret);
       expect(parsed.name, '书房 的电脑');
       expect(parsed.addresses, link.addresses);
+
+      final liteParsed = GatewayPairLink.tryParse(link.toUri(scheme: 'dshlite').toString())!;
+      expect(liteParsed.key, key);
+      expect(liteParsed.secret, link.secret);
+      expect(liteParsed.name, '书房 的电脑');
+      expect(liteParsed.addresses, link.addresses);
     });
 
     test('refuses what is not a version 1 pair link', () {
@@ -58,9 +64,13 @@ void main() {
       for (final text in [
         'https://pair?v=1&k=$key&s=$s',
         'dshgo://open/settings',
+        'dshlite://open/settings',
         'dshgo://pair?v=2&k=$key&s=$s',
+        'dshlite://pair?v=2&k=$key&s=$s',
         'dshgo://pair?v=1&k=short&s=$s',
+        'dshlite://pair?v=1&k=short&s=$s',
         'dshgo://pair?v=1&k=$key',
+        'dshlite://pair?v=1&k=$key',
         'not a link',
       ]) {
         expect(GatewayPairLink.tryParse(text), isNull, reason: text);

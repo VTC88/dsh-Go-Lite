@@ -42,17 +42,46 @@ class BuildApkRuntimeTest(unittest.TestCase):
         tools = self.root / "bin"
         tools.mkdir()
         flutter = tools / "flutter"
-        flutter.write_text(f"#!{sys.executable}\n" + '''import json, os, pathlib, sys
+        flutter.write_text(f"#!{sys.executable}\n" + '''import json, os, pathlib, sys, zipfile
 args = sys.argv[1:]
 with open(os.environ['RUNTIME_GATE_TEST_CALLS'], 'a') as out:
     out.write(json.dumps(args) + '\\n')
 if code := int(os.environ.get('RUNTIME_GATE_TEST_FLUTTER_EXIT', '0')):
     sys.exit(code)
 flavor = args[args.index('--flavor') + 1]
+abi = {'arm64': 'arm64-v8a', 'x64': 'x86_64'}[flavor]
 mode = next((arg[2:] for arg in reversed(args) if arg in ('--release', '--debug', '--profile')), 'release')
 apk = pathlib.Path('build/app/outputs/flutter-apk') / f'app-{flavor}-{mode}.apk'
 apk.parent.mkdir(parents=True, exist_ok=True)
-apk.write_bytes(b'fake APK: shell flow only')
+omit = os.environ.get('RUNTIME_GATE_TEST_OMIT_APK_ENTRY', '')
+corrupt = os.environ.get('RUNTIME_GATE_TEST_CORRUPT_APK_ENTRY', '')
+bundle = pathlib.Path('..') / 'runtime' / 'out' / abi
+with zipfile.ZipFile(apk, 'w') as zf:
+    zf.writestr('AndroidManifest.xml', b'fake')
+    assets = bundle / 'assets' / 'runtime'
+    if assets.is_dir():
+        for item in sorted(assets.iterdir()):
+            if not item.is_file():
+                continue
+            member = f'assets/runtime/{item.name}'
+            if member == omit:
+                continue
+            data = item.read_bytes()
+            if member == corrupt:
+                data = b'X' * len(data)
+            zf.writestr(member, data)
+    jni = bundle / 'jniLibs' / abi
+    if jni.is_dir():
+        for item in sorted(jni.iterdir()):
+            if not item.is_file():
+                continue
+            member = f'lib/{abi}/{item.name}'
+            if member == omit:
+                continue
+            data = item.read_bytes()
+            if member == corrupt:
+                data = b'X' * len(data)
+            zf.writestr(member, data)
 ''')
         flutter.chmod(0o755)
         aapt = tools / "aapt2"
@@ -127,16 +156,28 @@ apk.write_bytes(b'fake APK: shell flow only')
             payload = f"fixture {abi} {name}".encode()
             (jni / name).write_bytes(payload)
             records[name] = {"bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
-        data = {"schema": schema, "abi": abi, "jniLibs": records}
+        data = {"schema": schema, "abi": abi, "runtimeVersion": f"r-test-{abi}-s{schema}", "jniLibs": records}
         archives = {}
         for kind in (("rootfs",) if schema == 1 else ("base", "engine")):
             payload = f"fixture {abi} {kind} archive".encode()
             name = f"{kind}-{abi}.tar.xz"
             (assets / name).write_bytes(payload)
-            archives[kind] = {"asset": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
+            entry = {"asset": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
+            if schema == 2:
+                entry.update(
+                    tarSha256=hashlib.sha256(payload + b"-tar").hexdigest(),
+                    tarBytes=len(payload) + 4,
+                    uncompressedBytes=len(payload) * 2,
+                )
+            archives[kind] = entry
         if schema == 1:
             rootfs = archives["rootfs"]
-            data.update(rootfs=rootfs["asset"], rootfsBytes=rootfs["bytes"], rootfsSha256=rootfs["sha256"])
+            data.update(
+                rootfs=rootfs["asset"],
+                rootfsBytes=rootfs["bytes"],
+                rootfsSha256=rootfs["sha256"],
+                uncompressedBytes=rootfs["bytes"] * 2,
+            )
         else:
             data["layers"] = archives
         path = assets / "manifest.json"
@@ -270,6 +311,53 @@ apk.write_bytes(b'fake APK: shell flow only')
         for arg in ("--release", "--profile", "--debug", "--no-debug", "--release=true"):
             with self.subTest(arg=arg):
                 self.assert_blocked(self.run_script("--debug", "--", arg), "set by this script")
+
+    def test_manifest_requires_runtime_version_and_schema2_tar_metadata(self):
+        # Keeps pre-build/APK checks aligned with Android RuntimeManifest.kt.
+        path, data = self.make_bundle("arm64", 1)
+        del data["runtimeVersion"]
+        path.write_text(json.dumps(data))
+        self.assert_blocked(self.run_script(), "runtimeVersion")
+
+        for field in ("tarSha256", "tarBytes", "uncompressedBytes"):
+            with self.subTest(field=field):
+                path, data = self.make_bundle("arm64", 2)
+                del data["layers"]["engine"][field]
+                path.write_text(json.dumps(data))
+                self.assert_blocked(self.run_script(), field)
+
+    def test_release_verifies_packaged_apk_runtime_entries(self):
+        cases = [
+            ("RUNTIME_GATE_TEST_OMIT_APK_ENTRY", "assets/runtime/manifest.json", "missing packaged assets/runtime/manifest.json"),
+            ("RUNTIME_GATE_TEST_OMIT_APK_ENTRY", "assets/runtime/engine-arm64-v8a.tar.xz", "missing packaged entry"),
+            ("RUNTIME_GATE_TEST_CORRUPT_APK_ENTRY", "assets/runtime/engine-arm64-v8a.tar.xz", "sha256 mismatch"),
+            ("RUNTIME_GATE_TEST_OMIT_APK_ENTRY", "lib/arm64-v8a/libproot.so", "missing packaged entry"),
+            ("RUNTIME_GATE_TEST_CORRUPT_APK_ENTRY", "lib/arm64-v8a/libproot.so", "sha256 mismatch"),
+        ]
+        for env_key, target, message in cases:
+            with self.subTest(env_key=env_key, target=target):
+                self.make_bundle("arm64", 2)
+                self.env.pop("RUNTIME_GATE_TEST_OMIT_APK_ENTRY", None)
+                self.env.pop("RUNTIME_GATE_TEST_CORRUPT_APK_ENTRY", None)
+                self.env[env_key] = target
+                try:
+                    result = self.run_script("--release", "-f", "arm64")
+                finally:
+                    self.env.pop(env_key, None)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+
+    def test_debug_warns_without_runtime_and_require_runtime_enforces_gate(self):
+        result = self.run_script("--debug", "-f", "arm64")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("no bundled local runtime", result.stderr)
+
+        self.assert_blocked(self.run_script("--debug", "--require-runtime", "-f", "arm64"), "manifest.json")
+
+        self.make_bundle("arm64", 1)
+        result = self.run_script("--debug", "--require-runtime", "-f", "arm64")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("APK runtime verified", result.stdout)
 
 
 if __name__ == "__main__":

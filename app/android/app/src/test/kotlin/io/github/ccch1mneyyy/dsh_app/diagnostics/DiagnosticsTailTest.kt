@@ -60,4 +60,12 @@ class DiagnosticsTailTest {
         val file = dir.newFile("dsh.log").apply { writeText("[dsh-app] 已启动\n引擎就绪\n") }
         assertEquals(listOf("[dsh-app] 已启动", "引擎就绪"), DiagnosticsPlugin.tail(file, 4096))
     }
+
+    @Test
+    fun sha256HexFormatsLowercaseSixtyFourChars() {
+        assertEquals(
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            DiagnosticsPlugin.sha256Hex(ByteArray(0)),
+        )
+    }
 }

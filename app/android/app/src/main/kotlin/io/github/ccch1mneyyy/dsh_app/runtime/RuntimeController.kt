@@ -21,6 +21,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillValidation
 import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillProblem
 import io.github.ccch1mneyyy.dsh_app.phone.skills.PhoneSkillRoute
 import java.io.File
+import java.io.FileNotFoundException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -141,8 +142,13 @@ class RuntimeController private constructor(private val app: Context) : DshProce
                 var probedError: String? = null
                 val probedPhase = try {
                     if (installer.isCurrent()) Phase.INSTALLED else Phase.NOT_INSTALLED
+                } catch (e: FileNotFoundException) {
+                    probedError = "manifest_missing: ${e.message ?: "${RuntimeManifest.ASSET_DIR}/manifest.json"}"
+                    note("[dsh-app] $probedError")
+                    Phase.ERROR
                 } catch (e: Exception) {
                     probedError = "manifest: ${e.message}"
+                    note("[dsh-app] $probedError")
                     Phase.ERROR
                 }
                 synchronized(this) {
@@ -387,7 +393,17 @@ class RuntimeController private constructor(private val app: Context) : DshProce
     @Synchronized fun install(dropKept: Boolean = false, onDone: (Throwable?) -> Unit) {
         if (safShare.state.runtimeBlocked) return onDone(RootMaintenanceActiveException())
         if (phase == Phase.INSTALLING) return onDone(null)
-        val current = runCatching { installer.isCurrent() }.getOrElse { return onDone(it) }
+        val current = runCatching { installer.isCurrent() }.getOrElse { e ->
+            val tagged = if (e is FileNotFoundException) {
+                "manifest_missing: ${e.message ?: "${RuntimeManifest.ASSET_DIR}/manifest.json"}"
+            } else {
+                "manifest: ${e.message}"
+            }
+            error = tagged
+            log("[dsh-app] $tagged", "system")
+            setPhase(Phase.ERROR)
+            return onDone(e)
+        }
         if (current && phase != Phase.ERROR && !resetting) {
             if (phase == Phase.NOT_INSTALLED) setPhase(Phase.INSTALLED)
             return onDone(null)

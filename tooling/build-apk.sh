@@ -17,6 +17,7 @@
 #   -n, --build-number N             use 2..2100000000 instead of the build minute (never lower than installed)
 #   --build-name X.Y.Z               version name instead of app/pubspec.yaml's
 #   --keep-daemon                    leave the Gradle daemon running afterwards
+#   --require-runtime                verify bundled runtime inputs and packaged APK even in debug/profile
 #   --beta                           embed the beta channel token (internal builds only)
 #   --side                           test build that installs next to the released app
 #                                    (package io.github.vtc88.dsh_lite.test, named DSH Lite 测试, own data)
@@ -39,7 +40,7 @@ OUT="$APP/build/app/outputs/flutter-apk"
 usage() { sed -n '2,34p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 die() { echo "build-apk: $*" >&2; exit 1; }
 
-flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 want_beta=0 side=0 run=0
+flavor=arm64 mode=release target='' code='' name='' dry=0 keep_daemon=0 require_runtime=0 want_beta=0 side=0 run=0
 extra=()
 while (($#)); do
   case "$1" in
@@ -53,6 +54,7 @@ while (($#)); do
     --build-name) name=${2:?--build-name needs a version}; shift 2 ;;
     --build-name=*) name=${1#*=}; shift ;;
     --keep-daemon) keep_daemon=1; shift ;;
+    --require-runtime) require_runtime=1; shift ;;
     --beta) want_beta=1; shift ;;
     --side) side=1; shift ;;
     --run) run=1; shift ;;
@@ -100,6 +102,7 @@ fi
 when=$(python3 "$ROOT/tooling/build_number.py" --decode "$code" 2>/dev/null || echo "custom")
 
 platform_of() { case "$1" in arm64) echo android-arm64 ;; x64) echo android-x64 ;; esac; }
+abi_of() { case "$1" in arm64) echo arm64-v8a ;; x64) echo x86_64 ;; esac; }
 
 # Beta channel token: handed to flutter in a JSON file (600, shredded on exit),
 # so it never shows up in the commands printed here.
@@ -157,9 +160,16 @@ if ((dry)); then
 fi
 
 # Check every selected flavor before starting any build or writing build config.
-# Debug/profile may intentionally exercise UI without a bundled runtime.
-if [[ $mode == release ]]; then
+# Debug/profile may intentionally exercise UI without a bundled runtime unless --require-runtime is set.
+if [[ $mode == release || $require_runtime == 1 ]]; then
   python3 -I "$ROOT/tooling/check_runtime_bundle.py" "${flavors[@]}"
+else
+  for f in "${flavors[@]}"; do
+    abi=$(abi_of "$f")
+    if [[ ! -f "$ROOT/runtime/out/$abi/assets/runtime/manifest.json" ]]; then
+      echo "build-apk: warning: $f ($mode) has no bundled local runtime; local engine mode will not work on device (pass --require-runtime or build --release)" >&2
+    fi
+  done
 fi
 
 # Toolchain: use what's on PATH; the gitignored tooling/env.sh is the fallback.
@@ -206,6 +216,9 @@ for i in "${!flavors[@]}"; do
   (cd "$APP" && eval "${commands[$i]}")
   apk="$OUT/app-$f-$mode.apk"
   [[ -f $apk ]] || die "$f: no APK at $apk"
+  if [[ $mode == release || $require_runtime == 1 ]]; then
+    python3 -I "$ROOT/tooling/check_runtime_bundle.py" --apk "$apk" "$f" || die "$f: APK runtime payload check failed"
+  fi
   # R8 renaming what ONNX Runtime's JNI looks up by name aborts the app when a call starts.
   if [[ $mode == release ]]; then
     python3 -I "$ROOT/tooling/check_apk_jni.py" "$apk" || die "$f: see proguard-rules.pro"

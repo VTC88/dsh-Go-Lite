@@ -76,6 +76,17 @@ class EngineStatusView {
   }
 }
 
+/// True when the APK physically lacks `assets/runtime/manifest.json` (e.g. a
+/// UI-only debug build). Retrying unpack in-place cannot supply missing assets.
+bool isMissingBundledRuntimeError(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return false;
+  var text = raw.trim();
+  for (final prefix in const ['install failed: ', 'start failed: ']) {
+    if (text.startsWith(prefix)) text = text.substring(prefix.length);
+  }
+  return text.startsWith('manifest_missing:');
+}
+
 /// Turns a known native error into one human sentence; anything else is null
 /// (callers show their own line) and the raw text stays in the logs.
 String? humanizeRuntimeError(String? raw) {
@@ -114,6 +125,7 @@ String? humanizeRuntimeError(String? raw) {
   }
   if (text == 'runtime not installed') return appL10n.phoneEngineRuntimeMissing;
   if (text.startsWith('safe mode:')) return appL10n.phoneEngineSafeUnsupported;
+  if (text.startsWith('manifest_missing:')) return appL10n.phoneEngineRuntimeNotBundled;
   if (text.startsWith('manifest:')) return appL10n.phoneEngineRuntimeIncomplete;
   return null;
 }

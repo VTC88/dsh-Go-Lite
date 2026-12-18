@@ -12399,6 +12399,10 @@ class L10nEn extends L10n {
   String get phoneEngineRuntimeIncomplete => 'The bundled runtime is incomplete. Reinstall DSH.';
 
   @override
+  String get phoneEngineRuntimeNotBundled =>
+      'This APK does not bundle the local runtime. Install the full Release APK, or switch to a remote host.';
+
+  @override
   String get phoneLogEmpty => 'No logs yet';
 
   @override

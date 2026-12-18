@@ -21962,6 +21962,12 @@ abstract class L10n {
   /// **'App 内的运行环境包不完整，请重新安装 App'**
   String get phoneEngineRuntimeIncomplete;
 
+  /// No description provided for @phoneEngineRuntimeNotBundled.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前安装包未内置本机运行环境，请改用完整的 Release 安装包，或切换远程主机'**
+  String get phoneEngineRuntimeNotBundled;
+
   /// No description provided for @phoneLogEmpty.
   ///
   /// In zh, this message translates to:

@@ -1,6 +1,7 @@
 // Admission uses the actual host checker; native view tests use the kit's
 // deliberately smaller test host. Set DSH_PREFIX to a verified runtime.
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -8,9 +9,11 @@ import test from 'node:test'
 
 const prefix = process.env.DSH_PREFIX
 const examples = fileURLToPath(new URL('../../../examples/plugins/', import.meta.url))
-const manifests = (await readdir(examples, { withFileTypes: true }))
-  .filter(entry => entry.isDirectory() && entry.name.startsWith('dsh-go-example-'))
-  .map(entry => join(examples, entry.name, 'package.json'))
+const manifests = existsSync(examples)
+  ? (await readdir(examples, { withFileTypes: true }))
+      .filter(entry => entry.isDirectory() && entry.name.startsWith('dsh-go-example-'))
+      .map(entry => join(examples, entry.name, 'package.json'))
+  : []
 manifests.push(fileURLToPath(new URL('../skill/template/package.json', import.meta.url)))
 const checker = prefix && await import(pathToFileURL(join(resolve(prefix),
   'node_modules/@deepseek-ai/dsh-app-boot/lib/index.js')).href)

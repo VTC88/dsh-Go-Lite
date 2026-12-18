@@ -2,17 +2,22 @@ package io.github.ccch1mneyyy.dsh_app.diagnostics
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.github.ccch1mneyyy.dsh_app.BuildConfig
 import io.github.ccch1mneyyy.dsh_app.voice.VoiceDiagnostics
 import io.github.ccch1mneyyy.dsh_app.runtime.RuntimeManifest
 import org.json.JSONObject
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.RandomAccessFile
+import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
@@ -89,12 +94,38 @@ class DiagnosticsPlugin : FlutterPlugin, io.flutter.embedding.engine.plugins.act
     private fun app(): Map<String, Any?> {
         val pkg = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
         return mapOf(
+            "applicationId" to context.packageName,
             "versionName" to pkg?.versionName,
             "versionCode" to versionCodeOf(pkg),
             // .../lib/arm64 or .../lib/x86_64: the ABI this APK was built for.
             "abi" to context.applicationInfo.nativeLibraryDir?.let { File(it).name },
+            "buildType" to BuildConfig.BUILD_TYPE,
+            "debuggable" to ((context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0),
+            "signingSha256" to signingSha256(),
+            "hasRuntimeManifest" to hasRuntimeManifest(),
         )
     }
+
+    private fun hasRuntimeManifest(): Boolean = runCatching {
+        context.assets.open("${RuntimeManifest.ASSET_DIR}/manifest.json").use { true }
+    }.getOrDefault(false)
+
+    /** Public signing certificate SHA-256 hex digest (no private key material). */
+    private fun signingSha256(): String? = runCatching {
+        val pm = context.packageManager
+        val certBytes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val info = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+            val signing = info.signingInfo
+            val sigs = if (signing == null) null else if (signing.hasMultipleSigners()) signing.apkContentsSigners else signing.signingCertificateHistory
+            sigs?.firstOrNull()?.toByteArray()
+        } else {
+            @Suppress("DEPRECATION")
+            val info = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+            @Suppress("DEPRECATION")
+            info.signatures?.firstOrNull()?.toByteArray()
+        }
+        certBytes?.let(::sha256Hex)
+    }.getOrNull()
 
     private fun versionCodeOf(pkg: android.content.pm.PackageInfo?): Long? {
         if (pkg == null) return null
@@ -134,8 +165,14 @@ class DiagnosticsPlugin : FlutterPlugin, io.flutter.embedding.engine.plugins.act
     }
 
     private fun manifest(): Map<String, Any?> {
-        val json = runCatching { RuntimeManifest.load(context).raw }.getOrNull() ?: return emptyMap()
-        return manifestSummary(json)
+        return try {
+            val json = RuntimeManifest.load(context).raw
+            manifestSummary(json) + mapOf("present" to true)
+        } catch (e: FileNotFoundException) {
+            mapOf("present" to false, "error" to "manifest_missing: ${e.message ?: "${RuntimeManifest.ASSET_DIR}/manifest.json"}")
+        } catch (e: Exception) {
+            mapOf("present" to false, "error" to "manifest: ${e.message ?: e.javaClass.simpleName}")
+        }
     }
 
     private fun engineLog(maxBytes: Int): List<String> {
@@ -153,6 +190,9 @@ class DiagnosticsPlugin : FlutterPlugin, io.flutter.embedding.engine.plugins.act
         private const val MB = 1024L * 1024L
         private const val DEFAULT_LOG_BYTES = 512 * 1024
         private const val MAX_LOG_BYTES = 4 * 1024 * 1024
+
+        fun sha256Hex(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
         /** The manifest fields a bug report needs; checksums, notes and launch details left out. */
         fun manifestSummary(json: JSONObject): Map<String, Any?> {

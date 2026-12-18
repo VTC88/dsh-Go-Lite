@@ -3645,6 +3645,7 @@
   "phoneEngineRuntimeMissing": "The runtime isn’t installed yet",
   "phoneEngineSafeUnsupported": "This runtime doesn’t support Safe mode. Update DSH.",
   "phoneEngineRuntimeIncomplete": "The bundled runtime is incomplete. Reinstall DSH.",
+  "phoneEngineRuntimeNotBundled": "This APK does not bundle the local runtime. Install the full Release APK, or switch to a remote host.",
   "phoneLogEmpty": "No logs yet",
   "phoneLogShareTitle": "DSH engine logs",
   "phoneLogCopyAll": "Copy all",

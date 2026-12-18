@@ -11785,6 +11785,9 @@ class L10nZh extends L10n {
   String get phoneEngineRuntimeIncomplete => 'App 内的运行环境包不完整，请重新安装 App';
 
   @override
+  String get phoneEngineRuntimeNotBundled => '当前安装包未内置本机运行环境，请改用完整的 Release 安装包，或切换远程主机';
+
+  @override
   String get phoneLogEmpty => '还没有日志';
 
   @override

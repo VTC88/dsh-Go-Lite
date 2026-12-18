@@ -9,7 +9,7 @@ import { checkPlugin, checkViewText, exitCode, formatReport } from '../lib/check
 import { checkView, formatValue, imageSize, measureJson } from '../lib/view-check.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const examples = join(root, '..', '..', 'examples', 'plugins')
+const templatePlugin = join(root, 'skill', 'template')
 const broken = join(root, 'test', 'fixtures', 'plugins', 'broken')
 const cli = (args, input) => spawnSync(process.execPath, [join(root, 'bin', 'check.mjs'), ...args], { encoding: 'utf8', input })
 
@@ -38,14 +38,12 @@ test('English wording comes from the app too', () => {
   assert.match(r.issues[0].message, /^Unknown component "gauge"/)
 })
 
-test('examples: clean, statically and with the host half loaded', async () => {
-  for (const name of ['dsh-go-example-weather', 'dsh-go-example-usage', 'dsh-go-example-quick']) {
-    for (const load of [false, true]) {
-      const report = await checkPlugin(join(examples, name), { load })
-      assert.equal(exitCode(report), 0, `${name} load=${load}\n${formatReport(report)}`)
-      assert.deepEqual(report.package, [], name)
-      assert.deepEqual(report.manifest?.issues ?? [], [], name)
-    }
+test('template plugin: clean, statically and with the host half loaded', async () => {
+  for (const load of [false, true]) {
+    const report = await checkPlugin(templatePlugin, { load })
+    assert.equal(exitCode(report), 0, `template load=${load}\n${formatReport(report)}`)
+    assert.deepEqual(report.package, [], 'template')
+    assert.deepEqual(report.manifest?.issues ?? [], [], 'template')
   }
 })
 
@@ -86,9 +84,9 @@ test('view files: tool-card meta picks the tool-card budget and flags bindings a
 })
 
 test('CLI: text, --json, stdin, exit codes', () => {
-  const ok = cli([join(examples, 'dsh-go-example-quick')])
+  const ok = cli([templatePlugin])
   assert.equal(ok.status, 0)
-  assert.match(ok.stdout, /^dsh-go-example-quick 0\.1\.0\n {2}原生界面能显示（胶囊 2 · 菜单 2）/)
+  assert.match(ok.stdout, /^local-my-plugin 0\.1\.0\n {2}原生界面能显示/)
   const json = cli([broken, '--json'])
   assert.equal(json.status, 1)
   assert.equal(JSON.parse(json.stdout).manifest.state, 'ok')
