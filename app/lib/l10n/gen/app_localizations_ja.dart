@@ -9252,7 +9252,7 @@ class L10nJa extends L10n {
   String get hubSettingsStorageAllow => '読み書きを許可';
 
   @override
-  String get hubSettingsStorageDenied => 'ストレージ権限がありません。システム設定で DSH Go の「すべてのファイルへのアクセス」を許可してからお試しください';
+  String get hubSettingsStorageDenied => 'ストレージ権限がありません。システム設定で DSH Lite の「すべてのファイルへのアクセス」を許可してからお試しください';
 
   @override
   String get hubSettingsRestartRequired => 'エンジンの再起動後に反映されます';
@@ -9589,7 +9589,7 @@ class L10nJa extends L10n {
   String get hubTableTintNoneHint => '罫線のみの最もシンプルな表示';
 
   @override
-  String get hubAbout => 'DSH Go について';
+  String get hubAbout => 'DSH Lite について';
 
   @override
   String get hubAboutAuthor => 'DSH Go 原作者';

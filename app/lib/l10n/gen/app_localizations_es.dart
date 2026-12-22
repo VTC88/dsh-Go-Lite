@@ -9822,7 +9822,7 @@ class L10nEs extends L10n {
 
   @override
   String get hubSettingsStorageDenied =>
-      'No se concedió el permiso de almacenamiento. Activa \"Acceso a todos los archivos\" para DSH Go en los ajustes del sistema e inténtalo de nuevo.';
+      'No se concedió el permiso de almacenamiento. Activa \"Acceso a todos los archivos\" para DSH Lite en los ajustes del sistema e inténtalo de nuevo.';
 
   @override
   String get hubSettingsRestartRequired => 'Se aplica al reiniciar el motor';
@@ -10191,7 +10191,7 @@ class L10nEs extends L10n {
   String get hubTableTintNoneHint => 'Solo líneas de cuadrícula, el más ligero';
 
   @override
-  String get hubAbout => 'Acerca de DSH Go';
+  String get hubAbout => 'Acerca de DSH Lite';
 
   @override
   String get hubAboutAuthor => 'Autor original de DSH Go';

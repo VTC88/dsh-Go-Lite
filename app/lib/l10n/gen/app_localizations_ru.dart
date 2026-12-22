@@ -10288,7 +10288,7 @@ class L10nRu extends L10n {
 
   @override
   String get hubSettingsStorageDenied =>
-      'Доступ к хранилищу не выдан. Включите для DSH Go «Доступ ко всем файлам» в системных настройках и повторите попытку.';
+      'Доступ к хранилищу не выдан. Включите для DSH Lite «Доступ ко всем файлам» в системных настройках и повторите попытку.';
 
   @override
   String get hubSettingsRestartRequired => 'Вступит в силу после перезапуска движка';
@@ -10689,7 +10689,7 @@ class L10nRu extends L10n {
   String get hubTableTintNoneHint => 'Только линии сетки — самый лёгкий вид';
 
   @override
-  String get hubAbout => 'О DSH Go';
+  String get hubAbout => 'О DSH Lite';
 
   @override
   String get hubAboutAuthor => 'Автор DSH Go';

@@ -9265,7 +9265,7 @@ class L10nKo extends L10n {
   String get hubSettingsStorageAllow => '접근 허용';
 
   @override
-  String get hubSettingsStorageDenied => '저장공간 권한을 받지 못했어요. 시스템 설정에서 DSH Go에 \'모든 파일 접근 권한\'을 허용한 뒤 다시 시도해 주세요';
+  String get hubSettingsStorageDenied => '저장공간 권한을 받지 못했어요. 시스템 설정에서 DSH Lite에 \'모든 파일 접근 권한\'을 허용한 뒤 다시 시도해 주세요';
 
   @override
   String get hubSettingsRestartRequired => '엔진을 재시작하면 적용돼요';
@@ -9602,7 +9602,7 @@ class L10nKo extends L10n {
   String get hubTableTintNoneHint => '격자선만 남겨 가장 가볍게 표시해요';
 
   @override
-  String get hubAbout => 'DSH Go 정보';
+  String get hubAbout => 'DSH Lite 정보';
 
   @override
   String get hubAboutAuthor => 'DSH Go 원작자';

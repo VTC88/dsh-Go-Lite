@@ -69,11 +69,11 @@ void main() {
     for (final brightness in Brightness.values) {
       testWidgets('author profiles fit 360dp at 1.3x in $locale $brightness', (tester) async {
         await pump(tester, locale: locale, brightness: brightness, scale: 1.3);
-        final english = locale == AppLocale.en;
         final l10n = lookupL10n(locale);
+        expect(l10n.hubAbout, contains('DSH Lite'));
         expect(find.text(installedVersionLabel()), findsOneWidget);
         expect(find.byKey(const ValueKey('settings-star')), findsNothing);
-        expect(find.text(english ? 'About DSH Lite' : '关于 DSH Lite'), findsWidgets);
+        expect(find.text(l10n.hubAbout), findsWidgets);
 
         final liteRepo = find.byKey(const ValueKey('about-lite-repo'));
         await scrollIntoView(tester, liteRepo);
@@ -109,16 +109,10 @@ void main() {
           expect(tester.widget<SettingsTile>(row).onTap, isNotNull);
           expect(tester.takeException(), isNull, reason: 'No overflow at $key');
         }
-        final license = find.text(
-          english
-              ? 'DSH Lite is based on upstream DSH Go and released under the GNU AGPL-3.0 license.'
-              : 'DSH Lite 基于上游 DSH Go 修改，按 GNU AGPL-3.0 协议开源。',
-        );
+        final license = find.text(l10n.hubAboutLicense);
         await scrollIntoView(tester, license);
         expect(license, findsOneWidget);
-        final disclaimer = find.text(
-          english ? 'Built on DeepSeek Harness · Unofficial DeepSeek app' : '基于 DeepSeek Harness 构建 · 非 DeepSeek 官方应用',
-        );
+        final disclaimer = find.text(l10n.stateAppDisclaimer);
         await scrollIntoView(tester, disclaimer);
         expect(disclaimer.hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
