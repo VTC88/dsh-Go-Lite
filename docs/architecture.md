@@ -77,10 +77,10 @@ flowchart TB
 | `runtime/bridge/dsh-go-bridge/` | App ↔ 引擎 HTTP/WS 桥（`/dsh-go/v1/*`）与预设注入 | `runtime/bridge/dsh-go-bridge/lib/index.js`、`runtime/bridge/dsh-go-bridge/cordis.patch.yml` |
 | `runtime/media/dsh-media/` | 捆绑的 Cordis 媒体生成插件（图/视频模型目录与适配器） | `runtime/media/dsh-media/package.json`、`runtime/media/dsh-media/data/models.json` |
 | `sdk/plugin-kit/` | 原生插件作者 SDK（schema、校验器、视图解析 JS 孪生、测试宿主、技能真源） | `sdk/plugin-kit/bin/check.mjs`、`sdk/plugin-kit/schema/` |
-| `tooling/` | Android 打包、热重载、发布、文档检查与手机评测工具 | `tooling/build-apk.sh`、`tooling/dev-run.sh` |
+| `tooling/` | Android 打包、热重载、发布、文档检查、上游精简同步与手机评测工具 | `tooling/build-apk.sh`、`tooling/dev-run.sh`、`tooling/lite_sync/` |
 | `docs/` | 架构地图（本文）、设计规范、用户指南、插件/Live2D 指南、发版说明 | `docs/architecture.md`、`docs/release.md`（详见 §5） |
-| `.github/workflows/` | Android 单端免费云端 CI、Release APK 与运行时检查 | `.github/workflows/ci.yml`、`.github/workflows/release-apk.yml`、`.github/workflows/runtime.yml`、`.github/workflows/tawcroot-compat.yml` |
-| `.agents/skills/` | 内部流程技能（`pr` / `review` / `audit` / `bug` / `vuln-check` / `flutter-motion`） | `.agents/skills/review/SKILL.md` |
+| `.github/workflows/` | Android 单端免费云端 CI、Release APK、上游同步与运行时检查 | `.github/workflows/ci.yml`、`.github/workflows/release-apk.yml`、`.github/workflows/upstream-sync.yml`、`.github/workflows/runtime.yml`、`.github/workflows/tawcroot-compat.yml` |
+| `.agents/skills/` | 内部流程技能（`pr` / `review` / `audit` / `bug` / `vuln-check` / `flutter-motion` / `upstream-sync`） | `.agents/skills/review/SKILL.md` |
 
 ## 2. 六条核心数据流与事实源
 
@@ -226,6 +226,7 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 |---|---|---|
 | **Android 单端 CI** | `ci.yml`（全部 `ubuntu-24.04`） | Flutter Analyze & Core Tests、Dart Packages（`dsh_client`/`dsh_remote`/`dartssh2`）、Android JVM & Kotlin Compile、Runtime & Gates；`CI OK` 汇总 |
 | **Android 云打包与运行时** | `release-apk.yml`、`runtime.yml`、`tawcroot-compat.yml` | 免费 `ubuntu-latest` 手动云打包 `dsh-lite-<version>-arm64.apk`（正式密钥可选，默认 debug 签名；可上传 GitHub Release）、rootfs 运行时构建、tawcroot 兼容检查 |
+| **上游同步** | `upstream-sync.yml` | 上游正式版每日巡检、确定性裁剪预同步、全绿自动合并与自动触发 Release APK |
 
 > 完整本地验证命令见 [`CONTRIBUTING.md`](../CONTRIBUTING.md)。
 

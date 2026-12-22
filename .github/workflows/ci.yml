@@ -8,6 +8,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Optional git ref or SHA to test
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -34,6 +41,8 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -83,6 +92,8 @@ jobs:
         package: [dsh_client, dsh_remote, dartssh2]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -122,6 +133,8 @@ jobs:
       DSH_MAVEN_MIRRORS: 0
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -161,6 +174,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '' }}
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -172,6 +187,10 @@ jobs:
           python3 app/tool/guide_sync.py --check
           node sdk/plugin-kit/scripts/sync-skill.mjs --check
           python3 tooling/check_docs_hygiene.py
+      - name: Lite invariants and sync tests
+        run: |
+          python3 tooling/lite_sync/check_invariants.py
+          python3 -m unittest discover -s tooling -p 'test_lite_sync.py'
 
   ci-ok:
     name: CI OK

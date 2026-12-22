@@ -17,7 +17,7 @@ DSH Lite：基于 `ccch1mneyyy/dsh-Go` 精简的 Flutter UI + Dart 客户端 + �
 | Dart 包 | `(cd packages/<dsh_client\|dsh_remote> && dart analyze && dart test)` |
 | 桥/补丁 | `node --test runtime/tests/*.test.mjs` · `python3 -I runtime/tests/test_patch_dsh.py` |
 | 插件 SDK | `(cd sdk/plugin-kit && npm test)` |
-| 生成/门禁 | `python3 app/tool/l10n_merge.py --check && python3 app/tool/guide_sync.py --check && node sdk/plugin-kit/scripts/sync-skill.mjs --check && python3 tooling/check_docs_hygiene.py` |
+| 生成/门禁 | `python3 app/tool/l10n_merge.py --check && python3 app/tool/guide_sync.py --check && node sdk/plugin-kit/scripts/sync-skill.mjs --check && python3 tooling/check_docs_hygiene.py && python3 tooling/lite_sync/check_invariants.py` |
 
 ## 硬红线
 
@@ -37,4 +37,4 @@ DSH Lite：基于 `ccch1mneyyy/dsh-Go` 精简的 Flutter UI + Dart 客户端 + �
 
 ## 技能
 
-[pr](.agents/skills/pr/SKILL.md) · [review](.agents/skills/review/SKILL.md) · [flutter-motion](.agents/skills/flutter-motion/SKILL.md) · [bug](.agents/skills/bug/SKILL.md) · [audit](.agents/skills/audit/SKILL.md) · [vuln-check](.agents/skills/vuln-check/SKILL.md)（`CLAUDE.md` 软链指向此文件）
+[pr](.agents/skills/pr/SKILL.md) · [review](.agents/skills/review/SKILL.md) · [flutter-motion](.agents/skills/flutter-motion/SKILL.md) · [bug](.agents/skills/bug/SKILL.md) · [audit](.agents/skills/audit/SKILL.md) · [vuln-check](.agents/skills/vuln-check/SKILL.md) · [upstream-sync](.agents/skills/upstream-sync/SKILL.md)（`CLAUDE.md` 软链指向此文件）
