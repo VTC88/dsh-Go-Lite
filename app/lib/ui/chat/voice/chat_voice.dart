@@ -56,21 +56,21 @@ VoiceInputController chatVoiceInput(WidgetRef ref, TextEditingController input, 
     // The voice model lives in the on-device engine: it counts for that host only.
     modelReady: () =>
         mounted() &&
-        (ref.read(activeConnectionProvider).value?.isLocal ?? false) &&
+        (ref.read(passiveActiveConnectionProvider)?.isLocal ?? false) &&
         ref.read(voiceModelProvider).status == VoiceModelStatus.ready,
     // The capability probe is async and can finish after this page is gone.
-    client: () => mounted() ? ref.read(activeConnectionProvider).value?.client : null,
+    client: () => mounted() ? ref.read(passiveActiveConnectionProvider)?.client : null,
     inputOwner: () => mounted() ? ref.read(activeHostProvider) : null,
   );
   // A download or deletion changes capabilities without replacing the host.
   ref.listenManual(voiceModelProvider.select((s) => s.status == VoiceModelStatus.ready), (_, _) {
-    if (mounted() && (ref.read(activeConnectionProvider).value?.isLocal ?? false)) {
+    if (mounted() && (ref.read(passiveActiveConnectionProvider)?.isLocal ?? false)) {
       unawaited(voice.refreshAfterModelChange());
     }
   });
   // Opting into a Remote recognizer can make the microphone available.
   ref.listenManual(voiceSettingsProvider, (_, _) {
-    if (mounted() && ref.read(activeConnectionProvider).value?.kind == HostKind.relay) {
+    if (mounted() && ref.read(passiveActiveConnectionProvider)?.kind == HostKind.relay) {
       unawaited(voice.refreshAfterModelChange());
     }
   });

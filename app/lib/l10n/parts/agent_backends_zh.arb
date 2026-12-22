@@ -5,5 +5,42 @@
   "agentEndpointName": "名称",
   "agentEndpointModels": "模型",
   "modelChannelsAdd": "添加渠道",
-  "modelChannelRemove": "删除渠道"
+  "modelChannelRemove": "删除渠道",
+  "agentBackendGroup": "Agent 引擎",
+  "agentBackendDsh": "DSH",
+  "agentBackendDetectFailed": "检测失败，点按重试",
+  "agentOpenTimeout": "主机迟迟没有回应，稍后再试",
+  "agentScanRescan": "重新扫描",
+  "agentScanRescanning": "正在扫描…",
+  "agentScanCliGroup": "CLI 与路径",
+  "agentScanExecutablePath": "程序路径",
+  "agentScanSourceOverride": "自定义路径",
+  "agentScanSourceEnv": "环境变量",
+  "agentScanSourceNative": "官方安装",
+  "agentScanOffPathHint": "这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。DSH Go 可以直接调用它。",
+  "agentScanCustomPath": "自定义 CLI 路径",
+  "agentScanAutoDetect": "自动检测",
+  "agentScanCustomPathHint": "填入可执行文件的完整路径，留空将恢复自动检测。",
+  "agentScanBrowseFile": "选择文件",
+  "agentScanSaveAndCheck": "保存并检测",
+  "agentScanResetAuto": "恢复自动检测",
+  "agentScanPathSaved": "已更新 CLI 路径",
+  "agentScanPathReset": "已恢复自动检测",
+  "agentScanManualConfig": "手动配置引擎路径",
+  "agentWslTitle": "WSL 环境",
+  "agentWslScanToggle": "扫描 WSL 中的 CLI",
+  "agentWslNoAutoWake": "仅扫描正在运行的发行版；休眠中的发行版显示上次快照，不会自动唤醒。",
+  "agentWslRunning": "运行中",
+  "agentWslAsleep": "休眠中 · 快照",
+  "agentWslNoClis": "未发现 Agent CLI",
+  "agentWslNoDistros": "未检测到可扫描的 WSL 发行版",
+  "agentWslFoundIn": "WSL 中已安装",
+  "agentWslToggleFailed": "切换失败：{detail}",
+  "@agentWslToggleFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,0 +1,13 @@
+{
+  "agentSettingsSignIn": "Вход",
+  "agentSettingsUpdate": "Обновить",
+  "agentSettingsInstall": "Установить",
+  "agentSignInDetails": "Подробности",
+  "agentModePlan": "Режим плана",
+  "agentModeReadOnly": "Только чтение",
+  "agentModeAuto": "Авто",
+  "agentModeFullAccess": "Полный доступ",
+  "agentLiveWaiting": "Ждёт подтверждения",
+  "terminalOpenFailed": "Сейчас не удалось открыть терминал",
+  "terminalCommandHint": "Открыть терминал в папке этого чата"
+}

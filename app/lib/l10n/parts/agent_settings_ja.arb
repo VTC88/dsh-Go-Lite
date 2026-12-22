@@ -1,0 +1,13 @@
+{
+  "agentSettingsSignIn": "ログイン",
+  "agentSettingsUpdate": "更新",
+  "agentSettingsInstall": "インストール",
+  "agentSignInDetails": "詳細情報",
+  "agentModePlan": "計画モード",
+  "agentModeReadOnly": "読み取り専用",
+  "agentModeAuto": "自動",
+  "agentModeFullAccess": "フルアクセス",
+  "agentLiveWaiting": "確認待ち",
+  "terminalOpenFailed": "現在ターミナルを開けません",
+  "terminalCommandHint": "このチャットのフォルダでターミナルを開く"
+}

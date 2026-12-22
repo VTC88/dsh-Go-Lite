@@ -1,0 +1,22 @@
+{
+  "hiveTitle": "Colmena",
+  "hiveYou": "Tú",
+  "hiveNewRoomStart": "Iniciar",
+  "hiveNewChatWith": "Nuevo chat",
+  "hiveFilesFiles": "Archivos",
+  "roomMembersTitle": "Miembros",
+  "hiveAskAllow": "Permitir",
+  "hiveAskAlways": "Permitir siempre",
+  "hiveAskDeny": "Denegar",
+  "hiveModeAuto": "Auto",
+  "hiveNewRoomPermissions": "Permisos",
+  "hiveClose": "Cerrar",
+  "hiveConnected": "Conectado",
+  "roomBoard": "Tareas",
+  "roomSideTasks": "Tareas",
+  "roomSideSaid": "Mensajes",
+  "roomSideFolder": "Carpeta de trabajo",
+  "roomDigestProgress": "Progreso",
+  "hiveMsgCompletedTask": "completada",
+  "hiveMsgTaskYours": "en curso"
+}

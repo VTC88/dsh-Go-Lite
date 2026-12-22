@@ -10,5 +10,19 @@
   "desktopDshRunning": "Running",
   "desktopStepStart": "Start",
   "desktopSignIn": "Sign in",
-  "desktopStart": "Start"
+  "desktopStart": "Start",
+  "desktopThisComputer": "This computer",
+  "desktopCloseToTray": "Minimize to tray on close",
+  "desktopCloseToTrayHint": "Keep the host running in the tray; turn off to quit when closing the window",
+  "desktopFoldersNotSupported": "Folders can't be attached directly",
+  "desktopAutoStart": "Start on sign-in",
+  "desktopAutoStartHint": "Launch minimized to the system tray at Windows sign-in so this host stays ready",
+  "desktopReopenWizard": "Reopen setup wizard",
+  "desktopReopenWizardHint": "Walk through local agents, preferences, phone pairing, and firewall setup again",
+  "desktopRelayUrlHint": "https://relay.example.com",
+  "desktopRelayInvalidUrl": "Enter a valid https:// relay URL (http:// is allowed only for local/private hosts)",
+  "desktopRelayTokenHint": "Only if the relay requires RELAY_TOKEN",
+  "desktopRelayTokenKeepHint": "Configured — leave blank to keep",
+  "desktopRelayTokenClear": "Clear token",
+  "desktopRelayTokenWillClear": "Token will be cleared on save"
 }

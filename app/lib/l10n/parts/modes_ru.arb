@@ -1,0 +1,6 @@
+{
+  "modeSheetTitle": "Режим",
+  "modeKeyTooltip": "Сменить режим",
+  "modeWork": "Работа",
+  "modeStartup": "Открывать при запуске"
+}

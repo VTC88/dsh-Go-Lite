@@ -1,0 +1,16 @@
+{
+  "agentPlanOpen": "Pendiente de aprobación",
+  "agentGoalPause": "Pausar",
+  "agentMcpReconnect": "Reconectar",
+  "agentMcpEnable": "Activar",
+  "agentContextTools": "Herramientas",
+  "agentContextDetail": "Detalles",
+  "agentAuthSubmit": "Enviar",
+  "agentLaneTitle": "Subagente",
+  "agentLaneRunning": "En ejecución",
+  "agentLaneDone": "Completado",
+  "agentLaneFailed": "Error",
+  "agentLaneUnknown": "Sin iniciar",
+  "agentSlashClearLabel": "Limpiar",
+  "agentSlashLoginLabel": "Iniciar sesión"
+}

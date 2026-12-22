@@ -1,0 +1,20 @@
+{
+  "linuxTitle": "Среда Linux",
+  "linuxSwitch": "Включить Linux",
+  "linuxStatus": "Статус",
+  "linuxStateOn": "Включено",
+  "linuxStateOff": "Выключено",
+  "linuxStateFailed": "Ошибка",
+  "linuxStageBoot": "Запуск",
+  "linuxReopenApp": "Перезапустить приложение",
+  "linuxReinstall": "Переустановить Linux",
+  "linuxProxyTitle": "Сетевой прокси",
+  "linuxProxyMode": "Режим",
+  "linuxProxyInherit": "Как в приложении",
+  "linuxProxyDirect": "Без прокси",
+  "linuxProxyManual": "Вручную",
+  "linuxProxyHttp": "HTTP-прокси",
+  "linuxProxyHttps": "HTTPS-прокси",
+  "linuxProxyNoProxy": "Обходить прокси для",
+  "linuxProxySameAsHttp": "Как HTTP"
+}

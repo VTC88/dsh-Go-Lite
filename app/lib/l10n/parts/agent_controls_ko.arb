@@ -1,0 +1,7 @@
+{
+  "agentControlModel": "모델",
+  "agentControlMode": "권한 모드",
+  "agentControlAccountPlan": "플랜",
+  "agentControlTasks": "백그라운드 작업",
+  "agentContextMessages": "메시지"
+}

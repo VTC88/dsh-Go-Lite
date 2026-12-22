@@ -14,6 +14,9 @@
 -keep class io.github.ccch1mneyyy.dsh_app.phone.shell.** { *; }
 
 
+# Plugin-gated Root host app_process entrypoint (RootHostMain) is invoked by class name.
+-keep class io.github.ccch1mneyyy.dsh_app.root.** { *; }
+
 # ONNX JNI looks up exception/value classes and constructors by their original names.
 # Without these, an inference error aborts the process instead of throwing OrtException.
 -keep class ai.onnxruntime.** { *; }

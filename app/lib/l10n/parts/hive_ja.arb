@@ -1,0 +1,22 @@
+{
+  "hiveTitle": "ハイブ",
+  "hiveYou": "あなた",
+  "hiveNewRoomStart": "開始",
+  "hiveNewChatWith": "新しいチャット",
+  "hiveFilesFiles": "ファイル",
+  "roomMembersTitle": "メンバー",
+  "hiveAskAllow": "許可",
+  "hiveAskAlways": "常に許可",
+  "hiveAskDeny": "拒否",
+  "hiveModeAuto": "自動編集",
+  "hiveNewRoomPermissions": "メンバーごとの権限",
+  "hiveClose": "閉じる",
+  "hiveConnected": "接続済み",
+  "roomBoard": "ボード",
+  "roomSideTasks": "タスク",
+  "roomSideSaid": "発言",
+  "roomSideFolder": "作業フォルダ",
+  "roomDigestProgress": "進捗",
+  "hiveMsgCompletedTask": "完了済み",
+  "hiveMsgTaskYours": "担当中"
+}

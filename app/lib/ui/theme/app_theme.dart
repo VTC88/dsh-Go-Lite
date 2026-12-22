@@ -25,8 +25,9 @@ import 'typography.dart';
 /// [glassBlur] 关掉后所有玻璃改用近乎不透明的填充(设置里的"减少透明效果",
 /// 或性能探测判定为低端机时)。
 ///
-/// [glyphLocale] pins the locale CJK glyphs are picked by (the English UI
-/// passes zh_CN so Chinese content keeps Chinese shapes).
+/// [glyphLocale] pins the locale CJK glyphs are picked by (ja -> ja_JP,
+/// ko -> ko_KR, en -> zh_CN so Chinese content keeps Chinese shapes).
+/// [locale] selects locale-appropriate desktop fonts.
 ///
 /// [instantPages] 让二级页的推入 / 退出不花时间(动画开关关掉时)。
 ///
@@ -35,6 +36,7 @@ ThemeData buildLightTheme({
   AppAccent accent = AppAccent.mist,
   bool glassBlur = true,
   Locale? glyphLocale,
+  Locale? locale,
   bool instantPages = false,
   bool fluid = false,
 }) => _build(
@@ -43,6 +45,7 @@ ThemeData buildLightTheme({
   DshSurfaces.light(accent, blurEnabled: glassBlur),
   accent,
   glyphLocale,
+  locale,
   instantPages,
   fluid,
 );
@@ -52,6 +55,7 @@ ThemeData buildDarkTheme({
   AppAccent accent = AppAccent.mist,
   bool glassBlur = true,
   Locale? glyphLocale,
+  Locale? locale,
   bool instantPages = false,
   bool fluid = false,
 }) => _build(
@@ -60,6 +64,7 @@ ThemeData buildDarkTheme({
   DshSurfaces.dark(accent, blurEnabled: glassBlur),
   accent,
   glyphLocale,
+  locale,
   instantPages,
   fluid,
 );
@@ -103,6 +108,7 @@ ThemeData _build(
   DshSurfaces surfaces,
   AppAccent accent,
   Locale? glyphLocale,
+  Locale? locale,
   bool instantPages,
   bool fluid,
 ) {

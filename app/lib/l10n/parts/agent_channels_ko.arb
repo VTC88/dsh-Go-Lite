@@ -1,0 +1,11 @@
+{
+  "channelActions": "더 보기",
+  "channelEdit": "편집",
+  "channelProbeTitle": "연결 테스트",
+  "channelProbeOk": "연결 정상",
+  "channelCurrent": "현재 채널",
+  "channelPreset": "빠른 프리셋",
+  "channelModelsFetch": "모델 가져오기",
+  "channelSlotSubagent": "서브 에이전트",
+  "channelAuthAuto": "자동"
+}

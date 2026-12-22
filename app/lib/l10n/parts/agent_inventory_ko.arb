@@ -1,0 +1,5 @@
+{
+  "agentMcpConnected": "연결됨",
+  "agentMcpFailed": "연결 실패",
+  "agentMcpDisabled": "비활성화됨"
+}

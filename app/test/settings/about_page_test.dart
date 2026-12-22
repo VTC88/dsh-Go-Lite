@@ -70,6 +70,7 @@ void main() {
       testWidgets('author profiles fit 360dp at 1.3x in $locale $brightness', (tester) async {
         await pump(tester, locale: locale, brightness: brightness, scale: 1.3);
         final english = locale == AppLocale.en;
+        final l10n = lookupL10n(locale);
         expect(find.text(installedVersionLabel()), findsOneWidget);
         expect(find.byKey(const ValueKey('settings-star')), findsNothing);
         expect(find.text(english ? 'About DSH Lite' : '关于 DSH Lite'), findsWidgets);
@@ -88,7 +89,7 @@ void main() {
           expect(tester.takeException(), isNull, reason: 'No overflow at $key');
         }
 
-        final authorHeading = find.text(english ? 'Original author of DSH Go' : 'DSH Go 原作者');
+        final authorHeading = find.text(l10n.hubAboutAuthor);
         await scrollIntoView(tester, authorHeading);
         expect(authorHeading, findsOneWidget);
         expect(find.text('ccch1mneyyy'), findsOneWidget);
@@ -96,10 +97,10 @@ void main() {
         expect(find.text('ccchimneyyy'), findsOneWidget);
         expect(find.text('@cccch1mneyyyy'), findsOneWidget);
         expect(find.text('@ccch1mneyyy'), findsOneWidget);
-        expect(find.text(english ? 'Personal website' : '个人网站'), findsOneWidget);
-        expect(find.text(english ? 'Bilibili profile' : 'B站主页'), findsOneWidget);
-        expect(find.text(english ? 'X profile' : 'X 主页'), findsOneWidget);
-        expect(find.text(english ? 'GitHub profile' : 'GitHub 主页'), findsOneWidget);
+        expect(find.text(l10n.hubAboutWebsite), findsOneWidget);
+        expect(find.text(l10n.hubAboutBilibili), findsOneWidget);
+        expect(find.text(l10n.hubAboutX), findsOneWidget);
+        expect(find.text(l10n.hubAboutGithub), findsOneWidget);
 
         for (final (key, _) in _profiles) {
           final row = find.byKey(ValueKey(key));

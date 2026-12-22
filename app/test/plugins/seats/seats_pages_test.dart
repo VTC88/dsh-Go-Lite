@@ -8,6 +8,8 @@
 
 import 'package:dsh_app/plugins/seams/seams.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
+import 'package:dsh_app/state/connection_state.dart';
+import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/plugins_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart' show chatClock;
@@ -19,6 +21,7 @@ import 'package:dsh_app/ui/plugins/plugin_detail_sheet.dart';
 import 'package:dsh_app/ui/plugins/plugins_screen.dart';
 import 'package:dsh_app/ui/plugins/seats/cordis_island_seat.dart';
 import 'package:dsh_app/ui/plugins/seats/plugin_seat_page.dart';
+import 'package:dsh_app/ui/plugins/seats/seat_probe.dart';
 import 'package:dsh_app/ui/plugins/seats/session_plugins_tab.dart';
 import 'package:dsh_app/ui/session/session_detail_page.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
@@ -493,6 +496,49 @@ void main() {
       await _settle(tester);
       expect(find.byType(PluginSeatPage), findsOneWidget);
       expect(find.byType(FakeIsland), findsOneWidget);
+    });
+
+    testWidgets('hides DSH-only items and skips SeatProbe without DSH', (tester) async {
+      final client = DshClient.withCarrier(FakePluginCarrier());
+      addTearDown(client.close);
+      final noDsh = HostConnection(
+        client: client,
+        isLocal: false,
+        kind: HostKind.computer,
+        hostId: HostRef.thisComputer.id,
+        hasDsh: false,
+      );
+      await _pump(
+        tester,
+        const AllFeaturesPage(),
+        seats: [
+          ...seatOverrides(inventory: seatInventory(occupancy: fullOccupancy)),
+          activeConnectionProvider.overrideWithValue(AsyncData(noDsh)),
+        ],
+      );
+      expect(find.byType(SeatProbe), findsNothing);
+      for (final hidden in ['自动化任务', 'Cordis', '工作区', '权限', '探针面板', '桌宠面板', 'DS Bot']) {
+        expect(find.text(hidden), findsNothing, reason: '$hidden requires DSH');
+      }
+      for (final kept in ['蜂巢', '论坛', '社区', '手机操控', '远程主机']) {
+        await _reveal(tester, find.text(kept));
+        expect(find.text(kept), findsOneWidget, reason: '$kept works without DSH');
+      }
+      // Secondary DSH Web globe icons are suppressed without DSH too.
+      expect(find.byTooltip('在网页版打开'), findsNothing);
+
+      final container = ProviderContainer(
+        overrides: [
+          activeConnectionProvider.overrideWithValue(AsyncData(noDsh)),
+          seatInventoryProvider.overrideWith((_) => throw StateError('seatInventoryProvider must not be watched')),
+        ],
+      );
+      try {
+        expect(container.read(featureSectionsProvider).expand((s) => s.items).any((i) => i.requiresDsh), isFalse);
+      } finally {
+        container.dispose();
+      }
+      await tester.pump();
     });
   });
 

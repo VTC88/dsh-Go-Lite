@@ -1,0 +1,12 @@
+{
+  "workshopSignInPreparing": "GitHub에서 인증 코드를 받아오는 중…",
+  "workshopSignInSteps": "GitHub 인증 페이지에 코드를 입력하고 권한을 승인한 뒤 여기로 돌아오세요.",
+  "workshopSignInOpen": "복사하고 GitHub 열기",
+  "workshopSignInCopied": "인증 코드를 복사했어요",
+  "workshopSignInWaiting": "GitHub 승인을 기다리는 중…",
+  "workshopSignInExpired": "인증 코드가 만료됐어요.",
+  "workshopSignInDenied": "GitHub에서 권한 승인을 취소했어요.",
+  "workshopSignInNetwork": "GitHub에 연결할 수 없어요. 네트워크를 확인한 뒤 다시 시도해 주세요.",
+  "workshopSignInUnconfigured": "이 워크숍은 아직 GitHub 로그인을 지원하지 않아요.",
+  "workshopSignInAgain": "인증 코드 다시 받기"
+}

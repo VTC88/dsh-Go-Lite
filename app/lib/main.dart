@@ -18,15 +18,20 @@ import 'ui/fx/waves/distortion_wave.dart';
 import 'ui/settings/font_licenses.dart';
 import 'ui/theme/theme.dart';
 
-Future<void> main() => runWithFrameProbe(_startApp);
+Future<void> main([List<String> args = const []]) => runWithFrameProbe(() => _startApp(args));
 
-Future<void> _startApp() async {
+Future<void> _startApp([List<String> args = const []]) async {
   if (!frameProbeEnabled) SteadyFrameBinding();
   WidgetsFlutterBinding.ensureInitialized();
   appErrorCapture.install();
   // The first frame is already in the chosen language (设置 → 语言), and is the launch
   // window's own picture (启动画面, lib/launch/launch_state.dart).
-  await Future.wait([AppLanguageController.load(), LaunchController.begin(), LocalPaths.load()]);
+  // Preload language, launch frame, and local paths before the first frame.
+  await Future.wait([
+    AppLanguageController.load(),
+    LaunchController.begin(),
+    LocalPaths.load(),
+  ]);
   // MIT / OFL notices must ship with the APK, not just the sources.
   // 声音与触感: the stored choices and the launch sound first; the remaining 16 WAVs
   // and shader warmups defer until after the first frame / launch settles.

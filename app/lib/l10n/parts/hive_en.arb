@@ -17,5 +17,6 @@
   "roomSideFolder": "Working folder",
   "roomDigestProgress": "Progress",
   "hiveMsgCompletedTask": "completed",
-  "hiveMsgTaskYours": "yours"
+  "hiveMsgTaskYours": "yours",
+  "hiveTitle": "Hive"
 }

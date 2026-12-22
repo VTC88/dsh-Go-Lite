@@ -1,0 +1,16 @@
+{
+  "agentPlanOpen": "승인 대기 중",
+  "agentGoalPause": "일시 정지",
+  "agentMcpReconnect": "다시 연결",
+  "agentMcpEnable": "켜기",
+  "agentContextTools": "도구",
+  "agentContextDetail": "자세히 보기",
+  "agentAuthSubmit": "제출",
+  "agentLaneTitle": "서브 에이전트",
+  "agentLaneRunning": "진행 중",
+  "agentLaneDone": "완료됨",
+  "agentLaneFailed": "실패",
+  "agentLaneUnknown": "시작 대기 중",
+  "agentSlashClearLabel": "비우기",
+  "agentSlashLoginLabel": "로그인"
+}

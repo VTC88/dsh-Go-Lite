@@ -1,0 +1,8 @@
+{
+  "agentSlashDetailsLabel": "상세 정보",
+  "agentCmdUsage": "사용량",
+  "agentCmdAgents": "서브 에이전트",
+  "agentCmdTodos": "할 일",
+  "agentCmdPlugin": "플러그인",
+  "agentCmdUndo": "실행 취소"
+}

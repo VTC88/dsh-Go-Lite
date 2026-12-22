@@ -1,0 +1,20 @@
+{
+  "linuxTitle": "Entorno Linux",
+  "linuxSwitch": "Activar Linux",
+  "linuxStatus": "Estado",
+  "linuxStateOn": "Activado",
+  "linuxStateOff": "Desactivado",
+  "linuxStateFailed": "Error",
+  "linuxStageBoot": "Iniciando",
+  "linuxReopenApp": "Reabrir la app",
+  "linuxReinstall": "Reinstalar Linux",
+  "linuxProxyTitle": "Proxy de red",
+  "linuxProxyMode": "Modo",
+  "linuxProxyInherit": "Igual que la app",
+  "linuxProxyDirect": "Sin proxy",
+  "linuxProxyManual": "Manual",
+  "linuxProxyHttp": "Proxy HTTP",
+  "linuxProxyHttps": "Proxy HTTPS",
+  "linuxProxyNoProxy": "Omitir proxy para",
+  "linuxProxySameAsHttp": "Igual que HTTP"
+}

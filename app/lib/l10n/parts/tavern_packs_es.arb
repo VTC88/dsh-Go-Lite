@@ -1,0 +1,9 @@
+{
+  "tavernPacks": "Paquetes de juego",
+  "tavernPackUnsaved": "Sin guardar",
+  "tavernPackRestore": "Restaurar",
+  "tavernPackRemoveBinding": "Quitar",
+  "tavernPackVersion": "Versión",
+  "tavernPackPreview": "Vista previa",
+  "tavernPackExportFindings": "Resultado de la vista previa"
+}

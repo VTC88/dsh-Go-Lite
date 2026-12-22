@@ -1,0 +1,20 @@
+{
+  "linuxTitle": "Linux 환경",
+  "linuxSwitch": "Linux 켜기",
+  "linuxStatus": "상태",
+  "linuxStateOn": "켜짐",
+  "linuxStateOff": "꺼짐",
+  "linuxStateFailed": "오류 발생",
+  "linuxStageBoot": "시작 중",
+  "linuxReopenApp": "앱 다시 열기",
+  "linuxReinstall": "Linux 재설치",
+  "linuxProxyTitle": "네트워크 프록시",
+  "linuxProxyMode": "방식",
+  "linuxProxyInherit": "앱 설정 따름",
+  "linuxProxyDirect": "프록시 사용 안 함",
+  "linuxProxyManual": "수동",
+  "linuxProxyHttp": "HTTP 프록시",
+  "linuxProxyHttps": "HTTPS 프록시",
+  "linuxProxyNoProxy": "프록시 제외 주소",
+  "linuxProxySameAsHttp": "HTTP와 동일"
+}

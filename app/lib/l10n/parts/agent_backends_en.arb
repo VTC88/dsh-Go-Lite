@@ -5,5 +5,42 @@
   "agentEndpointName": "Name",
   "agentEndpointModels": "Models",
   "modelChannelsAdd": "Add a channel",
-  "modelChannelRemove": "Delete channel"
+  "modelChannelRemove": "Delete channel",
+  "agentBackendGroup": "Agent engine",
+  "agentBackendDsh": "DSH",
+  "agentBackendDetectFailed": "Couldn't check; tap to retry",
+  "agentOpenTimeout": "The host hasn't answered; try again in a moment",
+  "agentScanRescan": "Rescan",
+  "agentScanRescanning": "Scanning…",
+  "agentScanCliGroup": "CLI and path",
+  "agentScanExecutablePath": "Executable path",
+  "agentScanSourceOverride": "Custom path",
+  "agentScanSourceEnv": "Environment",
+  "agentScanSourceNative": "Native install",
+  "agentScanOffPathHint": "Found in a standard tool folder outside your terminal PATH. DSH Go can still run it directly.",
+  "agentScanCustomPath": "Custom CLI path",
+  "agentScanAutoDetect": "Auto-detect",
+  "agentScanCustomPathHint": "Enter the full path to the executable. Leave empty to restore auto-detection.",
+  "agentScanBrowseFile": "Browse",
+  "agentScanSaveAndCheck": "Save and check",
+  "agentScanResetAuto": "Reset to auto-detect",
+  "agentScanPathSaved": "CLI path updated",
+  "agentScanPathReset": "Restored auto-detection",
+  "agentScanManualConfig": "Configure engine path",
+  "agentWslTitle": "WSL",
+  "agentWslScanToggle": "Scan CLIs in WSL",
+  "agentWslNoAutoWake": "Only running distros are scanned. Sleeping distros show their last snapshot and won't be woken automatically.",
+  "agentWslRunning": "Running",
+  "agentWslAsleep": "Asleep · cached",
+  "agentWslNoClis": "No agent CLIs found",
+  "agentWslNoDistros": "No WSL distributions found",
+  "agentWslFoundIn": "Found in WSL",
+  "agentWslToggleFailed": "Couldn't update WSL scan: {detail}",
+  "@agentWslToggleFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

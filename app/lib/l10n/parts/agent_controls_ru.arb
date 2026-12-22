@@ -1,0 +1,7 @@
+{
+  "agentControlModel": "Модель",
+  "agentControlMode": "Режим доступа",
+  "agentControlAccountPlan": "Подписка",
+  "agentControlTasks": "Фоновые задачи",
+  "agentContextMessages": "Сообщения"
+}

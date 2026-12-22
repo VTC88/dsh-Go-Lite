@@ -1246,7 +1246,7 @@ class L10nEn extends L10n {
   String get activityTraceOutputLimit => 'Output limit reached';
 
   @override
-  String get activityTraceEngineRestarted => 'Interrupted by engine restart';
+  String get activityTraceEngineRestarted => 'Turn interrupted';
 
   @override
   String get activityTraceBlocked => 'Blocked';
@@ -1789,6 +1789,100 @@ class L10nEn extends L10n {
 
   @override
   String get modelChannelRemove => 'Delete channel';
+
+  @override
+  String get agentBackendGroup => 'Agent engine';
+
+  @override
+  String get agentBackendDsh => 'DSH';
+
+  @override
+  String get agentBackendDetectFailed => 'Couldn\'t check; tap to retry';
+
+  @override
+  String get agentOpenTimeout => 'The host hasn\'t answered; try again in a moment';
+
+  @override
+  String get agentScanRescan => 'Rescan';
+
+  @override
+  String get agentScanRescanning => 'Scanning…';
+
+  @override
+  String get agentScanCliGroup => 'CLI and path';
+
+  @override
+  String get agentScanExecutablePath => 'Executable path';
+
+  @override
+  String get agentScanSourceOverride => 'Custom path';
+
+  @override
+  String get agentScanSourceEnv => 'Environment';
+
+  @override
+  String get agentScanSourceNative => 'Native install';
+
+  @override
+  String get agentScanOffPathHint =>
+      'Found in a standard tool folder outside your terminal PATH. DSH Go can still run it directly.';
+
+  @override
+  String get agentScanCustomPath => 'Custom CLI path';
+
+  @override
+  String get agentScanAutoDetect => 'Auto-detect';
+
+  @override
+  String get agentScanCustomPathHint => 'Enter the full path to the executable. Leave empty to restore auto-detection.';
+
+  @override
+  String get agentScanBrowseFile => 'Browse';
+
+  @override
+  String get agentScanSaveAndCheck => 'Save and check';
+
+  @override
+  String get agentScanResetAuto => 'Reset to auto-detect';
+
+  @override
+  String get agentScanPathSaved => 'CLI path updated';
+
+  @override
+  String get agentScanPathReset => 'Restored auto-detection';
+
+  @override
+  String get agentScanManualConfig => 'Configure engine path';
+
+  @override
+  String get agentWslTitle => 'WSL';
+
+  @override
+  String get agentWslScanToggle => 'Scan CLIs in WSL';
+
+  @override
+  String get agentWslNoAutoWake =>
+      'Only running distros are scanned. Sleeping distros show their last snapshot and won\'t be woken automatically.';
+
+  @override
+  String get agentWslRunning => 'Running';
+
+  @override
+  String get agentWslAsleep => 'Asleep · cached';
+
+  @override
+  String get agentWslNoClis => 'No agent CLIs found';
+
+  @override
+  String get agentWslNoDistros => 'No WSL distributions found';
+
+  @override
+  String get agentWslFoundIn => 'Found in WSL';
+
+  @override
+  String agentWslToggleFailed(String detail) {
+    return 'Couldn\'t update WSL scan: $detail';
+  }
 
   @override
   String get channelActions => 'More actions';
@@ -4803,13 +4897,22 @@ class L10nEn extends L10n {
   String get chatDeepSeekKeyMissing => 'No DeepSeek API key yet';
 
   @override
+  String get chatStillOnApiKeyChannel => 'This chat still runs on an API key channel';
+
+  @override
+  String get chatUseDeepSeekAccount => 'Use DeepSeek account';
+
+  @override
+  String get chatMovedToDeepSeekAccount => 'No API key; moved to your DeepSeek account';
+
+  @override
   String get chatOutputLimitReached => 'Output limit reached';
 
   @override
   String get chatTurnBlocked => 'This turn was blocked';
 
   @override
-  String get chatTurnEngineRestarted => 'The engine restarted, interrupting this turn';
+  String get chatTurnEngineRestarted => 'This turn was interrupted, or is still running in another engine process';
 
   @override
   String get chatSignInAgain => 'Sign in again';
@@ -5953,7 +6056,7 @@ class L10nEn extends L10n {
       'Computers with DSH Go for desktop: scan the pairing code it shows. No account or SSH needed.';
 
   @override
-  String get computerPairEntry => 'Pair a computer by scanning';
+  String get computerPairEntry => 'Scan QR to connect computer';
 
   @override
   String get computerPairSubtitle => 'Scan the code DSH Go shows on the computer, or paste its pairing link';
@@ -5994,6 +6097,83 @@ class L10nEn extends L10n {
   String get computerRename => 'Name';
 
   @override
+  String get computerScanConnectSubtitle => 'Automatically detects DSH Go desktop & DSH Remote QR codes';
+
+  @override
+  String computerErrRelayAuth(String name) {
+    return 'The relay rejected the access token for $name. Check the token and pair again.';
+  }
+
+  @override
+  String computerErrRelayBusy(String name) {
+    return 'The relay for $name is busy. Try again shortly.';
+  }
+
+  @override
+  String get computerPairRelay => 'Relay';
+
+  @override
+  String get computerPairRelayTokenTitle => 'Relay access token required';
+
+  @override
+  String get computerPairRelayTokenBody =>
+      'This self-hosted relay requires an access token. Enter it to continue pairing; it is stored only in this device\'s secure storage.';
+
+  @override
+  String get computerPairRelayTokenHint => 'Enter relay access token';
+
+  @override
+  String get computerPairRelayTokenSubmit => 'Continue pairing';
+
+  @override
+  String get computerPairErrRelayAuthInvalid => 'Invalid relay access token. Check it and try again.';
+
+  @override
+  String get computerPairErrRelayBusy => 'The relay is currently busy. Please try again shortly.';
+
+  @override
+  String get computerPairErrRelayUnreachable =>
+      'Cannot reach this computer. Make sure it is online and the relay is reachable.';
+
+  @override
+  String get computerRelayUrlLabel => 'Self-hosted relay URL (optional)';
+
+  @override
+  String get computerRelayUrlHelp => 'Leave blank for LAN only — no sign-in, independent of DSH Remote';
+
+  @override
+  String get computerRelayTokenLabel => 'Relay access token (optional)';
+
+  @override
+  String get computerScopeLanOnly => 'LAN only';
+
+  @override
+  String get computerScopeCrossNetwork => 'Cross-network';
+
+  @override
+  String get computerScopeRelay => 'Self-hosted relay';
+
+  @override
+  String get computerPairScope => 'Scope';
+
+  @override
+  String get computerPairLanOnlyHint =>
+      'This QR code works on the same LAN only. For cellular or remote access, enable Self-hosted relay (no login) or sign in to DSH Remote under Devices on your computer.';
+
+  @override
+  String get computerPairRelayCrossNetHint =>
+      'Connects directly on the same LAN and switches automatically to your encrypted self-hosted relay away from home.';
+
+  @override
+  String get computerSectionLanOnlyFooter =>
+      'Computers marked LAN only need the same Wi-Fi as this phone. For remote access, enable Self-hosted relay (no login) or DSH Remote under Devices on your computer, or edit the relay URL on the right.';
+
+  @override
+  String computerPairedLanOnlyNotice(String name) {
+    return 'Connected to “$name” (LAN only) · Enable Self-hosted relay or DSH Remote on the computer for remote access';
+  }
+
+  @override
   String get desktopChats => 'Chats';
 
   @override
@@ -6028,6 +6208,50 @@ class L10nEn extends L10n {
 
   @override
   String get desktopStart => 'Start';
+
+  @override
+  String get desktopThisComputer => 'This computer';
+
+  @override
+  String get desktopCloseToTray => 'Minimize to tray on close';
+
+  @override
+  String get desktopCloseToTrayHint => 'Keep the host running in the tray; turn off to quit when closing the window';
+
+  @override
+  String get desktopFoldersNotSupported => 'Folders can\'t be attached directly';
+
+  @override
+  String get desktopAutoStart => 'Start on sign-in';
+
+  @override
+  String get desktopAutoStartHint => 'Launch minimized to the system tray at Windows sign-in so this host stays ready';
+
+  @override
+  String get desktopReopenWizard => 'Reopen setup wizard';
+
+  @override
+  String get desktopReopenWizardHint =>
+      'Walk through local agents, preferences, phone pairing, and firewall setup again';
+
+  @override
+  String get desktopRelayUrlHint => 'https://relay.example.com';
+
+  @override
+  String get desktopRelayInvalidUrl =>
+      'Enter a valid https:// relay URL (http:// is allowed only for local/private hosts)';
+
+  @override
+  String get desktopRelayTokenHint => 'Only if the relay requires RELAY_TOKEN';
+
+  @override
+  String get desktopRelayTokenKeepHint => 'Configured — leave blank to keep';
+
+  @override
+  String get desktopRelayTokenClear => 'Clear token';
+
+  @override
+  String get desktopRelayTokenWillClear => 'Token will be cleared on save';
 
   @override
   String get desktopWindowTrayQuit => 'Quit';
@@ -9362,6 +9586,9 @@ class L10nEn extends L10n {
   String get hiveMsgTaskYours => 'yours';
 
   @override
+  String get hiveTitle => 'Hive';
+
+  @override
   String get hostDetailsConnectionType => 'Connection type';
 
   @override
@@ -10658,6 +10885,18 @@ class L10nEn extends L10n {
 
   @override
   String get localeEn => 'English';
+
+  @override
+  String get localeJa => '日本語';
+
+  @override
+  String get localeRu => 'Русский';
+
+  @override
+  String get localeEs => 'Español';
+
+  @override
+  String get localeKo => '한국어';
 
   @override
   String get localEnvChooseTitle => 'Where should DSH run?';
@@ -12083,6 +12322,251 @@ class L10nEn extends L10n {
 
   @override
   String get modeStartup => 'Open on launch';
+
+  @override
+  String get plugslotsSurfaceSettingsItems => 'Settings items';
+
+  @override
+  String get plugslotsSurfaceChatHeaderActions => 'Chat header buttons';
+
+  @override
+  String get plugslotsSurfaceEmptyStateStarters => 'New-chat starters';
+
+  @override
+  String get plugslotsSurfaceQuickPanelEntries => 'Quick panel entries';
+
+  @override
+  String get plugslotsSurfaceDrawerShortcuts => 'Drawer shortcuts';
+
+  @override
+  String get plugslotsSurfaceDrawerSessionBadge => 'Session list badges';
+
+  @override
+  String get plugslotsSurfaceOverviewCards => 'Overview cards';
+
+  @override
+  String get plugslotsSurfaceFilesActions => 'File actions';
+
+  @override
+  String get plugslotsSurfaceDiffActions => 'Diff actions';
+
+  @override
+  String get plugslotsSurfaceArtifactsActions => 'Artifact actions';
+
+  @override
+  String get plugslotsSurfaceTerminalToolbar => 'Terminal toolbar';
+
+  @override
+  String get plugslotsSurfaceComposerCommands => 'Slash commands';
+
+  @override
+  String get plugslotsSurfaceComposerMentions => '@ mention sources';
+
+  @override
+  String get plugslotsSurfaceMessageFences => 'Message view blocks';
+
+  @override
+  String get plugslotsSurfaceComposerDocks => 'Composer docks';
+
+  @override
+  String get plugslotsSurfaceThemes => 'Themes';
+
+  @override
+  String get plugslotsSurfaceCanvases => 'Offline canvases';
+
+  @override
+  String plugslotsPluginSource(String plugin) {
+    return 'From $plugin';
+  }
+
+  @override
+  String get plugslotsMoreSettings => 'More plugin settings';
+
+  @override
+  String get plugslotsHeaderMore => 'More plugin actions';
+
+  @override
+  String get plugslotsQuickPanelSection => 'Plugin shortcuts';
+
+  @override
+  String get plugslotsDrawerShortcuts => 'Plugin shortcuts';
+
+  @override
+  String get plugslotsTerminalToolbar => 'Plugin commands';
+
+  @override
+  String get plugslotsTerminalRunConfirmTitle => 'Run command in terminal?';
+
+  @override
+  String plugslotsTerminalRunConfirmBody(String plugin, String cwd, String command) {
+    return '$plugin wants to run in $cwd:\n$command';
+  }
+
+  @override
+  String get plugslotsTerminalRunAction => 'Run';
+
+  @override
+  String get plugslotsFilesActions => 'Plugin file actions';
+
+  @override
+  String get plugslotsDiffActions => 'Plugin diff actions';
+
+  @override
+  String get plugslotsArtifactsActions => 'Plugin artifact actions';
+
+  @override
+  String plugslotsWantsDiff(String plugin) {
+    return '$plugin wants to read this diff';
+  }
+
+  @override
+  String plugslotsFenceExpand(String plugin) {
+    return 'Expand $plugin view';
+  }
+
+  @override
+  String get plugslotsFenceSource => 'View source';
+
+  @override
+  String get plugslotsFenceLoading => 'Loading plugin view…';
+
+  @override
+  String get plugslotsDockPin => 'Pin dock bar';
+
+  @override
+  String get plugslotsHeaderPin => 'Pin header button';
+
+  @override
+  String get plugslotsDrawerPin => 'Pin drawer shortcut';
+
+  @override
+  String plugslotsPinLimit(int max) {
+    return 'At most $max pinned items here';
+  }
+
+  @override
+  String get plugslotsExternalAgentHint => 'Using plugins from the active host bridge';
+
+  @override
+  String plugslotsAttachFailed(String plugin) {
+    return 'Could not attach file from $plugin';
+  }
+
+  @override
+  String plugslotsAttachLimit(int count) {
+    return 'Up to $count files at once, 8 MiB each';
+  }
+
+  @override
+  String get plugslotsPromptSubmit => 'OK';
+
+  @override
+  String get plugslotsPromptCancel => 'Cancel';
+
+  @override
+  String get plugslotsBeforeSendSwitch => 'Check messages before sending';
+
+  @override
+  String get plugslotsBeforeSendSubtitle => 'Allow reviewing or modifying drafts before sending (off by default)';
+
+  @override
+  String plugslotsBeforeSendBlocked(String plugin, String warning) {
+    return '$plugin blocked sending: $warning';
+  }
+
+  @override
+  String get plugslotsBeforeSendSendAnyway => 'Ignore and send';
+
+  @override
+  String plugslotsBeforeSendConfirmTitle(String plugin) {
+    return 'Before-send check from $plugin';
+  }
+
+  @override
+  String get plugslotsBeforeSendUseModified => 'Use changes and send';
+
+  @override
+  String get plugslotsBeforeSendSendOriginal => 'Send original';
+
+  @override
+  String plugslotsBeforeSendModifiedToast(String plugin) {
+    return '$plugin updated your draft; review before sending';
+  }
+
+  @override
+  String get plugslotsClearData => 'Clear plugin data';
+
+  @override
+  String get plugslotsClearDataDone => 'Plugin data cleared';
+
+  @override
+  String get plugslotsThemesSection => 'Plugin themes';
+
+  @override
+  String get plugslotsThemesEmpty => 'No plugin themes installed';
+
+  @override
+  String get plugslotsThemePreview => 'Preview';
+
+  @override
+  String get plugslotsThemeApply => 'Apply theme';
+
+  @override
+  String get plugslotsThemeSafeModeFallback => 'Plugin themes are paused in safe mode';
+
+  @override
+  String get plugslotsThemeUnavailableFallback => 'Plugin theme unavailable; restored default look';
+
+  @override
+  String get plugslotsCanvasLoading => 'Loading plugin canvas…';
+
+  @override
+  String get plugslotsCanvasUnavailable => 'Plugin canvas is not supported on this platform';
+
+  @override
+  String get plugslotsCanvasFallbackAction => 'Open native panel';
+
+  @override
+  String get plugslotsCanvasCrashed => 'Plugin canvas stopped responding';
+
+  @override
+  String plugslotsCanvasCircuitOpen(String plugin) {
+    return '$plugin canvas failed repeatedly and is paused';
+  }
+
+  @override
+  String get plugslotsCanvasOffline => 'Cannot load plugin canvas assets right now';
+
+  @override
+  String plugslotsCanvasOpenLinkTitle(String host) {
+    return 'Open external link $host?';
+  }
+
+  @override
+  String get plugslotsCanvasRetry => 'Reload';
+
+  @override
+  String get marketFlagBeforeSend => 'Checks messages before sending';
+
+  @override
+  String get marketFlagBeforeSendBody =>
+      'Declares a before-send hook that can inspect or modify drafts after you explicitly enable it';
+
+  @override
+  String get marketFlagCanvas => 'Offline sandbox canvas';
+
+  @override
+  String get marketFlagCanvasBody =>
+      'Includes a custom local canvas view with bundled static assets and no network access';
+
+  @override
+  String get marketFeatureNativeCanvas => 'Offline canvas';
+
+  @override
+  String get marketFeatureNativeTheme => 'Themes';
+
+  @override
+  String get marketFeatureNativeHooks => 'Lifecycle hooks';
 
   @override
   String get nearbyThisChat => 'This chat';
@@ -16904,10 +17388,13 @@ class L10nEn extends L10n {
   String get remoteDshMode => 'Instance management';
 
   @override
-  String get remoteManaged => 'Managed';
+  String get remoteManaged => 'Managed DSH';
 
   @override
-  String get remoteAttachOnly => 'Attach only';
+  String get remoteAttachOnly => 'Existing DSH';
+
+  @override
+  String get remoteAgentsOnly => 'Agents only';
 
   @override
   String get remoteManagedHelp =>
@@ -16916,6 +17403,9 @@ class L10nEn extends L10n {
   @override
   String get remoteAttachOnlyHelp =>
       'Forwards to a fixed port on remote 127.0.0.1 only—never starts, stops, or restarts DSH.';
+
+  @override
+  String get remoteAgentsOnlyConnected => 'Connected over SSH (agents only)';
 
   @override
   String get remoteDshPort => 'Remote DSH port';
@@ -17334,10 +17824,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get remoteRelaySwitchWarning =>
-      'DSH Remote connects to one host at a time. Switching disconnects the previous host.';
-
-  @override
   String get remoteConnectComputer => 'Connect a computer or server';
 
   @override
@@ -17384,7 +17870,7 @@ class L10nEn extends L10n {
   String get remoteSshHosts => 'SSH hosts';
 
   @override
-  String get remoteSshRequirements => 'Host needs SSH enabled and DSH installed';
+  String get remoteSshRequirements => 'Requires SSH on the host — supports Agent-only (no DSH) or full DSH';
 
   @override
   String get remoteAddSshHost => 'Add SSH host';
@@ -17449,9 +17935,6 @@ class L10nEn extends L10n {
   String get remoteErrRefreshHosts => 'Couldn’t refresh host list';
 
   @override
-  String get remoteSwitchWarning => 'Connects to one host at a time. Switching disconnects the previous host.';
-
-  @override
   String remoteHostOfflineHint(String name) {
     return '“$name” is offline. Start DSH on that computer and try again.';
   }
@@ -17482,7 +17965,7 @@ class L10nEn extends L10n {
   String get remoteRelaySignInTitle => 'Sign in to DSH Remote';
 
   @override
-  String get remoteRelaySignInHelp => 'No network setup. End-to-end encrypted connection.';
+  String get remoteRelaySignInHelp => 'Sync multiple computers across networks with a DSH Remote account (optional)';
 
   @override
   String get remoteBrowserSignIn => 'Sign in in browser';
@@ -17589,6 +18072,18 @@ class L10nEn extends L10n {
 
   @override
   String get remotePrivateKey => 'Private key';
+
+  @override
+  String get remotePrivateKeySavedKeep => 'Private key saved (leave empty to keep)';
+
+  @override
+  String get remotePasswordSavedKeep => 'Password saved (leave empty to keep)';
+
+  @override
+  String get remotePassphraseSavedKeep => 'Passphrase saved (leave empty to keep)';
+
+  @override
+  String get remoteAttachTokenSavedKeep => 'Launch token saved (leave empty to keep)';
 
   @override
   String get remoteShow => 'Show';
@@ -17811,6 +18306,9 @@ class L10nEn extends L10n {
 
   @override
   String get remoteDirectoryErrUnavailable => 'This host can’t browse folders here';
+
+  @override
+  String get remoteDirectorySystemPicker => 'Choose in a system window';
 
   @override
   String get remoteWorkspaceErrUnsupported => 'This host doesn’t support this action';
@@ -18319,14 +18817,48 @@ class L10nEn extends L10n {
   String get execHostErrUnavailable => 'Couldn’t reach this computer';
 
   @override
+  String get remoteSshConnectionMode => 'Connection mode';
+
+  @override
+  String get remoteSshModeAgentHostHelp =>
+      'No DSH needed — requires Node 22+ on the host; manages agents automatically and can join Hive';
+
+  @override
+  String get remoteSshAgentHostFooter =>
+      'Only requires Node 22+ on the host — installs the lightweight agent host on first connect.';
+
+  @override
+  String get remoteSshJoinHive => 'Join Hive automatically';
+
+  @override
+  String get remoteSshJoinHiveHelp => 'Schedule this host’s agents in Hive directly without switching hosts';
+
+  @override
+  String get remoteRemoveHost => 'Remove host';
+
+  @override
+  String remoteRemoveHostTitle(String name) {
+    return 'Remove “$name”?';
+  }
+
+  @override
+  String get remoteRemoveHostBody =>
+      'This revokes authorization between this device and the host without affecting other devices on your account. You can re-pair or sign in again later.';
+
+  @override
+  String remoteHostRemoved(String name) {
+    return 'Removed “$name”';
+  }
+
+  @override
+  String get remoteErrRemoveHostUnsupported =>
+      'This server does not support removing hosts directly yet. Manage it in the web console.';
+
+  @override
+  String get remoteOpenConsoleShort => 'Web console';
+
+  @override
   String get remotePairEntry => 'Pair a computer by scanning';
-
-  @override
-  String get remotePairEntryHint =>
-      'Scan the QR code in your computer’s Remote plugin. No Remote account needed (sign in to DeepSeek first).';
-
-  @override
-  String get remotePairAddComputer => 'Add a computer by scanning';
 
   @override
   String get remotePairTitle => 'Pair a computer';
@@ -18646,6 +19178,163 @@ class L10nEn extends L10n {
   @override
   String get askAiQuestionRemote =>
       'How do I connect my own computer or server, and how is that different from this phone?';
+
+  @override
+  String get rootTerminalTitle => 'Root terminal';
+
+  @override
+  String get rootTerminalRevokedTitle => 'Root access was revoked';
+
+  @override
+  String get rootTerminalRevokedBody =>
+      'The Root plugin was turned off or removed, or the engine entered safe mode, so every Root process has ended. Turn the Root plugin back on to open it again.';
+
+  @override
+  String get rootTerminalDenied => 'The root manager denied access';
+
+  @override
+  String get rootSettingsTitle => 'Root access';
+
+  @override
+  String get rootSettingsProviders => 'Unlocked by';
+
+  @override
+  String get rootSettingsAuthorized => 'Root grant';
+
+  @override
+  String get rootSettingsAuthorizedYes => 'Granted';
+
+  @override
+  String get rootSettingsAuthorizedNo => 'Not granted';
+
+  @override
+  String get rootSettingsAuthorizedDone => 'Root access granted';
+
+  @override
+  String get rootSettingsActivePty => 'Running Root terminals';
+
+  @override
+  String get rootSettingsPolicy => 'Confirming plugin requests';
+
+  @override
+  String get rootPolicyAskEveryTime => 'Ask every time';
+
+  @override
+  String get rootPolicyAskForWrites => 'Ask only for writes and commands';
+
+  @override
+  String get rootPolicyTimedSession => 'Don\'t ask for 15 minutes';
+
+  @override
+  String rootPolicyTimedSessionUntil(String time) {
+    return 'Not asking until $time; locking the screen ends it';
+  }
+
+  @override
+  String get rootSettingsBridge => 'Let plugins make Root requests';
+
+  @override
+  String get rootSettingsBridgeHint =>
+      'When off, plugins can\'t send any Root request. When on, each request is still confirmed as set above.';
+
+  @override
+  String get rootSettingsOpenTerminal => 'Open Root terminal';
+
+  @override
+  String get rootSettingsRevokeAll => 'End all Root processes';
+
+  @override
+  String get rootSettingsRevoked => 'All Root processes ended';
+
+  @override
+  String rootSettingsFailed(String code) {
+    return 'Didn\'t go through ($code)';
+  }
+
+  @override
+  String get rootAuthorizeRiskTitle => 'Give DSH Go Root access?';
+
+  @override
+  String get rootAuthorizeRiskBody =>
+      'Your root manager will ask next. Once granted, enabled Root plugins can read and write system files and run commands as UID 0, still confirmed the way you set.';
+
+  @override
+  String get rootAuthorizeRiskAction => 'Allow Root';
+
+  @override
+  String get rootPolicyRiskTitle => 'Loosen confirmation for Root requests?';
+
+  @override
+  String get rootPolicyRiskBody =>
+      'Some Root actions from plugins will no longer ask you one by one. A mistake could break the system or leak data. You can switch back to asking every time whenever you like.';
+
+  @override
+  String get rootPolicyRiskAction => 'Loosen confirmation';
+
+  @override
+  String get rootTerminalRiskTitle => 'Open the Root terminal?';
+
+  @override
+  String get rootTerminalRiskBody =>
+      'This is this phone\'s UID 0 terminal, outside any sandbox. Every command acts on the system directly and could stop the phone from booting.';
+
+  @override
+  String get rootTerminalRiskAction => 'Open Root terminal';
+
+  @override
+  String get androidShellRootRiskTitle => 'Let AI Shell run commands as Root?';
+
+  @override
+  String get androidShellRootRiskBody =>
+      'Commands the AI starts will run as UID 0 and can change any system file. Each one still needs your confirmation; read it before you confirm.';
+
+  @override
+  String get androidShellRootRiskAction => 'Use Root';
+
+  @override
+  String get selfUpdateRootRiskTitle => 'Install the update silently with Root?';
+
+  @override
+  String get selfUpdateRootRiskBody =>
+      'This signature-checked update will be installed directly as UID 0, without the system\'s install prompt. Your root manager may ask first.';
+
+  @override
+  String get selfUpdateRootRiskAction => 'Install with Root';
+
+  @override
+  String get androidShellRootBackend => 'Root';
+
+  @override
+  String get androidShellErrorRootPluginRequired =>
+      'The Root plugin was turned off or removed. Turn it back on, or switch back to Shizuku / ADB.';
+
+  @override
+  String get androidShellErrorRootCancelled => 'Root access was cancelled';
+
+  @override
+  String get androidShellErrorRootStartFailed =>
+      'The Root channel didn\'t start; check that the root manager granted access';
+
+  @override
+  String get androidShellRootHint =>
+      'The Root backend runs commands as UID 0, each still confirmed; it\'s available only while a Root plugin is enabled.';
+
+  @override
+  String get androidShellConnectRoot => 'Connect the Root channel';
+
+  @override
+  String get androidShellRootAvailable => 'Root plugin enabled';
+
+  @override
+  String get selfUpdateRoot => 'Root';
+
+  @override
+  String get selfUpdateSecurityNoteRoot =>
+      'Every route is bound by signing and the system\'s security policy, and none promises to skip scans. The Root route comes from an enabled Root plugin; a failure never switches routes on its own.';
+
+  @override
+  String get selfUpdateRootHint =>
+      'Installs only verified updates of this app, as UID 0. Your root manager may ask for access.';
 
   @override
   String get phoneRuntimeUpgradeBase =>
@@ -20788,7 +21477,7 @@ class L10nEn extends L10n {
   String get stateAlertTurnBlocked => 'This turn was blocked';
 
   @override
-  String get stateAlertEngineRestarted => 'Interrupted · Engine restarted';
+  String get stateAlertEngineRestarted => 'Interrupted · Turn did not finish';
 
   @override
   String get stateAlertMissingKey => 'Error · No API key set';

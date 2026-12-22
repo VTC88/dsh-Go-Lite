@@ -1,0 +1,9 @@
+{
+  "tavernPacks": "플레이 팩",
+  "tavernPackUnsaved": "저장되지 않음",
+  "tavernPackRestore": "복원",
+  "tavernPackRemoveBinding": "제거",
+  "tavernPackVersion": "버전",
+  "tavernPackPreview": "조합 미리보기",
+  "tavernPackExportFindings": "미리보기 결과"
+}

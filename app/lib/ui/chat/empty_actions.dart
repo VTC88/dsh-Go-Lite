@@ -360,6 +360,15 @@ class SuggestionCard extends StatelessWidget {
                             style: theme.textTheme.bodySmall?.copyWith(color: dsh.textTertiary),
                           ),
                         ],
+                        if (suggestion.source case final source?) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            context.l10n.plugslotsPluginSource(source),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(color: dsh.textTertiary),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -434,7 +443,7 @@ class SuggestionCards extends StatelessWidget {
                 suggestion: s,
                 enabled: enabled,
                 showDetail: showDetails,
-                onTap: () => onSuggestion(s),
+                onTap: () => s.onTap != null ? s.onTap!() : onSuggestion(s),
               ),
             ),
           );

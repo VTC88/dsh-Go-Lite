@@ -1,0 +1,22 @@
+{
+  "hiveTitle": "하이브",
+  "hiveYou": "나",
+  "hiveNewRoomStart": "시작",
+  "hiveNewChatWith": "새 채팅",
+  "hiveFilesFiles": "파일",
+  "roomMembersTitle": "멤버",
+  "hiveAskAllow": "허용",
+  "hiveAskAlways": "항상 허용",
+  "hiveAskDeny": "거부",
+  "hiveModeAuto": "자동 편집",
+  "hiveNewRoomPermissions": "멤버별 권한",
+  "hiveClose": "닫기",
+  "hiveConnected": "연결됨",
+  "roomBoard": "작업 보드",
+  "roomSideTasks": "작업",
+  "roomSideSaid": "메시지",
+  "roomSideFolder": "작업 폴더",
+  "roomDigestProgress": "진행 상황",
+  "hiveMsgCompletedTask": "완료함",
+  "hiveMsgTaskYours": "진행 중"
+}

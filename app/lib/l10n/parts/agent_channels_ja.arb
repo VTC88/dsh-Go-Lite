@@ -1,0 +1,11 @@
+{
+  "channelActions": "その他の操作",
+  "channelEdit": "編集",
+  "channelProbeTitle": "接続テスト",
+  "channelProbeOk": "接続正常",
+  "channelCurrent": "現在のチャンネル",
+  "channelPreset": "クイックプリセット",
+  "channelModelsFetch": "モデルを取得",
+  "channelSlotSubagent": "サブエージェント",
+  "channelAuthAuto": "自動"
+}

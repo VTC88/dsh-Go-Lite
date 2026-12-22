@@ -1,0 +1,8 @@
+{
+  "agentSlashDetailsLabel": "Подробности",
+  "agentCmdUsage": "Лимиты",
+  "agentCmdAgents": "Субагенты",
+  "agentCmdTodos": "Задачи",
+  "agentCmdPlugin": "Плагины",
+  "agentCmdUndo": "Отменить"
+}

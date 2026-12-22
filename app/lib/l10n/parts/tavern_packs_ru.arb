@@ -1,0 +1,9 @@
+{
+  "tavernPacks": "Игровые пакеты",
+  "tavernPackUnsaved": "Не сохранено",
+  "tavernPackRestore": "Восстановить",
+  "tavernPackRemoveBinding": "Убрать",
+  "tavernPackVersion": "Версия",
+  "tavernPackPreview": "Предпросмотр сборки",
+  "tavernPackExportFindings": "Предпросмотр"
+}

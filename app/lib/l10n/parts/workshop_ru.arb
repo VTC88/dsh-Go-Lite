@@ -1,0 +1,12 @@
+{
+  "workshopSignInPreparing": "Получение кода от GitHub…",
+  "workshopSignInSteps": "Введите этот код на странице подтверждения GitHub, разрешите доступ и вернитесь сюда.",
+  "workshopSignInOpen": "Скопировать и открыть GitHub",
+  "workshopSignInCopied": "Код скопирован",
+  "workshopSignInWaiting": "Ожидание подтверждения в GitHub…",
+  "workshopSignInExpired": "Срок действия кода истёк.",
+  "workshopSignInDenied": "Вы отменили авторизацию в GitHub.",
+  "workshopSignInNetwork": "Не удалось связаться с GitHub. Проверьте сеть и попробуйте снова.",
+  "workshopSignInUnconfigured": "В этой Мастерской вход через GitHub ещё не настроен.",
+  "workshopSignInAgain": "Получить новый код"
+}

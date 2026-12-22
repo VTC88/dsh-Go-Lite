@@ -1,0 +1,7 @@
+{
+  "agentControlModel": "Modelo",
+  "agentControlMode": "Permisos",
+  "agentControlAccountPlan": "Plan",
+  "agentControlTasks": "Tareas en segundo plano",
+  "agentContextMessages": "Mensajes"
+}

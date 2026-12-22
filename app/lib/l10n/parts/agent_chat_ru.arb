@@ -1,0 +1,16 @@
+{
+  "agentPlanOpen": "Ожидает подтверждения",
+  "agentGoalPause": "Пауза",
+  "agentMcpReconnect": "Переподключить",
+  "agentMcpEnable": "Включить",
+  "agentContextTools": "Инструменты",
+  "agentContextDetail": "Подробнее",
+  "agentAuthSubmit": "Отправить",
+  "agentLaneTitle": "Субагент",
+  "agentLaneRunning": "Выполняется",
+  "agentLaneDone": "Готово",
+  "agentLaneFailed": "Ошибка",
+  "agentLaneUnknown": "Не запущено",
+  "agentSlashClearLabel": "Очистить",
+  "agentSlashLoginLabel": "Войти"
+}

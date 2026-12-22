@@ -1,0 +1,13 @@
+{
+  "agentSettingsSignIn": "로그인",
+  "agentSettingsUpdate": "업데이트",
+  "agentSettingsInstall": "설치",
+  "agentSignInDetails": "상세 정보",
+  "agentModePlan": "계획 모드",
+  "agentModeReadOnly": "읽기 전용",
+  "agentModeAuto": "자동",
+  "agentModeFullAccess": "전체 접근",
+  "agentLiveWaiting": "확인 대기 중",
+  "terminalOpenFailed": "지금은 터미널을 열 수 없어요",
+  "terminalCommandHint": "이 채팅의 폴더에서 터미널 열기"
+}

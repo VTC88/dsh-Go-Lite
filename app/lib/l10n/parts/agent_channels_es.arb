@@ -1,0 +1,11 @@
+{
+  "channelActions": "Más acciones",
+  "channelEdit": "Editar",
+  "channelProbeTitle": "Probar conexión",
+  "channelProbeOk": "Conectado",
+  "channelCurrent": "Canal actual",
+  "channelPreset": "Preajustes",
+  "channelModelsFetch": "Obtener modelos",
+  "channelSlotSubagent": "Subagente",
+  "channelAuthAuto": "Automática"
+}

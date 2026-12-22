@@ -1,0 +1,20 @@
+{
+  "linuxTitle": "Linux環境",
+  "linuxSwitch": "Linuxを有効にする",
+  "linuxStatus": "状態",
+  "linuxStateOn": "オン",
+  "linuxStateOff": "オフ",
+  "linuxStateFailed": "エラー",
+  "linuxStageBoot": "起動",
+  "linuxReopenApp": "アプリを開き直す",
+  "linuxReinstall": "Linuxを再インストール",
+  "linuxProxyTitle": "ネットワークプロキシ",
+  "linuxProxyMode": "方式",
+  "linuxProxyInherit": "アプリに従う",
+  "linuxProxyDirect": "プロキシなし",
+  "linuxProxyManual": "手動",
+  "linuxProxyHttp": "HTTPプロキシ",
+  "linuxProxyHttps": "HTTPSプロキシ",
+  "linuxProxyNoProxy": "プロキシ除外アドレス",
+  "linuxProxySameAsHttp": "HTTPと同じ"
+}

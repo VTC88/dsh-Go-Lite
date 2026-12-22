@@ -1,0 +1,22 @@
+{
+  "hiveTitle": "Улей",
+  "hiveYou": "Вы",
+  "hiveNewRoomStart": "Начать",
+  "hiveNewChatWith": "Новый чат",
+  "hiveFilesFiles": "Файлы",
+  "roomMembersTitle": "Участники",
+  "hiveAskAllow": "Разрешить",
+  "hiveAskAlways": "Разрешать всегда",
+  "hiveAskDeny": "Отклонить",
+  "hiveModeAuto": "Авто",
+  "hiveNewRoomPermissions": "Права участников",
+  "hiveClose": "Закрыть",
+  "hiveConnected": "Подключено",
+  "roomBoard": "Задачи",
+  "roomSideTasks": "Задачи",
+  "roomSideSaid": "Сообщения",
+  "roomSideFolder": "Рабочая папка",
+  "roomDigestProgress": "Прогресс",
+  "hiveMsgCompletedTask": "завершил",
+  "hiveMsgTaskYours": "ваша"
+}

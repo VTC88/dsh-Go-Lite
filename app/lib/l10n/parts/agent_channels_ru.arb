@@ -1,0 +1,11 @@
+{
+  "channelActions": "Другие действия",
+  "channelEdit": "Изменить",
+  "channelProbeTitle": "Проверка соединения",
+  "channelProbeOk": "Соединение установлено",
+  "channelCurrent": "Текущий канал",
+  "channelPreset": "Быстрые пресеты",
+  "channelModelsFetch": "Загрузить модели",
+  "channelSlotSubagent": "Субагент",
+  "channelAuthAuto": "Авто"
+}

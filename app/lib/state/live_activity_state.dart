@@ -41,7 +41,7 @@ final livePushProvider = Provider<LivePush>((ref) {
       ? (activity?.hasActiveRuns ?? ref.watch(liveSignalsProvider.select((s) => s.runs.isNotEmpty)))
       : false;
   final accentArgb = os == 'android' ? ref.watch(accentProvider).seed.toARGB32() : null;
-  final locale = AppLocale.isEnglish ? 'en' : 'zh';
+  final locale = AppLocale.current.languageCode;
   return LivePush(
     enabled: enabled,
     activity: activity,
@@ -70,7 +70,7 @@ final iosLiveProvider = Provider<IosLive>((ref) {
     tint: accent.seed.toARGB32(),
     tintDark: accent.seedDark.toARGB32(),
     canStop: false,
-    locale: AppLocale.isEnglish ? 'en' : 'zh',
+    locale: AppLocale.current.languageCode,
   );
 });
 

@@ -1,0 +1,8 @@
+{
+  "agentSlashDetailsLabel": "詳細",
+  "agentCmdUsage": "使用量",
+  "agentCmdAgents": "サブエージェント",
+  "agentCmdTodos": "To-Do",
+  "agentCmdPlugin": "プラグイン",
+  "agentCmdUndo": "元に戻す"
+}

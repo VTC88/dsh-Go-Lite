@@ -1,0 +1,12 @@
+{
+  "workshopSignInPreparing": "Obteniendo código de GitHub…",
+  "workshopSignInSteps": "Introduce este código en la página de verificación de GitHub, autoriza y vuelve aquí.",
+  "workshopSignInOpen": "Copiar y abrir GitHub",
+  "workshopSignInCopied": "Código copiado",
+  "workshopSignInWaiting": "Esperando que autorices en GitHub…",
+  "workshopSignInExpired": "El código caducó.",
+  "workshopSignInDenied": "Cancelaste la autorización en GitHub.",
+  "workshopSignInNetwork": "No se pudo conectar con GitHub. Revisa tu conexión e inténtalo de nuevo.",
+  "workshopSignInUnconfigured": "Este Taller aún no ha configurado el inicio de sesión con GitHub.",
+  "workshopSignInAgain": "Obtener otro código"
+}

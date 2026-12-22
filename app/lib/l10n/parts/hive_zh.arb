@@ -17,5 +17,6 @@
   "roomSideFolder": "工作目录",
   "roomDigestProgress": "进展",
   "hiveMsgCompletedTask": "已完成",
-  "hiveMsgTaskYours": "进行中"
+  "hiveMsgTaskYours": "进行中",
+  "hiveTitle": "蜂巢"
 }

@@ -1,0 +1,5 @@
+{
+  "agentMcpConnected": "Conectado",
+  "agentMcpFailed": "Error",
+  "agentMcpDisabled": "Desactivado"
+}

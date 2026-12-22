@@ -1,0 +1,13 @@
+{
+  "agentSettingsSignIn": "Inicio de sesión",
+  "agentSettingsUpdate": "Actualizar",
+  "agentSettingsInstall": "Instalar",
+  "agentSignInDetails": "Detalles",
+  "agentModePlan": "Modo plan",
+  "agentModeReadOnly": "Solo lectura",
+  "agentModeAuto": "Automático",
+  "agentModeFullAccess": "Acceso total",
+  "agentLiveWaiting": "Esperando tu respuesta",
+  "terminalOpenFailed": "No se puede abrir la terminal ahora",
+  "terminalCommandHint": "Abre la terminal en la carpeta de este chat"
+}

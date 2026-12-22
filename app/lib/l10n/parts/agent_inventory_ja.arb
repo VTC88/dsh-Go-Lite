@@ -1,0 +1,5 @@
+{
+  "agentMcpConnected": "接続済み",
+  "agentMcpFailed": "接続失敗",
+  "agentMcpDisabled": "オフ"
+}

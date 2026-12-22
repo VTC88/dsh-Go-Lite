@@ -1,0 +1,16 @@
+{
+  "agentPlanOpen": "承認待ち",
+  "agentGoalPause": "一時停止",
+  "agentMcpReconnect": "再接続",
+  "agentMcpEnable": "有効化",
+  "agentContextTools": "ツール",
+  "agentContextDetail": "内訳を見る",
+  "agentAuthSubmit": "送信",
+  "agentLaneTitle": "サブエージェント",
+  "agentLaneRunning": "実行中",
+  "agentLaneDone": "完了",
+  "agentLaneFailed": "失敗",
+  "agentLaneUnknown": "開始待ち",
+  "agentSlashClearLabel": "クリア",
+  "agentSlashLoginLabel": "ログイン"
+}

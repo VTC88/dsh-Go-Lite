@@ -1,0 +1,8 @@
+{
+  "agentSlashDetailsLabel": "Detalles",
+  "agentCmdUsage": "Uso",
+  "agentCmdAgents": "Subagentes",
+  "agentCmdTodos": "Pendientes",
+  "agentCmdPlugin": "Plugins",
+  "agentCmdUndo": "Deshacer"
+}

@@ -1,0 +1,12 @@
+{
+  "workshopSignInPreparing": "GitHubから認証コードを取得中…",
+  "workshopSignInSteps": "GitHubの認証ページでコードを入力して認可し、この画面に戻ってください。",
+  "workshopSignInOpen": "コピーしてGitHubを開く",
+  "workshopSignInCopied": "コードをコピーしました",
+  "workshopSignInWaiting": "GitHubでの認可を待っています…",
+  "workshopSignInExpired": "認証コードの有効期限が切れました。",
+  "workshopSignInDenied": "GitHubでの認可がキャンセルされました。",
+  "workshopSignInNetwork": "GitHubに接続できません。ネットワークを確認して再試行してください。",
+  "workshopSignInUnconfigured": "このワークショップではまだGitHubログインが設定されていません。",
+  "workshopSignInAgain": "コードを再取得"
+}

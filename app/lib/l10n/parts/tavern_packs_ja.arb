@@ -1,0 +1,9 @@
+{
+  "tavernPacks": "ゲームプレイパック",
+  "tavernPackUnsaved": "未保存",
+  "tavernPackRestore": "元に戻す",
+  "tavernPackRemoveBinding": "削除",
+  "tavernPackVersion": "バージョン",
+  "tavernPackPreview": "組み合わせをプレビュー",
+  "tavernPackExportFindings": "プレビュー結果"
+}
