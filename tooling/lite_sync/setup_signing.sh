@@ -152,12 +152,24 @@ if [[ -f "$KEYSTORE_PATH" && -f "$KEY_ENV_PATH" && $FORCE -eq 0 ]]; then
   echo "Reusing existing keystore at $KEYSTORE_PATH"
   # shellcheck disable=SC1090
   source "$KEY_ENV_PATH"
+  if [[ "$ANDROID_KEY_PASSWORD" != "$ANDROID_KEYSTORE_PASSWORD" ]]; then
+    # PKCS12 ignores a distinct -keypass and encrypts the private key with -storepass.
+    ANDROID_KEY_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+    cat > "$KEY_ENV_PATH" <<EOF
+ANDROID_KEY_ALIAS='$ANDROID_KEY_ALIAS'
+ANDROID_KEYSTORE_PASSWORD='$ANDROID_KEYSTORE_PASSWORD'
+ANDROID_KEY_PASSWORD='$ANDROID_KEY_PASSWORD'
+EOF
+    chmod 600 "$KEY_ENV_PATH"
+    echo "Aligned ANDROID_KEY_PASSWORD with ANDROID_KEYSTORE_PASSWORD in $KEY_ENV_PATH"
+  fi
 else
   if [[ -f "$KEYSTORE_PATH" && $FORCE -eq 1 ]]; then
     rm -f "$KEYSTORE_PATH" "$KEY_ENV_PATH"
   fi
+  # PKCS12 does not support separate store/key passwords; keytool ignores -keypass and uses -storepass.
   ANDROID_KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
-  ANDROID_KEY_PASSWORD="$(openssl rand -hex 16)"
+  ANDROID_KEY_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
   ANDROID_KEY_ALIAS="$KEY_ALIAS"
 
   kt_out=""
@@ -196,6 +208,15 @@ If you lose this keystore, future APKs cannot upgrade existing installs in place
 EOF
   chmod 600 "$README_PATH"
   echo "Generated new release keystore at $KEYSTORE_PATH"
+fi
+
+if [[ "$ANDROID_KEY_PASSWORD" != "$ANDROID_KEYSTORE_PASSWORD" ]]; then
+  echo "Error: ANDROID_KEY_PASSWORD must match ANDROID_KEYSTORE_PASSWORD for PKCS12 keystores." >&2
+  exit 1
+fi
+if ! "$KEYTOOL_BIN" -list -keystore "$KEYSTORE_PATH" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null; then
+  echo "Error: failed to open PKCS12 keystore $KEYSTORE_PATH with alias '$ANDROID_KEY_ALIAS'." >&2
+  exit 1
 fi
 
 # Strip all newlines from base64 output across macOS and GNU coreutils.
