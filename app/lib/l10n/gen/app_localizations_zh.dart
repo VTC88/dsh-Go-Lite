@@ -216,7 +216,7 @@ class L10nZh extends L10n {
   String get accessRestrictedTitle => '先允许受限制的设置';
 
   @override
-  String get accessRestrictedTap => '在无障碍里点一下「DSH 手机操控」，出现「受限制的设置」时点确定';
+  String get accessRestrictedTap => '在无障碍里点一下「DSH Lite 手机操控」，出现「受限制的设置」时点确定';
 
   @override
   String get accessRestrictedMenu => '在应用信息里点右上角的三个点，选「允许受限制的设置」';
@@ -225,7 +225,7 @@ class L10nZh extends L10n {
   String get accessRestrictedAdvanced => '在应用信息的「高级设置」里打开「允许受限制的设置」';
 
   @override
-  String get accessRestrictedBack => '回到无障碍，打开「DSH 手机操控」';
+  String get accessRestrictedBack => '回到无障碍，打开「DSH Lite 手机操控」';
 
   @override
   String get accessRestrictedHelp => '看图示';
@@ -5594,10 +5594,10 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get computerNoDshTitle => '这台电脑上没有 DSH。其他 Agent 和蜂巢照常可用，对话、文件这些要 DSH。';
+  String get computerNoDshTitle => '这台电脑上没有 DSH，对话和文件功能需要先安装 DSH。';
 
   @override
-  String get computerDshIdleTitle => 'DSH 还没启动。其他 Agent 和蜂巢照常可用，对话和文件要先启动它。';
+  String get computerDshIdleTitle => 'DSH 还没启动，对话和文件功能需要先启动它。';
 
   @override
   String get computerNoChatsYet => '启动 DSH 后，对话会列在这里';
@@ -11524,7 +11524,7 @@ class L10nZh extends L10n {
   String get performanceLightHint => '减少常驻效果和资源占用';
 
   @override
-  String get performanceChoiceHint => '手动选择的宠物和引擎设置优先';
+  String get performanceChoiceHint => '手动选择的引擎与动效设置优先';
 
   @override
   String get performanceCooling => '正在减少效果，降温后恢复';

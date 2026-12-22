@@ -156,7 +156,13 @@ class RefreshRateService {
     if (!pointerMoved && activeTickers <= _passiveTickers && (_passiveTickers > 0 || passiveFrame)) {
       return;
     }
-    _motionRun = timeStamp - _lastFrame <= motionGap ? _motionRun + 1 : 0;
+    if (pointerMoved) {
+      // Real touch/scroll input boosts on the first frame so drags and page transitions
+      // never spend their opening 2-3 frames at 60 Hz before switching up.
+      _motionRun = motionFrames;
+    } else {
+      _motionRun = timeStamp - _lastFrame <= motionGap ? _motionRun + 1 : 0;
+    }
     _lastFrame = timeStamp;
     if (_motionRun < motionFrames) return;
     _hold(timeStamp);

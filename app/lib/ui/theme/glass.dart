@@ -246,6 +246,7 @@ class GlassSurface extends StatelessWidget {
 }
 
 final _glassPaths = <(ShapeBorder, Rect, TextDirection?), Path>{};
+final _glassShadowClips = <(ShapeBorder, Rect, int, TextDirection?), Path>{};
 const _glassPathCacheLimit = 64;
 
 Path _cachedOuterPath(ShapeBorder shape, Rect rect, TextDirection? textDirection) {
@@ -258,6 +259,24 @@ Path _cachedOuterPath(ShapeBorder shape, Rect rect, TextDirection? textDirection
   final path = shape.getOuterPath(rect, textDirection: textDirection);
   if (_glassPaths.length >= _glassPathCacheLimit) _glassPaths.remove(_glassPaths.keys.first);
   _glassPaths[key] = path;
+  return path;
+}
+
+Path _cachedShadowClipPath(ShapeBorder shape, Rect rect, double extent, TextDirection? textDirection) {
+  final extentKey = (extent * 4).ceil();
+  final key = (shape, rect, extentKey, textDirection);
+  final cached = _glassShadowClips.remove(key);
+  if (cached != null) {
+    _glassShadowClips[key] = cached;
+    return cached;
+  }
+  final outer = rect.inflate(extentKey / 4 + 2);
+  final path = Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(outer)
+    ..addPath(_cachedOuterPath(shape, rect, textDirection), Offset.zero);
+  if (_glassShadowClips.length >= _glassPathCacheLimit) _glassShadowClips.remove(_glassShadowClips.keys.first);
+  _glassShadowClips[key] = path;
   return path;
 }
 
@@ -330,10 +349,7 @@ class _GlassShadowPainter extends CustomPainter {
     for (final s in shadows) {
       extent = math.max(extent, s.blurRadius * 2 + s.spreadRadius.abs() + s.offset.distance);
     }
-    final outside = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(rect.inflate(extent + 2))
-      ..addPath(_cachedOuterPath(shape, rect, textDirection), Offset.zero);
+    final outside = _cachedShadowClipPath(shape, rect, extent, textDirection);
     canvas.save();
     canvas.clipPath(outside);
     for (final s in shadows) {

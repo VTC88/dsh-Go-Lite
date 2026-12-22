@@ -479,7 +479,7 @@ abstract class L10n {
   /// No description provided for @accessRestrictedTap.
   ///
   /// In zh, this message translates to:
-  /// **'在无障碍里点一下「DSH 手机操控」，出现「受限制的设置」时点确定'**
+  /// **'在无障碍里点一下「DSH Lite 手机操控」，出现「受限制的设置」时点确定'**
   String get accessRestrictedTap;
 
   /// No description provided for @accessRestrictedMenu.
@@ -497,7 +497,7 @@ abstract class L10n {
   /// No description provided for @accessRestrictedBack.
   ///
   /// In zh, this message translates to:
-  /// **'回到无障碍，打开「DSH 手机操控」'**
+  /// **'回到无障碍，打开「DSH Lite 手机操控」'**
   String get accessRestrictedBack;
 
   /// No description provided for @accessRestrictedHelp.
@@ -10367,13 +10367,13 @@ abstract class L10n {
   /// No description provided for @computerNoDshTitle.
   ///
   /// In zh, this message translates to:
-  /// **'这台电脑上没有 DSH。其他 Agent 和蜂巢照常可用，对话、文件这些要 DSH。'**
+  /// **'这台电脑上没有 DSH，对话和文件功能需要先安装 DSH。'**
   String get computerNoDshTitle;
 
   /// No description provided for @computerDshIdleTitle.
   ///
   /// In zh, this message translates to:
-  /// **'DSH 还没启动。其他 Agent 和蜂巢照常可用，对话和文件要先启动它。'**
+  /// **'DSH 还没启动，对话和文件功能需要先启动它。'**
   String get computerDshIdleTitle;
 
   /// No description provided for @computerNoChatsYet.
@@ -21443,7 +21443,7 @@ abstract class L10n {
   /// No description provided for @performanceChoiceHint.
   ///
   /// In zh, this message translates to:
-  /// **'手动选择的宠物和引擎设置优先'**
+  /// **'手动选择的引擎与动效设置优先'**
   String get performanceChoiceHint;
 
   /// No description provided for @performanceCooling.

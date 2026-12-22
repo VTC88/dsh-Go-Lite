@@ -324,7 +324,10 @@ class _WhalePainter extends CustomPainter {
         draws.add((sheet.image, atlas.frameRect(b), weight * t));
       }
     }
-    final dst = Offset.zero & size;
+    // Fit the sprite proportionally inside [size] so a tight mismatched parent constraint
+    // never stretches the whale tail horizontally or vertically.
+    final fitted = applyBoxFit(BoxFit.contain, Size(atlas.aspect, 1), size).destination;
+    final dst = Alignment.center.inscribe(fitted, Offset.zero & size);
     final single = draws.length == 1;
     if (!single) canvas.saveLayer(dst, Paint());
     for (final (i, (image, src, weight)) in draws.indexed) {

@@ -261,22 +261,32 @@ class ChatEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (hero case final own?) enter(Padding(padding: const EdgeInsets.only(bottom: 12), child: own)) else
-                Consumer(
-                  builder: (context, ref, _) {
-                    final hide = ref.watch(uiHiddenProvider(UiHideItem.whaleTail));
-                    if (hide) return const SizedBox.shrink();
-                    return enter(
-                      Padding(
+              if (hero case final own?)
+                enter(
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Align(alignment: Alignment.center, child: own),
+                  ),
+                )
+              else
+                enter(
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final hide = ref.watch(uiHiddenProvider(UiHideItem.whaleTail));
+                      if (hide) return const SizedBox.shrink();
+                      return Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: WhaleTail(
-                          still: true,
-                          height: 40,
-                          color: whaleColorFor(theme.brightness).withValues(alpha: 0.4),
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: WhaleTail(
+                            still: true,
+                            height: 40,
+                            color: whaleColorFor(theme.brightness).withValues(alpha: 0.4),
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               enter(
                 Text(
@@ -302,16 +312,19 @@ class ChatEmptyState extends StatelessWidget {
               if (slot != null) ...[
                 const SizedBox(height: slotGap),
                 enter(
-                  AnimatedSwitcher(
-                    duration: AppMotion.of(context, AppMotion.quick),
-                    child: slot,
+                  Align(
+                    alignment: Alignment.center,
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.of(context, AppMotion.quick),
+                      child: slot,
+                    ),
                   ),
                 ),
               ],
               if (connected && options != null) ...[
                 const SizedBox(height: optionsGap),
                 // A setup item has no fill: its glyph sits 8 inside its tap area.
-                enter(options!),
+                enter(Align(alignment: Alignment.center, child: options!)),
               ],
               if (suggestions.isNotEmpty || tipList.isNotEmpty)
                 ExpandReveal(

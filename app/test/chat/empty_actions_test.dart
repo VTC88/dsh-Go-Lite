@@ -119,6 +119,14 @@ void main() {
       }
     });
 
+    testWidgets('whale tail keeps its 5:4 aspect ratio and stays horizontally centred', (tester) async {
+      await _pumpChat(tester);
+      final whale = tester.getRect(find.byType(WhaleTail));
+      expect(whale.height, moreOrLessEquals(40, epsilon: 0.5));
+      expect(whale.width, moreOrLessEquals(40 * WhaleSprites.aspect, epsilon: 0.5));
+      expect(whale.center.dx, moreOrLessEquals(_screenWidth(tester) / 2, epsilon: 0.5));
+    });
+
     testWidgets('workspace chip: same height, centred, both sides read equal', (tester) async {
       await _pumpChat(tester);
       final chip = _rect(tester, _workspaceLabel);

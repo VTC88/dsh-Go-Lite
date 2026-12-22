@@ -141,8 +141,20 @@ class MainActivity : FlutterActivity() {
         val view = if (cached != null && cached.isAttachedToWindow) {
             cached
         } else {
-            flutterSurfaceView(findViewById<View>(FlutterActivity.FLUTTER_VIEW_ID)) ?: return
+            flutterSurfaceView(findViewById<View>(FlutterActivity.FLUTTER_VIEW_ID)) ?: run {
+                // On cold start, onResume / initial setRefreshRateMode can fire before Flutter
+                // attaches its SurfaceView; retry once after layout so `max` mode never misses it.
+                if (inForeground && !surfaceVoteRetryPending) {
+                    surfaceVoteRetryPending = true
+                    window.decorView.post {
+                        surfaceVoteRetryPending = false
+                        if (!isFinishing && !isDestroyed && inForeground) applyRefreshRate()
+                    }
+                }
+                return
+            }
         }
+        surfaceVoteRetryPending = false
         if (view !== cached) {
             votedView = WeakReference(view)
             // Coming back from the background, onResume runs before the surface is made again.
@@ -153,12 +165,28 @@ class MainActivity : FlutterActivity() {
             })
         }
         val surface = view.holder.surface
-        if (surface.isValid) surface.setFrameRate(want?.refreshRate ?: 0f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+        if (surface.isValid) {
+            val rate = want?.refreshRate ?: 0f
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val strategy = if (rate > 0f) {
+                    Surface.CHANGE_FRAME_RATE_ALWAYS
+                } else {
+                    Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS
+                }
+                surface.setFrameRate(rate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT, strategy)
+            } else {
+                surface.setFrameRate(rate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+            }
+        }
     }
 
     private fun maxDisplayMode(): Display.Mode? {
-        @Suppress("DEPRECATION")
-        val display = windowManager.defaultDisplay
+        val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            this.display
+        } else {
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay
+        } ?: return null
         val now = display.mode
         val cached = cachedMaxMode
         if (cached != null && display.displayId == cachedDisplayId &&
@@ -182,6 +210,7 @@ class MainActivity : FlutterActivity() {
 
     /** Flutter's SurfaceView, which [applyRefreshRate] also votes on. */
     private var votedView: WeakReference<SurfaceView>? = null
+    private var surfaceVoteRetryPending: Boolean = false
 
     private fun flutterSurfaceView(view: View?): SurfaceView? {
         if (view is SurfaceView) return view

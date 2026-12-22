@@ -219,7 +219,7 @@ class L10nEn extends L10n {
 
   @override
   String get accessRestrictedTap =>
-      'In Accessibility, tap “DSH Phone Control”; when “Restricted setting” appears, tap OK';
+      'In Accessibility, tap “DSH Lite Phone Control”; when “Restricted setting” appears, tap OK';
 
   @override
   String get accessRestrictedMenu =>
@@ -230,7 +230,7 @@ class L10nEn extends L10n {
       'In App info, open “Advanced settings” and turn on “Allow restricted settings”';
 
   @override
-  String get accessRestrictedBack => 'Back in Accessibility, turn on “DSH Phone Control”';
+  String get accessRestrictedBack => 'Back in Accessibility, turn on “DSH Lite Phone Control”';
 
   @override
   String get accessRestrictedHelp => 'See how';
@@ -5926,12 +5926,10 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get computerNoDshTitle =>
-      'This computer has no DSH. Its other agents and the hive work as usual; conversations and files need DSH.';
+  String get computerNoDshTitle => 'This computer has no DSH. Conversations and files need DSH installed.';
 
   @override
-  String get computerDshIdleTitle =>
-      'DSH is not running. Other agents and the hive work as usual; chats and files need it started.';
+  String get computerDshIdleTitle => 'DSH is not running. Chats and files need it started.';
 
   @override
   String get computerNoChatsYet => 'Chats appear here once DSH runs';
@@ -12133,7 +12131,7 @@ class L10nEn extends L10n {
   String get performanceLightHint => 'Reduce ongoing effects and resource use';
 
   @override
-  String get performanceChoiceHint => 'Your pet and engine choices take priority';
+  String get performanceChoiceHint => 'Your engine and effect choices take priority';
 
   @override
   String get performanceCooling => 'Reducing effects until the device cools';

@@ -260,12 +260,24 @@ void main() {
       at += blink;
       for (var i = 0; i < RefreshRateService.motionFrames + 1; i++) {
         at += cadence;
+        await tester.pump(cadence);
         service.frameForTest(at, activeTickers: 1, pointerMoved: true);
       }
       await tester.pump();
       expect(calls.last, 'setFrameActive true');
       await tester.pump(RefreshRateService.idleAfter);
       expect(calls.last, 'setFrameActive false');
+    });
+
+    testWidgets('pointer input activates 120 Hz on the first frame without waiting for motionFrames', (tester) async {
+      final calls = record();
+      final service = RefreshRateService.instance..start();
+      final at = frames(1, blink);
+      service.frameForTest(at + blink, activeTickers: 0, pointerMoved: true);
+      await tester.pump();
+      expect(calls, ['setRefreshRateMode auto', 'setFrameActive true']);
+      await tester.pump(RefreshRateService.idleAfter);
+      expect(calls, ['setRefreshRateMode auto', 'setFrameActive true', 'setFrameActive false']);
     });
 
     testWidgets('StreamingCursor and StatusDot(busy) register passive handles gated by TickerMode', (tester) async {
