@@ -175,6 +175,66 @@ class InvariantDetectionTests(unittest.TestCase):
             self.assertGreaterEqual(len(res["identity_violations"]), 4)
             self.assertEqual(len(res["forbidden_imports"]), 2)
 
+    def test_android_res_parity_detects_and_prunes_extra_translations(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self._make_minimal_repo(root)
+            res_dir = root / "app/android/app/src/main/res"
+            _write(
+                res_dir / "values/i18n_strings.xml",
+                '<?xml version="1.0" encoding="utf-8"?>\n'
+                "<resources>\n"
+                '    <string name="keep_me">Keep</string>\n'
+                '    <plurals name="keep_count">\n'
+                '        <item quantity="one">%d item</item>\n'
+                '        <item quantity="other">%d items</item>\n'
+                "    </plurals>\n"
+                "</resources>\n",
+            )
+            _write(
+                res_dir / "values-es/i18n_strings.xml",
+                '<?xml version="1.0" encoding="utf-8"?>\n'
+                "<resources>\n"
+                '    <string name="keep_me">Mantener</string>\n'
+                '    <string name="pet_foo">Mascota</string>\n'
+                '    <plurals name="pet_count">\n'
+                '        <item quantity="one">%d mascota</item>\n'
+                '        <item quantity="other">%d mascotas</item>\n'
+                "    </plurals>\n"
+                '    <plurals name="keep_count">\n'
+                '        <item quantity="one">%d elemento</item>\n'
+                '        <item quantity="other">%d elementos</item>\n'
+                "    </plurals>\n"
+                "</resources>\n",
+            )
+            _write(
+                res_dir / "values-night/colors.xml",
+                '<?xml version="1.0" encoding="utf-8"?>\n'
+                "<resources>\n"
+                '    <color name="night_only">#000000</color>\n'
+                "</resources>\n",
+            )
+
+            extras = ci.check_android_res_parity(root)
+            self.assertEqual(
+                extras,
+                [
+                    {"path": "app/android/app/src/main/res/values-es/i18n_strings.xml", "tag": "string", "name": "pet_foo"},
+                    {"path": "app/android/app/src/main/res/values-es/i18n_strings.xml", "tag": "plurals", "name": "pet_count"},
+                ],
+            )
+            self.assertFalse(ci.run_all_checks(root)["ok"])
+
+            modified = ci.prune_android_extra_translations(root)
+            self.assertEqual(modified, ["app/android/app/src/main/res/values-es/i18n_strings.xml"])
+            self.assertEqual(ci.check_android_res_parity(root), [])
+            self.assertTrue(ci.run_all_checks(root)["ok"])
+            cleaned = (res_dir / "values-es/i18n_strings.xml").read_text(encoding="utf-8")
+            self.assertIn('name="keep_me"', cleaned)
+            self.assertIn('name="keep_count"', cleaned)
+            self.assertNotIn("pet_foo", cleaned)
+            self.assertNotIn("pet_count", cleaned)
+
 
 class SemverReleaseFilterTests(unittest.TestCase):
     def test_filters_run_draft_and_prerelease(self) -> None:

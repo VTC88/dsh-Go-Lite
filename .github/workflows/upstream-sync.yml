@@ -273,3 +273,57 @@ jobs:
       version: ${{ needs.prepare.outputs.lite_version }}
       ref: ${{ needs.auto-merge.outputs.merged_sha }}
       upload_release_mode: auto
+
+  report-release-failure:
+    name: Report Release APK Failure
+    needs: [prepare, auto-merge, release-apk]
+    if: always() && needs.auto-merge.result == 'success' && needs.release-apk.result != 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Open or update release APK failure issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ needs.prepare.outputs.target_tag }}
+          LITE_VERSION: ${{ needs.prepare.outputs.lite_version }}
+          MERGED_SHA: ${{ needs.auto-merge.outputs.merged_sha }}
+          RELEASE_RESULT: ${{ needs.release-apk.result }}
+          RELEASE_URL: ${{ needs.prepare.outputs.release_url }}
+        run: |
+          set -euo pipefail
+          gh label create upstream-sync \
+            --repo "$GITHUB_REPOSITORY" \
+            --color "0E8A16" \
+            --description "Automated upstream sync tracking" \
+            --force
+          title="[Upstream Sync] $TARGET_TAG APK 打包失败"
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          body_file="$RUNNER_TEMP/release-failure-body.md"
+          cat > "$body_file" <<EOF
+          上游 \`$TARGET_TAG\` 已合并至 \`main\`（\`$MERGED_SHA\`），但 \`$LITE_VERSION\` APK 打包未成功（结果：\`$RELEASE_RESULT\`）。
+
+          ---
+          - 上游发布：${RELEASE_URL:-}
+          - 合并提交：\`$MERGED_SHA\`
+          - 失败运行：$run_url
+          - 重试命令：\`gh workflow run release-apk.yml --ref main -f version=$LITE_VERSION -f upload_release=true\`
+          EOF
+          existing=$(gh issue list \
+            --repo "$GITHUB_REPOSITORY" \
+            --state open \
+            --label upstream-sync \
+            --search "$title in:title" \
+            --json number,title \
+            | jq -r --arg title "$title" '.[] | select(.title == $title) | .number' \
+            | head -n1 || true)
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" --body-file "$body_file"
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" \
+              --body "APK 打包失败（\`$RELEASE_RESULT\`，\`$MERGED_SHA\`）：$run_url"
+          else
+            gh issue create \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$title" \
+              --label upstream-sync \
+              --body-file "$body_file"
+          fi

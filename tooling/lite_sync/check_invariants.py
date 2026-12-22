@@ -13,10 +13,19 @@ import os
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
 MANIFEST_REL = Path("tooling/lite_sync/manifest.json")
+ANDROID_RES_DIR = Path("app/android/app/src/main/res")
+ANDROID_TRANSLATED_TAGS = frozenset({"string", "plurals", "string-array"})
+_ANDROID_RES_ELEM_RE = re.compile(
+    r"(<!--.*?-->)"
+    r"|([ \t]*<(string|plurals|string-array)\b[^>]*\bname=([\"'])([^\"']+)\4[^>]*?"
+    r"(?:/>|>.*?</\3>)[ \t]*\r?\n?)",
+    re.DOTALL,
+)
 
 # Non-git fallback skips build/cache dirs; git repos already exclude .gitignore entries.
 SKIP_DIRS = {
@@ -325,6 +334,84 @@ def check_forbidden_imports(
     return hits
 
 
+def _collect_android_default_keys(values_dir: Path) -> set[tuple[str, str]]:
+    keys: set[tuple[str, str]] = set()
+    for xml_path in sorted(values_dir.glob("*.xml")):
+        root = ET.parse(xml_path).getroot()
+        if root.tag != "resources":
+            continue
+        for child in root:
+            name = child.attrib.get("name")
+            if child.tag in ANDROID_TRANSLATED_TAGS and name:
+                keys.add((child.tag, name))
+    return keys
+
+
+def check_android_res_parity(repo_root: Path) -> list[dict[str, str]]:
+    res_dir = repo_root / ANDROID_RES_DIR
+    values_dir = res_dir / "values"
+    if not values_dir.is_dir():
+        return []
+    default_keys = _collect_android_default_keys(values_dir)
+    violations: list[dict[str, str]] = []
+    for locale_dir in sorted(res_dir.glob("values-*")):
+        if not locale_dir.is_dir():
+            continue
+        for xml_path in sorted(locale_dir.glob("*.xml")):
+            root = ET.parse(xml_path).getroot()
+            if root.tag != "resources":
+                continue
+            rel = xml_path.relative_to(repo_root).as_posix()
+            for child in root:
+                name = child.attrib.get("name")
+                if child.tag in ANDROID_TRANSLATED_TAGS and name and (child.tag, name) not in default_keys:
+                    violations.append({"path": rel, "tag": child.tag, "name": name})
+    return violations
+
+
+def prune_android_extra_translations(
+    repo_root: Path,
+    skip_paths: set[str] | None = None,
+) -> list[str]:
+    """Remove string/plurals/string-array entries from values-*/*.xml absent in values/*.xml."""
+    res_dir = repo_root / ANDROID_RES_DIR
+    values_dir = res_dir / "values"
+    if not values_dir.is_dir():
+        return []
+    default_keys = _collect_android_default_keys(values_dir)
+    skipped = {normalize_rel(p) for p in (skip_paths or set())}
+    modified: list[str] = []
+
+    def _replace(match: re.Match[str]) -> str:
+        if match.group(1) is not None:
+            return match.group(1)
+        tag = match.group(3)
+        name = match.group(5)
+        if (tag, name) not in default_keys:
+            return ""
+        return match.group(2)
+
+    for locale_dir in sorted(res_dir.glob("values-*")):
+        if not locale_dir.is_dir():
+            continue
+        for xml_path in sorted(locale_dir.glob("*.xml")):
+            rel = xml_path.relative_to(repo_root).as_posix()
+            if rel in skipped:
+                continue
+            original = xml_path.read_text(encoding="utf-8")
+            updated = _ANDROID_RES_ELEM_RE.sub(_replace, original)
+            if updated == original:
+                continue
+            xml_path.write_text(updated, encoding="utf-8")
+            try:
+                ET.parse(xml_path)
+            except ET.ParseError:
+                xml_path.write_text(original, encoding="utf-8")
+                raise
+            modified.append(rel)
+    return modified
+
+
 def run_all_checks(repo_root: Path) -> dict[str, Any]:
     manifest = load_manifest(repo_root)
     files = list_repo_files(repo_root)
@@ -332,13 +419,15 @@ def run_all_checks(repo_root: Path) -> dict[str, Any]:
     unknown = find_unknown_modules(repo_root, manifest, files=files)
     identity = check_identity_invariants(repo_root, manifest)
     imports = check_forbidden_imports(repo_root, manifest, files=files)
-    ok = not (resurrections or unknown or identity or imports)
+    android_extras = check_android_res_parity(repo_root)
+    ok = not (resurrections or unknown or identity or imports or android_extras)
     return {
         "ok": ok,
         "pruned_resurrections": resurrections,
         "unknown_modules": unknown,
         "identity_violations": identity,
         "forbidden_imports": imports,
+        "android_extra_translations": android_extras,
     }
 
 
@@ -362,6 +451,11 @@ def _print_summary(result: dict[str, Any]) -> None:
         print(f"Forbidden imports ({len(result['forbidden_imports'])}):")
         for item in result["forbidden_imports"]:
             print(f"  - {item['path']}:{item['line']}: {item['text']}")
+    if result.get("android_extra_translations"):
+        items = result["android_extra_translations"]
+        print(f"Android extra translations ({len(items)}):")
+        for item in items:
+            print(f"  - {item['path']}: <{item['tag']} name=\"{item['name']}\">")
 
 
 def main(argv: list[str] | None = None) -> int:

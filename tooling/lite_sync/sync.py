@@ -353,6 +353,10 @@ def _render_report(payload: dict[str, Any]) -> str:
             lines.append(f"- 身份不变量 `{item['kind']}`：`{item['path']}` — {item['value']!r}（{item['description']}）")
         for item in inv.get("forbidden_imports", []):
             lines.append(f"- 禁止导入：`{item['path']}:{item['line']}` `{item['text']}`")
+        for item in inv.get("android_extra_translations", []):
+            lines.append(
+                f"- Android 多余译文：`{item['path']}` `<{item['tag']} name=\"{item['name']}\">`"
+            )
         lines.append("")
 
     lines.extend(
@@ -430,6 +434,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         reason = "workflow_changes"
         _abort_merge_if_active(repo_root)
     else:
+        # Remove upstream translations for pruned keys before generators and invariant checks.
+        pruned_android = ci.prune_android_extra_translations(repo_root)
+        if pruned_android:
+            pruned_count += len(pruned_android)
         generator_failures = _run_generators(repo_root, base_sha)
         invariants = ci.run_all_checks(repo_root)
 
